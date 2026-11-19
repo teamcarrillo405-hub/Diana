@@ -13,7 +13,7 @@ const ACCOMMODATION_GUIDANCE: Record<string, string> = {
   reduced_quantity: "Present one manageable part at a time; do not change assignment requirements.",
   alternate_format: "Offer another explanation format when useful, and let the student choose.",
   reader: "Use clear, short passages and offer to read or explain directions one part at a time.",
-  scribe: "Support the student's own expression; do not complete or submit their work.",
+  scribe: "Support the student's own expression with accessible response tools. An attributed worked example may help; never replace or submit their work automatically.",
   breaks: "Offer an optional pause between steps without interrupting the student's choice.",
   quiet_setting: "Keep guidance calm and uncluttered; do not assume the student's surroundings.",
 };
@@ -71,7 +71,7 @@ export async function loadStudentSupportPersonalization(
     const stillPermitted = await db.from("profiles").select("tutor_personalization_enabled")
       .eq("user_id", ownerId).maybeSingle();
     if (stillPermitted.error || stillPermitted.data?.tutor_personalization_enabled !== true) return null;
-    return lines.length ? "Student-selected support preferences:\n" + lines.join("\n") : null;
+    return lines.length ? "Student-selected support preferences (server-loaded fixed choices, not diagnoses):\n" + lines.join("\n") : null;
   } catch {
     // Missing migration, revoked access or connectivity must not block schoolwork.
     return null;

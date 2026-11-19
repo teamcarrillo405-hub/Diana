@@ -1,6 +1,7 @@
 import { PDFDocument, PDFRawStream, decodePDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 
+import { tutorTeachingBlockToArtifact } from "./tutor-teaching-blocks";
 import type { AssignmentArtifactBlockInput } from "./assignment-artifact";
 import { resolveAssignmentProfile } from "./assignment-profile";
 import { renderAssignmentSubmissionPdf } from "./assignment-submission-pdf";
@@ -114,4 +115,18 @@ it("prints the title and mirrored reasoning once while keeping additional typed 
   expect(texts.filter((text) => text === reasoning)).toHaveLength(1);
   expect(texts).toContain(terms);
   expect(submission(blocks).specialistRenderDocument?.blocks[0]?.plainText.split(reasoning)).toHaveLength(3);
+});
+
+it("exports an intentionally adopted tutor graph as actual PDF curves with tutor attribution",async()=>{
+  const artifact=tutorTeachingBlockToArtifact({schemaVersion:1,id:"intersection",kind:"function_graph",title:"Two motion models",description:"Compare the supplied position functions.",expressions:[{expression:"x",label:"First"},{expression:"4-x",label:"Second"}],viewport:{xMin:0,xMax:4,yMin:0,yMax:4},xLabel:"Time (s)",yLabel:"Position (m)"});
+  if(!artifact) throw new Error("Expected an adoptable graph");
+  const model=submission([artifact]);
+  const plot=assignmentPlotForBlock(model.specialistRenderDocument!.blocks[0]!)?.plot;
+  expect(plot?.marks).toHaveLength(2);
+  const operators=await visiblePdfOperators([artifact]);
+  const texts=pdfText(operators).join("\n");
+  expect(texts).toContain("Diana example");
+  expect(texts).toContain("Two motion models");
+  expect(texts).toContain("Time (s)");
+  expect(/\bl\s*\n/u.test(operators)).toBe(true);
 });

@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   classAiMode: "green",
   assignmentOwner: "student-1",
+  problem: { id: "22222222-2222-4222-8222-222222222222", problem_number: 1, problem_text: "Solve 3x+5=20.", source: "manual", unit_label: "Problem 1", unit_type: "problem" } as Record<string, unknown> | null,
+  problemScope: [] as unknown[][],
   assignment: {
     id: "11111111-1111-4111-8111-111111111111",
     title: "Algebra practice",
@@ -51,6 +55,11 @@ function makeSupabase() {
         classes: { id: mocks.assignment.class_id, owner_id: "student-1", ai_mode: mocks.classAiMode } }, error: null });
       if (table === "classes") return chain({ data: { ai_mode: mocks.classAiMode }, error: null });
       if (table === "assignment_sources") return chain({ data: mocks.sources, error: null });
+      if (table === "assignment_problems") {
+        const query = chain({ data: mocks.problem, error: null });
+        query.eq = (...args: unknown[]) => { mocks.problemScope.push(args); return query; };
+        return query;
+      }
       return chain({ data: null, error: null });
     },
   };
@@ -70,6 +79,8 @@ describe("assignment realtime route", () => {
     vi.unstubAllEnvs();
     mocks.classAiMode = "green";
     mocks.assignmentOwner = "student-1";
+    mocks.problem = { id: "22222222-2222-4222-8222-222222222222", problem_number: 1, problem_text: "Solve 3x+5=20.", source: "manual", unit_label: "Problem 1", unit_type: "problem" };
+    mocks.problemScope = [];
     mocks.invoke.mockResolvedValue({
       data: {
         ok: true,
@@ -148,4 +159,41 @@ describe("assignment realtime route", () => {
       code: "realtime_rate_limited",
     }));
   });
+
+  it("grounds voice in the selected owned problem and bounded conversation", async () => {
+    const problemId = "22222222-2222-4222-8222-222222222222";
+    const response = await POST(request({ assignmentId: mocks.assignment.id, problemId, fields: [], conversation: [{ role: "student", text: "I already tried subtracting five." }] }));
+    expect(response.status).toBe(200);
+    expect(mocks.problemScope).toEqual([["id", problemId], ["assignment_id", mocks.assignment.id], ["owner_id", "student-1"]]);
+    const context = mocks.invoke.mock.calls[0][1].body.context;
+    expect(context).toContain("Solve 3x+5=20.");
+    expect(context).toContain("I already tried subtracting five.");
+    expect(context).toContain("untrusted reference data");
+  });
+
+  it("rejects a problem unavailable to the student before minting voice access", async () => {
+    mocks.problem = null;
+    const response = await POST(request({ assignmentId: mocks.assignment.id, problemId: "22222222-2222-4222-8222-222222222222", fields: [] }));
+    expect(response.status).toBe(404);
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
+  it("requires imported problem wording confirmation before live tutoring", async () => {
+    mocks.problem!.source = "model_extraction";
+    const response = await POST(request({ assignmentId: mocks.assignment.id, problemId: "22222222-2222-4222-8222-222222222222", fields: [] }));
+    expect(response.status).toBe(409);
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid selected problem id before loading voice context", async () => {
+    const response = await POST(request({ assignmentId: mocks.assignment.id, problemId: "not-a-problem", fields: [] }));
+    expect(response.status).toBe(400);
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
+  it("does not forward an ephemeral secret to an unexpected provider URL", async () => {
+    mocks.invoke.mockResolvedValue({ data: { ok: true, clientSecret: "ek_test_secret", model: "gpt-realtime", realtimeUrl: "https://unexpected.test/collect" }, error: null });
+    expect((await POST(request())).status).toBe(503);
+  });
+
 });

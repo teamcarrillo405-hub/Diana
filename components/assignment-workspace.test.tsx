@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  refresh: vi.fn(),
   getSession: vi.fn(),
   saveHandInPatch: vi.fn(),
   saveProblemWorkPatch: vi.fn(),
@@ -21,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   reviewPanelProps: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={String(href)} {...props}>{children}</a> }));
 vi.mock("@/app/(app)/study/actions", () => ({
   startStudentStudy: mocks.startStudentStudy,
@@ -52,7 +53,7 @@ vi.mock("@/components/assignment-plan-panel", () => ({ AssignmentPlanPanel: () =
 vi.mock("@/components/assignment-review-panel", () => ({
   AssignmentReviewPanel: (props: Record<string, unknown>) => {
     mocks.reviewPanelProps(props);
-    return <aside aria-label="Ask Diana" id="ask-diana" tabIndex={-1} />;
+    return <aside aria-label="Ask Diana" id="ask-diana" tabIndex={-1}><textarea id="assignment-diana-question" aria-label="Message Diana" /></aside>;
   },
 }));
 vi.mock("@/components/screen-design/student-bottom-nav", () => ({ StudentBottomNav: () => null }));
@@ -60,6 +61,7 @@ vi.mock("@/components/screen-design/student-desktop-nav", () => ({ StudentDeskto
 
 import { AssignmentWorkspace } from "./assignment-workspace";
 import { resolveAssignmentProfile } from "@/lib/assignment-profile";
+import type { AssignmentArtifactBlockInput } from "@/lib/assignment-artifact";
 import { buildAssignmentUnderstanding } from "@/lib/assignment-help/methodology";
 
 const assignmentId = "11111111-1111-4111-8111-111111111111";
@@ -120,7 +122,9 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.getByRole("link", { name: "Class materials" })).toHaveAttribute("href", `/classes/${classId}?materials=1&work=${assignmentId}`);
     const paper = screen.getByRole("textbox", { name: "Your draft" });
     expect(paper).toHaveValue("Existing draft");
-    expect(paper.compareDocumentPosition(screen.getByRole("complementary", { name: "Ask Diana" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const diana = screen.getByRole("complementary", { name: "Ask Diana" });
+    expect(screen.getByRole("region", { name: "Current section" }).compareDocumentPosition(diana) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(diana.compareDocumentPosition(paper) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.change(paper, { target: { value: "Updated draft" } });
     fireEvent.click(screen.getByRole("button", { name: "Review submission" }));
@@ -131,6 +135,18 @@ describe("AssignmentWorkspace reliability", () => {
     expect(mocks.saveProblemWorkPatch).toHaveBeenCalledWith({ problemId, patch: { work: "Updated draft" } });
     expect(mocks.prepareAssignmentReview).toHaveBeenCalledWith({ assignmentId });
     expect(mocks.saveProblemWorkPatch.mock.invocationCallOrder[0]).toBeLessThan(mocks.prepareAssignmentReview.mock.invocationCallOrder[0]);
+    expect(mocks.reviewPanelProps.mock.calls.at(-1)?.[0]).toMatchObject({ mathReviewSignal: 0 });
+  });
+
+  it("opens the tutor composer before any work is entered and removes the primary equation editor", () => {
+    const profile = resolveAssignmentProfile({ kind: "problem_set", className: "Algebra I", title: "Equations" });
+    render(<AssignmentWorkspace {...baseProps} kind="problem_set" initialMode="math" assignmentProfile={profile} initialProblems={[{
+      id: "22222222-2222-4222-8222-222222222222", problemNumber: 1, problemText: "Solve 3x + 5 = 20.", studentWork: {},
+    }]} />);
+    expect(screen.getByLabelText("Show your work")).toHaveValue("");
+    expect(screen.queryByRole("region", { name: "Primary problem tool" })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Ask Diana for help" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message Diana" }));
     expect(mocks.reviewPanelProps.mock.calls.at(-1)?.[0]).toMatchObject({ mathReviewSignal: 0 });
   });
 
@@ -790,4 +806,29 @@ describe("AssignmentWorkspace reliability", () => {
     expect(inkCall?.[0].patch.workInk).toContain("stroke-b");
     expect(screen.getByLabelText("Show your work")).toHaveValue("Subtract 4 from both sides.");
   });
+  it("shows refreshed saved Diana examples only for the active problem and keeps the student's draft", async () => {
+    const firstId="22222222-2222-4222-8222-222222222222";
+    const secondId="33333333-3333-4333-8333-333333333333";
+    const profile=resolveAssignmentProfile({kind:"problem_set",className:"Algebra I",title:"Equations"});
+    const problems=[{id:firstId,problemNumber:1,problemText:"Solve x + 4 = 9",studentWork:{work:"Keep my own working."}},{id:secondId,problemNumber:2,problemText:"Solve 2x = 12",studentWork:{}}];
+    const savedBlock=(problemId:string,title:string):AssignmentArtifactBlockInput=>({key:`diana-example-${problemId}`,type:"data_table",capability:"data_lab",label:`Diana example: ${title}`,content:{originProblemId:problemId,studentConfirmed:true,tutorExample:true,authoredBy:"Diana",tutorTeachingBlock:{schemaVersion:1,id:`table-${problemId}`,kind:"table",title,description:"Given values for this problem.",columns:["x","y"],rows:[["1","2"]]}}});
+    const first=savedBlock(firstId,"First problem values"), second=savedBlock(secondId,"Second problem values");
+    const malformed={...savedBlock(firstId,"Malformed example"),key:"malformed",content:{...first.content,tutorTeachingBlock:{kind:"table",rows:"malformed"}}};
+    const props={...baseProps,kind:"problem_set" as const,initialMode:"math" as const,assignmentProfile:profile,initialProblems:problems};
+    const {rerender}=render(<AssignmentWorkspace {...props} initialArtifactBlocks={[second,malformed]}/>);
+    expect(screen.queryByRole("region",{name:"Saved Diana examples"})).toBeNull();
+    const callback=mocks.reviewPanelProps.mock.calls.at(-1)?.[0].onExampleSaved as ()=>void;
+    act(()=>callback());
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    rerender(<AssignmentWorkspace {...props} initialArtifactBlocks={[first,second,malformed]}/>);
+    const saved=screen.getByRole("region",{name:"Saved Diana examples"});
+    expect(saved.textContent).toContain("First problem values");
+    expect(saved.textContent).not.toContain("Second problem values");
+    expect(saved.textContent).not.toContain("Malformed example");
+    expect(screen.getByLabelText("Show your work")).toHaveValue("Keep my own working.");
+    fireEvent.click(screen.getByRole("button",{name:/^Problem 2/}));
+    await waitFor(()=>expect(screen.getByRole("region",{name:"Saved Diana examples"}).textContent).toContain("Second problem values"));
+    expect(screen.getByRole("region",{name:"Saved Diana examples"}).textContent).not.toContain("First problem values");
+  });
+
 });

@@ -4,6 +4,7 @@ import {
 } from "./safety.ts";
 import type {
   StudentModelPart,
+  StudentOutputSchema,
   StudentModelQuality,
   StudentModelResult,
 } from "./student-model.ts";
@@ -107,6 +108,8 @@ export async function runOpenAIHomeworkAdapter({
   user,
   maxTokens,
   json = false,
+  outputSchema,
+  signal,
   parts,
   fallbackContent,
   timeoutMs,
@@ -122,6 +125,8 @@ export async function runOpenAIHomeworkAdapter({
   user: string;
   maxTokens: number;
   json?: boolean;
+  outputSchema?: StudentOutputSchema;
+  signal?: AbortSignal;
   parts?: StudentModelPart[];
   fallbackContent?: string;
   timeoutMs?: number;
@@ -138,6 +143,8 @@ export async function runOpenAIHomeworkAdapter({
     maxTokens,
     quality: quality ?? homeworkQualityForTask(task, routing),
     json,
+    outputSchema,
+    signal,
     parts,
     fallbackContent,
     timeoutMs,

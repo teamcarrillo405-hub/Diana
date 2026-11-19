@@ -72,7 +72,7 @@ function fallbackAssignmentReview(template: AssignmentReviewTemplate): Assignmen
   };
 }
 
-function parseVisualAid(value: unknown, fallback: AssignmentVisualAid): AssignmentVisualAid {
+export function parseVisualAid(value: unknown, fallback: AssignmentVisualAid): AssignmentVisualAid {
   if (!value || typeof value !== "object" || Array.isArray(value)) return fallback;
   const candidate = value as Record<string, unknown>;
   const kind = typeof candidate.kind === "string" && VISUAL_AID_KINDS.has(candidate.kind as AssignmentVisualAidKind)

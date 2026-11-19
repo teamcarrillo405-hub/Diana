@@ -80,6 +80,43 @@ describe("specialist editor reopen state", () => {
     vi.useRealTimers();
   });
 
+  it("leaves saved equations intact without mounting a standalone editor", async () => {
+    const initialBlocks: AssignmentArtifactBlockInput[] = [{
+      key: "equations", type: "equation", capability: "equation_editor", label: "Equations",
+      content: { latex: "2x = 10", explanation: "Divide both sides by two.", futureMetadata: { retained: true } },
+      plainText: "Equation: 2x = 10\nDivide both sides by two.",
+    }];
+    const stored = JSON.stringify(initialBlocks);
+    const { container } = render(<AssignmentNativeTools assignmentId={assignmentId} assignmentTitle="Equations" profile={profile("equation_editor")} initialBlocks={initialBlocks} />);
+
+    await flushAutosave();
+    expect(container).toBeEmptyDOMElement();
+    expect(mocks.saveBlock).not.toHaveBeenCalled();
+    expect(JSON.stringify(initialBlocks)).toBe(stored);
+  });
+
+  it("keeps graph editing and autosave available alongside stored equations", async () => {
+    const initialBlocks: AssignmentArtifactBlockInput[] = [{
+      key: "equations", type: "equation", capability: "equation_editor", label: "Equations",
+      content: { latex: "x = 5", explanation: "Saved equation work." },
+    }, {
+      key: "graph", type: "graph", capability: "graphing", label: "Graph",
+      content: { expression: "x", futureMetadata: { retained: true } },
+    }];
+    const stored = JSON.stringify(initialBlocks);
+    render(<AssignmentNativeTools assignmentId={assignmentId} assignmentTitle="Graph a curve" profile={profile("graphing", { capabilities: ["equation_editor", "graphing"] })} initialBlocks={initialBlocks} />);
+
+    expect(screen.queryByRole("heading", { name: "Equation editor" })).toBeNull();
+    expect(screen.getByLabelText("Curve 1", { exact: true })).toHaveValue("x");
+    fireEvent.change(screen.getByLabelText("Curve 1", { exact: true }), { target: { value: "3x" } });
+    await flushAutosave();
+    expect(mocks.saveBlock).toHaveBeenCalledTimes(1);
+    expect(mocks.saveBlock).toHaveBeenCalledWith(expect.objectContaining({ block: expect.objectContaining({
+      key: "graph", content: expect.objectContaining({ expression: "3x", futureMetadata: { retained: true } }),
+    }) }));
+    expect(JSON.stringify(initialBlocks)).toBe(stored);
+  });
+
   it("does not save an empty graph on mount, then saves a student's first curve", async () => {
     render(<StrictMode><AssignmentNativeTools assignmentId={assignmentId} assignmentTitle="Graph a curve" profile={profile("graphing")} initialBlocks={[]} /></StrictMode>);
     await flushAutosave();

@@ -280,3 +280,43 @@ Deno.test("escalates advanced and source-heavy homework reviews", () => {
     signals: "Interpret a college biometrics regression model.",
   }) === "complex", "Advanced biometrics should use the complex tier");
 });
+Deno.test("uses strict OpenAI Structured Outputs without storing student responses", async () => {
+  await withEnvironment({ OPENAI_API_KEY: "test-openai-key", STUDENT_AI_OPENAI_MODEL: null, STUDENT_AI_OPENAI_FAST_MODEL: null }, async () => {
+    const originalFetch = globalThis.fetch;
+    let request: Record<string, unknown> = {};
+    globalThis.fetch = async (_input, init) => {
+      request = JSON.parse(String(init?.body ?? "{}"));
+      return new Response(JSON.stringify({ output_text: '{"answer":"example"}', usage: { input_tokens: 1, output_tokens: 2 } }), { status: 200 });
+    };
+    try {
+      const schema = { type: "object", properties: { answer: { type: "string" } }, required: ["answer"], additionalProperties: false };
+      const result = await callStudentTextModel({ system: "Teach one step.", user: "Show me.", maxTokens: 80, outputSchema: { name: "diana_tutor_turn", schema } });
+      const format = (request.text as { format: Record<string, unknown> }).format;
+      assert(format.type === "json_schema", "Strict schema format was not used");
+      assert(format.strict === true && format.name === "diana_tutor_turn", "Named strict response is missing");
+      assert(JSON.stringify(format.schema) === JSON.stringify(schema), "The teaching schema changed");
+      assert(request.store === false, "Provider storage was enabled");
+      assert(result.content === '{"answer":"example"}', "Structured response was not preserved");
+      assert(result.tokens === 3, "Structured response token usage changed");
+    } finally { globalThis.fetch = originalFetch; }
+  });
+});
+Deno.test("propagates a student stop signal to OpenAI without manufacturing a fallback reply", async () => {
+  await withEnvironment({ OPENAI_API_KEY: "test-openai-key" }, async () => {
+    const originalFetch = globalThis.fetch;
+    const controller = new AbortController();
+    let providerSignal: AbortSignal | undefined;
+    globalThis.fetch = (_input, init) => new Promise<Response>((_resolve, reject) => {
+      providerSignal = init?.signal ?? undefined;
+      providerSignal?.addEventListener("abort", () => reject(new DOMException("Stopped", "AbortError")), { once: true });
+      queueMicrotask(() => controller.abort());
+    });
+    try {
+      let stopped = false;
+      try { await callStudentTextModel({ system: "Teach one step.", user: "Show me.", maxTokens: 80, signal: controller.signal }); }
+      catch (error) { stopped = error instanceof DOMException && error.name === "AbortError"; }
+      assert(stopped, "A stopped request became a fallback reply");
+      assert(providerSignal?.aborted, "The provider request was not stopped");
+    } finally { globalThis.fetch = originalFetch; }
+  });
+});

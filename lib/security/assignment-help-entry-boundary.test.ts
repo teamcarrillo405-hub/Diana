@@ -112,7 +112,13 @@ function receipt(args: Record<string, unknown>) {
 }
 function providerInputs(value: ReturnType<typeof runtime>) {
   return { text: value.provider.mock.calls.map(([params]) => { const { supabase: _client, ...rest } = params as Record<string, unknown>; return JSON.parse(JSON.stringify(rest)) }),
-    http: value.fetch.mock.calls.map(([url, options]) => ({ url, ...options as Record<string, unknown> })) }
+    http: value.fetch.mock.calls.map(([url, options]) => {
+      // Cancellation is transport state, not part of the JSON provider recipe.
+      // Compare its capability/state rather than unrelated AbortSignal identities.
+      const { signal, ...request } = options as Record<string, unknown>
+      const cancellation = signal as AbortSignal | undefined
+      return { url, ...request, ...(cancellation ? { cancellation: { aborted: cancellation.aborted, cancellable: typeof cancellation.addEventListener === 'function' } } : {}) }
+    }) }
 }
 function expectProviderRecipesUnchanged(candidate: ReturnType<typeof runtime>, baseline: ReturnType<typeof runtime>) {
   const before = providerInputs(baseline)
@@ -134,6 +140,11 @@ describe('repository Edge entries with real receipt logic and stub authenticatio
     expect(await next.text()).toBe(await old.text())
     expect(providerInputs(candidate)).toEqual(providerInputs(baseline))
     expect(candidate.rpc).not.toHaveBeenCalled()
+    if (item.slug === 'assignment-realtime') {
+      const options = candidate.fetch.mock.calls[0]?.[1] as { signal?: AbortSignal }
+      expect(options.signal?.aborted).toBe(false)
+      expect(typeof options.signal?.addEventListener).toBe('function')
+    }
   })
   it.each(cases)('$label awaits exact receipt before invoking the configured provider recipe', async item => {
     const baseline = runtime(item.slug, false), candidate = runtime(item.slug, true)

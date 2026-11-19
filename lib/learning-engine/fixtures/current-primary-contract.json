@@ -2,8 +2,8 @@
   "schema": "learning-current-primary-regression-contract-v1",
   "evidenceScope": "Synthetic source regression snapshot only. Not a provider run, qualification, execution approval, or replacement for the recovered historical contract.",
   "historicalContract": "recovered-primary-contract.json",
-  "purpose": "Intentional untrusted-source, consent-aware support, and flexible next-move changes alter the current prompt and request bytes; this does not qualify historic evaluations for the new recipe.",
-  "systemPromptSha256": "dc0937a8710a99ef0f71ab71a59d5e286fcc59bdb506784715ca03f5bb80429e",
+  "purpose": "Intentional tutoring policy, versioned teaching demonstrations, consent-aware support and source-trust changes alter the current prompt bytes; this synthetic snapshot does not qualify historical evaluations or establish provider performance for the new recipe.",
+  "systemPromptSha256": "441695b8e8987ede206b000067e7f109ba810dbcbe9ec6a59a575353b6816e57",
   "prompts": [
     {
       "size": 0,

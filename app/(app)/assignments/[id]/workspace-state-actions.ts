@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
+import { parseTutorTurnDetails, serializeTutorTurnDetails } from "@/lib/tutor-conversation";
 import type { Json } from "@/lib/supabase/types";
 import type {
   AssignmentPaperStyle,
@@ -27,7 +28,7 @@ const MessageInput = z.object({
   role: z.enum(["student", "assistant"]),
   content: z.string().max(20_000),
   attachments: z.array(AttachmentSchema).max(4).default([]),
-  visualAid: z.record(z.string(), z.unknown()).nullable().default(null),
+  visualAid: z.record(z.string(), z.unknown()).nullable().default(null).refine((value) => JSON.stringify(value).length <= 180_000, "Teaching content is too large."),
   completionState: z.enum(["streaming", "complete", "interrupted"]).default("complete"),
   clientTurnId: z.string().min(1).max(160),
 });
@@ -119,7 +120,7 @@ export async function upsertAssignmentProblemMessage(
       role: parsed.data.role,
       content: parsed.data.content,
       attachments: parsed.data.attachments.map(storedAttachment),
-      visual_aid: parsed.data.visualAid as Json | null,
+      visual_aid: serializeTutorTurnDetails(parseTutorTurnDetails(parsed.data.visualAid)) as Json | null,
       completion_state: parsed.data.completionState,
       client_turn_id: parsed.data.clientTurnId,
       updated_at: now,
@@ -158,4 +159,24 @@ export async function saveAssignmentWorkspacePreference(
       workHeight: data.work_height,
     },
   };
+}
+
+const HistoryInput=z.object({assignmentId:z.string().uuid(),problemId:z.string().uuid(),before:z.object({createdAt:z.string().datetime(),id:z.string().uuid()}).optional()});
+
+export async function loadAssignmentProblemMessages(input:z.infer<typeof HistoryInput>):Promise<WorkspaceStateResult<{messages:AssignmentProblemMessage[];hasMore:boolean}>> {
+  const parsed=HistoryInput.safeParse(input);
+  if(!parsed.success) return {ok:false,error:"That conversation could not be opened."};
+  const owned=await ownedProblem(parsed.data.assignmentId,parsed.data.problemId);
+  if(!owned.ok) return owned;
+  let query=owned.supabase.from("assignment_problem_messages")
+    .select("id, problem_id, role, content, attachments, visual_aid, completion_state, client_turn_id, created_at")
+    .eq("owner_id",owned.ownerId).eq("assignment_id",parsed.data.assignmentId).eq("problem_id",parsed.data.problemId)
+    .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(31);
+  if(parsed.data.before) {
+    const date=new Date(parsed.data.before.createdAt).toISOString();
+    query=query.or(`created_at.lt.${date},and(created_at.eq.${date},id.lt.${parsed.data.before.id})`);
+  }
+  const {data,error}=await query;
+  if(error) return {ok:false,error:"Earlier messages could not be loaded. Your current conversation is still here."};
+  return {ok:true,value:{messages:(data??[]).slice(0,30).map(messageValue).reverse(),hasMore:(data?.length??0)>30}};
 }

@@ -7,17 +7,22 @@ export async function recordEdgeStudyBuddyAssistance(input: {
   enabled: boolean; client: AssistanceClient; ownerId: string; assignmentId: string | null;
   idempotencyKey?: string; mode: "guide" | "hint" | "quiz";
   system: string; user: string; routing: unknown;
+  maxTokens: number; json: boolean;
+  outputSchema?: { name: string; schema: Record<string, unknown> };
 }): Promise<void> {
   if (!input.enabled || !input.assignmentId) return;
+  // Keep the existing owner/key namespace: a retry after a recipe upgrade must
+  // conflict with the old receipt, rather than silently becoming a new request.
   const key = input.idempotencyKey;
   const hex = key ? await digest(`study-buddy-edge-assistance-v1:${input.ownerId}:${key}`) : null;
   const requestId = hex
     ? `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-${((parseInt(hex[16], 16) & 3) | 8).toString(16)}${hex.slice(17, 20)}-${hex.slice(20, 32)}`
     : crypto.randomUUID();
   const kind = input.mode === "hint" ? "hint" : "guide";
-  const payloadSha256 = await digest(JSON.stringify({ protocol: "study-buddy-edge-input-v1", ownerId: input.ownerId,
+  const payloadSha256 = await digest(JSON.stringify({ protocol: "study-buddy-edge-input-v2", ownerId: input.ownerId,
     assignmentId: input.assignmentId, requestId, channel: "api", kind, mode: input.mode,
-    system: input.system, user: input.user, routing: input.routing, maxTokens: 800, json: true }));
+    system: input.system, user: input.user, routing: input.routing, maxTokens: input.maxTokens, json: input.json,
+    ...(input.outputSchema ? { outputSchema: input.outputSchema } : {}) }));
   const expected = { schemaVersion: "assignment-assistance-v1", scope: "assignment", requestId,
     ownerId: input.ownerId, assignmentId: input.assignmentId, selectedProblemId: null,
     payloadSha256, channel: "api", kind, independenceBlocked: true };

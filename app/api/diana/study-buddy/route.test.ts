@@ -190,6 +190,44 @@ describe("study buddy AI guard", () => {
     mocks.createAiServiceClient.mockReturnValue(makeSupabase());
   });
 
+  it("preserves validated teaching blocks and the explicit student question through the real route", async () => {
+    const teachingBlocks = [{ schemaVersion: 1, id: "motion-graph", kind: "data_chart", title: "Distance over time", description: "The supplied distance increases with time.", chartType: "line", points: [{ x: 0, y: 0 }, { x: 2, y: 6 }], xLabel: "Time (s)", yLabel: "Distance (m)" }];
+    mocks.invoke.mockResolvedValueOnce({ data: { ok: true,
+      response: { title: "A useful graph", main: "The slope shows speed.", reason: "It connects change in distance to time.", steps: ["Compare the two points."], anchor: "Supplied dataset", teachingBlocks, nextStudentPrompt: "What speed does the slope show?" },
+      evidence: edgeEvidence, providerState: availableProviderState, model: "gpt-homework-test", tokens: 80 }, error: null });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    expect((await response.json()).response).toMatchObject({ teachingBlocks, nextStudentPrompt: "What speed does the slope show?" });
+  });
+
+  it("does not release malformed teaching blocks as a successful tutor turn", async () => {
+    mocks.invoke.mockResolvedValueOnce({ data: { ok: true,
+      response: { title: "Graph", main: "Look at this.", reason: "It helps.", steps: ["Read it."], anchor: "Assignment", teachingBlocks: [{ kind: "data_chart", points: [{ x: 1, y: "not-a-number" }] }] },
+      evidence: edgeEvidence, providerState: availableProviderState, model: "gpt-homework-test", tokens: 80 }, error: null });
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect((await response.json()).ok).toBe(false);
+  });
+
+  it("accepts a bounded detailed question and forwards cancellation to the OpenAI Edge invocation", async () => {
+    const controller = new AbortController();
+    const req = new Request("http://diana.test/api/diana/study-buddy", { method: "POST", signal: controller.signal,
+      body: JSON.stringify({ source: "A class source", question: "q".repeat(7000) }) });
+    expect((await POST(req)).status).toBe(200);
+    const call = mocks.invoke.mock.calls[0][1];
+    expect(call.body.question).toHaveLength(7000);
+    expect(call.signal).toBe(req.signal);
+    controller.abort();
+    expect(call.signal.aborted).toBe(true);
+  });
+
+  it("does not dispatch a stopped request or accept an unbounded question", async () => {
+    const controller = new AbortController(); controller.abort();
+    expect((await POST(new Request("http://diana.test/api/diana/study-buddy", { method: "POST", signal: controller.signal, body: JSON.stringify({ question: "Help" }) }))).status).toBe(499);
+    expect((await POST(new Request("http://diana.test/api/diana/study-buddy", { method: "POST", body: JSON.stringify({ question: "q".repeat(8001) }) }))).status).toBe(400);
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+
   it("routes study help through the authenticated Supabase homework function", async () => {
     vi.stubEnv("OPENAI_API_KEY", "");
     const response = await POST(request());

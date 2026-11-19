@@ -45,6 +45,9 @@ export type HomeworkHelpContract = {
   presentationSupports: string[];
   escalationReason: string;
   stopBeforeAnswer: boolean;
+  policyVersion: "diana-tutoring-v2";
+  answerPermission: "tutor_discretion" | "clarify_source_first";
+  suggestedAction: "clarify" | "scaffold" | "worked_example" | "worked_answer";
 };
 
 export type SubjectMethodology = {
@@ -88,10 +91,10 @@ export type AssignmentUnderstanding = {
 };
 
 const HELP_BY_LEVEL: Record<HomeworkHelpLevel, string> = {
-  30: "Ask one guiding question, give one cue, and require the student to make the next move.",
-  45: "Add a visual or sentence frame, show the setup, and stop before the key transformation.",
-  60: "Complete the first transformation or first structural move, explain why, then ask the student to continue.",
-  75: "Give most of the structure and worked setup, but leave the final answer, final wording, or final choice student-owned.",
+  30: "Prefer one useful question or cue, but offer a demonstration or explained answer when the student needs it.",
+  45: "Add a visual or sentence frame and show the next transformation when it helps understanding.",
+  60: "Model a useful transformation or structural move, explain why, and offer a manageable continuation or a worked answer if needed.",
+  75: "Provide a complete explained worked answer when useful, then offer one small understanding check. Keep tutor assistance attributed and hand-in student-owned.",
 };
 
 const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
@@ -106,7 +109,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Show the equation setup or visual model and ask the student to do the operation.",
       60: "Do the first inverse operation, then ask the student to simplify the next line.",
-      75: "Set up every operation except the final simplification or answer check.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   english_language_arts: {
@@ -120,7 +123,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a sentence frame or paragraph map, but leave the actual claim or wording to the student.",
       60: "Model one example connection between evidence and reasoning, then ask the student to write the next sentence.",
-      75: "Provide a detailed outline and sentence starters without writing the final paragraph for the student.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   science: {
@@ -134,7 +137,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give the lab organizer and ask the student to fill the next variable or observation.",
       60: "Place one data point or variable correctly, then ask the student to continue the pattern.",
-      75: "Build the lab structure and evidence map, leaving the final claim or interpretation student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   social_studies: {
@@ -148,7 +151,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a source-analysis frame and ask the student to choose the relevant evidence.",
       60: "Model one source-to-claim connection, then ask the student to apply it to the next source.",
-      75: "Build the evidence structure and context prompts, leaving the final thesis and wording student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   world_language: {
@@ -162,7 +165,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Show the grammar pattern and ask the student to fill the missing word or ending.",
       60: "Correct one phrase or conjugation, explain the pattern, then ask for the next attempt.",
-      75: "Give the structure and vocabulary options, but leave the final sentence or spoken response to the student.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   computer_science: {
@@ -176,7 +179,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give pseudocode or a failing test, but do not write the implementation.",
       60: "Fix or trace one small line conceptually, then ask the student to apply the pattern.",
-      75: "Provide a near-complete algorithm outline and tests, leaving final code edits student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   visual_arts: {
@@ -190,7 +193,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Offer a composition frame or critique question, leaving the creative choice to the student.",
       60: "Model one revision option and ask the student to choose or adapt it.",
-      75: "Map the full process and rubric needs, leaving the final creative decision student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   music: {
@@ -204,7 +207,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Show the count or notation pattern and ask the student to fill the next measure.",
       60: "Correct one measure or rhythm pattern, then ask the student to apply it.",
-      75: "Set up the full notation plan, leaving final notes or performance choices student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   theatre: {
@@ -218,7 +221,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a beat map or rehearsal prompt, leaving acting choices to the student.",
       60: "Model one beat or reflection connection, then ask the student to apply it.",
-      75: "Structure the performance analysis, leaving final choices and reflection student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   dance: {
@@ -232,7 +235,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a count map or reflection prompt, leaving the movement choice to the student.",
       60: "Model one revision cue, then ask the student to apply it safely.",
-      75: "Structure the choreography reflection and practice plan, leaving performance choices student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   physical_education: {
@@ -246,7 +249,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a safe practice checklist and ask the student to choose the next skill action.",
       60: "Fill one practice-log example, then ask the student to record their actual evidence.",
-      75: "Create the full reflection frame, leaving personal evidence and final reflection student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   health: {
@@ -260,7 +263,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a factual answer frame and ask the student to fill the class term or source detail.",
       60: "Model one factual explanation, then ask the student to write their own reflection sentence.",
-      75: "Structure the whole response while keeping personal health choices and final wording student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   accounting: {
@@ -274,7 +277,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Show the account table and ask the student to choose debit or credit.",
       60: "Classify one side of the transaction, then ask the student to complete the entry.",
-      75: "Set up the ledger and trial-balance checks, leaving final postings student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   economics: {
@@ -288,7 +291,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Show the graph frame or model labels, then ask the student to place the first curve or point.",
       60: "Place one model element and explain it, then ask the student to finish the effect.",
-      75: "Structure the graph and analysis, leaving the final interpretation student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   geography: {
@@ -302,7 +305,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give the map-reading frame and ask the student to identify one visible pattern.",
       60: "Model one pattern-to-evidence statement, then ask the student to find the next one.",
-      75: "Structure the map analysis, leaving final pattern claim student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   engineering: {
@@ -316,7 +319,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give a constraint matrix and ask the student to fill the first requirement.",
       60: "Model one design-test connection, then ask the student to choose the next iteration.",
-      75: "Set up the full design notebook, leaving final design decisions student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   trade_cte: {
@@ -330,7 +333,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give the safety/procedure checklist and ask the student to complete the next safe step.",
       60: "Fill one procedure row as a model, then ask the student to continue.",
-      75: "Structure the full evidence log, leaving actual evidence and reflection student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   cad: {
@@ -344,7 +347,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give the dimension checklist and ask the student to mark the first required measurement.",
       60: "Model one CAD operation plan, then ask the student to apply it.",
-      75: "Build the modeling checklist, leaving final geometry and file choices student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   advanced_technical_labs: {
@@ -358,7 +361,7 @@ const BASE_METHOD_BY_DOMAIN: Record<SubjectDomain, BaseSubjectMethodology> = {
       ...HELP_BY_LEVEL,
       45: "Give the setup/data table and ask the student to enter the first observed value or unit.",
       60: "Model one data-quality or calculation check, then ask the student to continue.",
-      75: "Structure the full lab analysis, leaving final interpretation student-owned.",
+      75: HELP_BY_LEVEL[75],
     },
   },
   interdisciplinary: {
@@ -444,14 +447,19 @@ export function resolveHomeworkHelpContract(input: {
   accommodations?: unknown;
 }): HomeworkHelpContract {
   const attempts = input.attempts ?? {};
-  const helpLevel = helpLevelForAttempts(attempts);
+  const helpLevel = helpLevelForLearner(attempts, input.supportIntensity, input.readiness, input.accommodations);
+  const clarifySource = attempts.lowConfidenceExtraction === true;
   return {
     helpLevel,
     explanationShare: HELP_BY_LEVEL[helpLevel],
     studentOwnedBoundary: boundaryForLevel(helpLevel),
     presentationSupports: presentationSupportsFor(input.supportIntensity, input.readiness, attempts, input.accommodations),
     escalationReason: escalationReasonFor(helpLevel, input.supportIntensity, input.readiness, attempts),
-    stopBeforeAnswer: helpLevel < 75,
+    // A help level recommends a teaching action, never a mandatory attempt quota.
+    stopBeforeAnswer: clarifySource,
+    policyVersion: "diana-tutoring-v2",
+    answerPermission: clarifySource ? "clarify_source_first" : "tutor_discretion",
+    suggestedAction: clarifySource ? "clarify" : helpLevel === 75 ? "worked_answer" : helpLevel >= 60 ? "worked_example" : "scaffold",
   };
 }
 
@@ -533,6 +541,25 @@ export function buildAssignmentUnderstanding(input: {
   };
 }
 
+/** Build only from a freshly loaded, owner-authorized server contract, never a request body. */
+export function formatTrustedHomeworkTeachingPolicy(contract: HomeworkHelpContract): string {
+  const actions = {
+    clarify: "Clarify the uncertain source before relying on it for a targeted answer.",
+    scaffold: "Prefer a concrete cue or setup. An explained worked answer remains available at tutor discretion.",
+    worked_example: "Offer a concrete worked example or an explained answer when needed, then one manageable continuation.",
+    worked_answer: "Offer a complete explained worked answer when useful, with attribution and one optional understanding check.",
+  } as const;
+  const action = Object.hasOwn(actions, contract.suggestedAction) ? contract.suggestedAction : "scaffold";
+  return [
+    "Server-selected teaching policy: diana-tutoring-v2.",
+    contract.answerPermission === "clarify_source_first"
+      ? actions.clarify
+      : actions[action],
+    "Support level is a recommendation, not a percentage cap or a mandatory attempt count.",
+    "Tutor demonstrations do not authorize automatic edits or hand-in. Keep student submission choices explicit.",
+  ].join("\n");
+}
+
 export function formatMethodologyForTutor(understanding: AssignmentUnderstanding): string {
   return [
     "Diana universal homework method:",
@@ -557,7 +584,11 @@ export function formatMethodologyForTutor(understanding: AssignmentUnderstanding
     understanding.methodology.safetyDignityConstraints.length > 0
       ? `Safety and dignity: ${understanding.methodology.safetyDignityConstraints.slice(0, 5).join(" | ")}`
       : "",
-    `Help level: ${understanding.helpContract.helpLevel}%`,
+    `Teaching policy: ${understanding.helpContract.policyVersion}`,
+    `Recommended support level: ${understanding.helpContract.helpLevel} (a recommendation, not a percentage limit or required attempt count)`,
+    `Answer permission: ${understanding.helpContract.answerPermission}`,
+    `Suggested teaching action: ${understanding.helpContract.suggestedAction}`,
+    `Stop before answer: ${understanding.helpContract.stopBeforeAnswer ? "clarify the uncertain source first" : "no categorical answer restriction; use tutor discretion"}`,
     `Help rule: ${understanding.helpContract.explanationShare}`,
     `Student-owned boundary: ${understanding.helpContract.studentOwnedBoundary}`,
     `Presentation supports: ${understanding.helpContract.presentationSupports.join("; ")}`,
@@ -594,14 +625,31 @@ export function inferTargetAcademicLevel(text: string): HomeworkLearnerContext["
   return normalized.trim() ? "grade_level" : "unknown";
 }
 
-function helpLevelForAttempts(attempts: HomeworkAttemptSignals): HomeworkHelpLevel {
-  const misses = Math.max(0, attempts.incorrectAttempts ?? 0);
-  const stuck = Math.max(0, attempts.stuckRequests ?? 0);
-  const direct = Math.max(0, attempts.directAnswerRequests ?? 0);
+function helpLevelForLearner(
+  attempts: HomeworkAttemptSignals,
+  intensity: SupportIntensity | null | undefined,
+  readiness: ReadinessCheckIn | null | undefined,
+  accommodations: unknown,
+): HomeworkHelpLevel {
+  const misses = finiteCount(attempts.incorrectAttempts);
+  const stuck = finiteCount(attempts.stuckRequests);
+  const direct = finiteCount(attempts.directAnswerRequests);
+  const struggling = misses > 0 || stuck > 0 || direct > 0 || attempts.studentSaysConfused === true;
+  const needsAccessibleDemonstration = Array.isArray(accommodations)
+    && accommodations.some((choice) => choice === "alternate_format" || choice === "reader" || choice === "scribe" || choice === "reduced_quantity");
+  const currentSupportNeed = readiness?.body === "low" || readiness?.focus === "scattered";
+  // Only the caller's consented, fresh derived signals belong here. A diagnosis,
+  // accommodation alone, or direct-answer request does not prove low ability.
+  if (intensity === "recovery" || intensity === "one_move"
+    || (struggling && (currentSupportNeed || needsAccessibleDemonstration || intensity === "scaffolded"))) return 75;
   if (misses >= 3 || stuck >= 3 || (misses >= 2 && attempts.studentSaysConfused)) return 75;
-  if (misses >= 2 || stuck >= 2 || direct >= 2) return 60;
-  if (misses >= 1 || stuck >= 1 || direct >= 1 || attempts.studentSaysConfused) return 45;
+  if (misses >= 2 || stuck >= 2 || direct >= 2 || (struggling && intensity === "guided")) return 60;
+  if (struggling) return 45;
   return 30;
+}
+
+function finiteCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
 }
 
 function normalizeSchoolYear(value: unknown): number | null {
@@ -626,10 +674,11 @@ function shouldBridgePrerequisites(
 }
 
 function boundaryForLevel(level: HomeworkHelpLevel): string {
-  if (level === 75) return "Diana may show most of the setup, but the final answer, final sentence, or final submission choice must come from the student.";
-  if (level === 60) return "Diana may complete the first transformation or model one move, then the student must continue.";
-  if (level === 45) return "Diana may show the structure or visual setup, then the student must fill the next academic move.";
-  return "Diana gives a cue or question only. The student makes the next move.";
+  const common = "Diana may give an explained worked answer at tutor discretion. Tutor examples remain attributed; editing, final wording choices and hand-in remain student-owned. Never automatically replace or submit the student's work.";
+  if (level === 75) return common;
+  if (level === 60) return "Prefer a worked example, then invite one manageable next move. " + common;
+  if (level === 45) return "Prefer a concrete setup or accessible demonstration. " + common;
+  return "Prefer a cue or question, and let the student choose a useful next move. " + common;
 }
 
 function presentationSupportsFor(
@@ -671,10 +720,11 @@ function escalationReasonFor(
   readiness: ReadinessCheckIn | null | undefined,
   attempts: HomeworkAttemptSignals,
 ): string {
-  if (helpLevel >= 60) return "Repeated attempts or stuck signals require more structure while preserving student ownership.";
+  if (helpLevel === 75) return "The current struggle or support plan calls for an explained worked answer when useful, without a required attempt quota.";
+  if (helpLevel >= 60) return "Attempt and consented support signals call for a concrete example and a different explanation.";
   if (helpLevel === 45) return "The student needs a clearer setup or visual before the next move.";
   if (readiness?.body === "low" || readiness?.focus === "scattered" || intensity) {
-    return "Check-in and support signals affect presentation, while answer content stays at the lightest useful level.";
+    return "Use the current support plan to choose accessible pacing and the smallest useful teaching action; an explained answer remains available at tutor discretion.";
   }
   if (attempts.lowConfidenceExtraction) return "Imported source confidence needs student confirmation before Diana relies on it.";
   return "Start with the lowest useful amount of help.";

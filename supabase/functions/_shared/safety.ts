@@ -871,6 +871,8 @@ export async function callSafeStudentTextModel({
   maxTokens,
   quality,
   json,
+  outputSchema,
+  signal,
   parts,
   fallbackContent,
   timeoutMs,
@@ -885,6 +887,8 @@ export async function callSafeStudentTextModel({
   maxTokens: number;
   quality?: StudentModelQuality;
   json?: boolean;
+  outputSchema?: import("./student-model.ts").StudentOutputSchema;
+  signal?: AbortSignal;
   parts?: StudentModelPart[];
   fallbackContent?: string;
   timeoutMs?: number;
@@ -918,6 +922,8 @@ export async function callSafeStudentTextModel({
         maxTokens,
         quality,
         json,
+        outputSchema,
+        signal,
         parts,
         fallbackContent,
         timeoutMs,

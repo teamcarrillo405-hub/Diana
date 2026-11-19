@@ -1,13 +1,18 @@
 "use client";
 
 import katex from "katex";
-import { ArrowUp, Check, FileText, Image as ImageIcon, MessageCircle, Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
+import { PenLine, Check, FileText, Image as ImageIcon, MessageCircle, Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 
 import { requestAssignmentReview } from "@/app/(app)/assignments/[id]/ai-tools-actions";
 import { addAssignmentSourceFile, removeAssignmentSourceFile, retryAssignmentSourceExtraction } from "@/app/(app)/assignments/[id]/workspace/source-actions";
-import { upsertAssignmentProblemMessage } from "@/app/(app)/assignments/[id]/workspace-state-actions";
-import { AssignmentRealtimeTutor } from "@/components/assignment-realtime-tutor";
+import { saveTutorExampleToWork } from "@/app/(app)/assignments/[id]/workspace-teaching-actions";
+import { loadAssignmentProblemMessages, upsertAssignmentProblemMessage } from "@/app/(app)/assignments/[id]/workspace-state-actions";
+import { AssignmentRealtimeTutor, type VoiceTutorTranscript, type VoiceTutorTeachingResponse } from "@/components/assignment-realtime-tutor";
+import { TutorTeachingBlocks } from "@/components/tutor-teaching-blocks";
+import { TutorMessageText } from "@/components/tutor-message-text";
+import { parseTutorTeachingBlocks, type TutorTeachingBlock } from "@/lib/tutor-teaching-blocks";
+import { eightLineComposerHeight, isNearConversationBottom, parseTutorTurnDetails, serializeTutorTurnDetails, tutorReplyText } from "@/lib/tutor-conversation";
 import reviewStyles from "@/components/student-shell/homework-review.module.css";
 import workspaceStyles from "@/components/student-shell/workspace.module.css";
 import { VoiceTextarea } from "@/components/voice-textarea";
@@ -41,6 +46,7 @@ type Props = {
   onMarkDone?: () => void;
   onNextProblem?: () => void;
   onReviewSubmission?: () => void;
+  onExampleSaved?: () => void;
   showSubmissionAction?: boolean;
   starterQuestion?: string;
   initialMessages?: AssignmentProblemMessage[];
@@ -57,7 +63,14 @@ type ChatMessage = {
   completionState?: "streaming" | "complete" | "interrupted";
   evidence?: TutorResponseEvidence;
   providerState?: VisibleTutorProviderState;
+  teachingBlocks?: TutorTeachingBlock[];
+  inputMode?: "typed" | "voice";
+  sentAt?: number;
+  sequence?: number;
+  createdAt?: string;
 };
+
+const EMPTY_CHAT_MESSAGES: ChatMessage[] = [];
 
 type ChatPhase = "idle" | "thinking" | "streaming" | "complete" | "interrupted" | "retryable_error";
 
@@ -176,7 +189,7 @@ function enqueueProblemMessage(assignmentId: string, problemId: string, message:
     role: message.role,
     content: message.text,
     attachments: (message.attachments ?? []).map((attachment) => ({ ...attachment, previewUrl: null })),
-    visualAid: message.visualAid ? message.visualAid as unknown as Record<string, unknown> : null,
+    visualAid: serializeTutorTurnDetails(message),
     completionState: message.completionState ?? "complete",
     clientTurnId,
   };
@@ -210,25 +223,23 @@ function mergeChatMessage(messages: ChatMessage[], message: ChatMessage): ChatMe
   return next;
 }
 
-function storedVisualAid(value: Record<string, unknown> | null): AssignmentVisualAid | undefined {
-  if (!value || typeof value.kind !== "string" || typeof value.description !== "string" || !Array.isArray(value.steps)) return undefined;
-  return value as unknown as AssignmentVisualAid;
-}
-
 function hydrateMathThreads(messages: AssignmentProblemMessage[]): Record<string, ChatMessage[]> {
-  return messages.reduce<Record<string, ChatMessage[]>>((threads, message) => {
+  const threads=messages.reduce<Record<string, ChatMessage[]>>((threads, message) => {
     const current = threads[message.problemId] ?? [];
     threads[message.problemId] = mergeChatMessage(current, {
       id: message.id,
       role: message.role,
       text: message.content,
       attachments: message.attachments.length > 0 ? message.attachments : undefined,
-      visualAid: storedVisualAid(message.visualAid),
+      ...parseTutorTurnDetails(message.visualAid),
+      createdAt: message.createdAt,
       clientTurnId: message.clientTurnId,
       completionState: message.completionState,
     });
     return threads;
   }, {});
+  for(const thread of Object.values(threads)) thread.sort((a,b)=>(a.sentAt??(Date.parse(a.createdAt??"")||0))-(b.sentAt??(Date.parse(b.createdAt??"")||0)));
+  return threads;
 }
 
 function restoredStreamState(messages: AssignmentProblemMessage[]) {
@@ -251,7 +262,7 @@ function queuedChatMessage(message: QueuedProblemMessage): ChatMessage {
     role: message.payload.role,
     text: message.payload.content,
     attachments: message.payload.attachments.length > 0 ? message.payload.attachments : undefined,
-    visualAid: storedVisualAid(message.payload.visualAid),
+    ...parseTutorTurnDetails(message.payload.visualAid),
     clientTurnId: message.payload.clientTurnId,
     completionState: message.payload.completionState,
   };
@@ -263,7 +274,7 @@ const actions: Record<AssignmentReviewTemplate, { label: string; focus: string }
     { label: "Review plan", focus: "Review the paragraph plan for a clear order and evidence." },
     { label: "Check draft", focus: "Review the current draft for a focused next improvement." },
   ],
-  math: [{ label: "Review", focus: "Review the current answer and work. Ask one helpful question and give one next operation or check, not the final answer. If a diagram would help, return a visualAid that fits the actual problem." }],
+  math: [{ label: "Review", focus: "Review the current answer and work. Follow Diana's golden rule: give the explained support or worked answer this learner needs, then one useful understanding question." }],
   worksheet: [{ label: "Check response", focus: "Check the question, reasoning, and response connection." }],
   research: [{ label: "Review evidence", focus: "Check whether the source notes support the research claim." }],
   history: [{ label: "Check DBQ", focus: "Check source analysis, evidence, and historical claim." }],
@@ -283,13 +294,7 @@ function mathAssistantText(result: AssignmentReviewResult): string {
   return [result.nextMove, result.question].filter(Boolean).join("\n\n");
 }
 
-function studyBuddyText(response: StudyHelperResult): string {
-  if (response.visualAid?.kind === "equation_steps") return response.main;
-  return [
-    response.main,
-    Array.isArray(response.steps) && response.steps.length > 0 ? `Next move: ${response.steps[0]}` : "",
-  ].filter(Boolean).join("\n\n");
-}
+function studyBuddyText(response: StudyHelperResult): string { return tutorReplyText(response); }
 
 function fallbackEquationRows(visualAid: AssignmentVisualAid): StructuredEquationRow[] {
   const equation = visualAid.steps[0]?.trim() ?? "";
@@ -443,7 +448,7 @@ function parseStudyBuddyStreamEvent(value: unknown): StudyBuddyStreamEvent | nul
     if (!evidence || !providerState) return null;
     return {
       type: "complete",
-      response: candidate.response as StudyHelperResult,
+      response: { ...(candidate.response as StudyHelperResult), teachingBlocks: parseTutorTeachingBlocks((candidate.response as StudyHelperResult).teachingBlocks) },
       evidence,
       providerState,
     };
@@ -519,7 +524,7 @@ async function readStudyStream(response: Response, onEvent: (event: StudyBuddySt
   if (!terminalEventReceived) emit({ type: "interrupted", error: INTERRUPTED_CHAT_MESSAGE });
 }
 
-export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "problem", template, fields, mathReviewSignal = 0, reviewed = false, done = false, hasNextProblem = false, reviewSnapshot, onReviewed, onMarkDone, onNextProblem, onReviewSubmission, showSubmissionAction = true, starterQuestion, initialMessages = [] }: Props) {
+export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "problem", template, fields, mathReviewSignal = 0, reviewed = false, done = false, hasNextProblem = false, reviewSnapshot, onReviewed, onMarkDone, onNextProblem, onReviewSubmission, onExampleSaved, showSubmissionAction = true, starterQuestion, initialMessages = [] }: Props) {
   // A persisted work-unit gets the full Diana conversation regardless of
   // subject.  `template` still tells the review service which subject contract
   // to apply, but it no longer decides whether the student sees the modern chat.
@@ -543,10 +548,21 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
   const attachmentFiles = useRef<Record<string, File>>({});
   const previewUrls = useRef<Set<string>>(new Set());
   const mathFeedRef = useRef<HTMLDivElement | null>(null);
+  const chatRootRef = useRef<HTMLElement | null>(null);
+  const followConversation = useRef(true);
+  const scrollPositions = useRef<Record<string,number>>({});
+  const scrollThread = useRef(threadKey);
+  const prependedHistory = useRef<{key:string;height:number;top:number}|null>(null);
+  const sendInFlight = useRef(false);
+  const [expandedConversation,setExpandedConversation]=useState(false);
+  const [newReply,setNewReply]=useState(false);
+  const [historyBusy,setHistoryBusy]=useState(false);
+  const [historyMore,setHistoryMore]=useState<Record<string,boolean>>({});
+  const [voiceActive,setVoiceActive]=useState(false);
   const queueFlushInFlight = useRef<Promise<void> | null>(null);
   const queueFlushRequested = useRef(false);
   const syncNotice = useRef("");
-  const mathMessages = mathThreads[threadKey] ?? [];
+  const mathMessages = mathThreads[threadKey] ?? EMPTY_CHAT_MESSAGES;
   const mathQuestion = mathDrafts[threadKey] ?? "";
   const activeAttachments = attachments[threadKey] ?? [];
   const streamPhase = streamPhases[threadKey] ?? "idle";
@@ -627,15 +643,33 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     setMathDrafts((current) => ({ ...current, [threadKey]: value }));
   }
 
-  function growComposer(event: FormEvent<HTMLTextAreaElement>) {
-    const textarea = event.currentTarget;
-    textarea.style.height = "auto";
-    textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, 76), 220)}px`;
-  }
+  const sizeComposer = useCallback(() => {
+    const textarea=chatRootRef.current?.querySelector("textarea");
+    if(!textarea) return;
+    const computed=getComputedStyle(textarea);
+    const lineHeight=parseFloat(computed.lineHeight)||24;
+    const padding=(parseFloat(computed.paddingTop)||0)+(parseFloat(computed.paddingBottom)||0);
+    const border=(parseFloat(computed.borderTopWidth)||0)+(parseFloat(computed.borderBottomWidth)||0);
+    textarea.style.height="auto";
+    textarea.style.height=String(eightLineComposerHeight({scrollHeight:textarea.scrollHeight,lineHeight,padding,border}))+"px";
+  },[]);
+  useLayoutEffect(sizeComposer,[mathQuestion,question,threadKey,sizeComposer]);
+  useEffect(()=>{
+    const observer=typeof ResizeObserver!=="undefined" ? new ResizeObserver(sizeComposer) : null;
+    if(chatRootRef.current) observer?.observe(chatRootRef.current);
+    const attributes=typeof MutationObserver!=="undefined" ? new MutationObserver(sizeComposer) : null;
+    attributes?.observe(document.documentElement,{attributes:true,attributeFilter:["class","style"]});
+    attributes?.observe(document.body,{attributes:true,attributeFilter:["class","style"]});
+    window.addEventListener("resize",sizeComposer);
+    document.fonts?.ready.then(sizeComposer).catch(()=>undefined);
+    return ()=>{observer?.disconnect();attributes?.disconnect();window.removeEventListener("resize",sizeComposer);};
+  },[sizeComposer]);
+  function growComposer() { sizeComposer(); }
 
   function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
     event.preventDefault();
+    if (busy || voiceActive || sendInFlight.current || activeAttachments.some(attachment=>attachment.status==="uploading")) return;
     event.currentTarget.form?.requestSubmit();
   }
 
@@ -766,6 +800,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
 
   async function requestMathStream(key: string, studentMessage: ChatMessage, conversationMessages: ChatMessage[]) {
     streamControllers.current[key]?.abort();
+    sendInFlight.current=true;
     const controller = new AbortController();
     streamControllers.current[key] = controller;
     const assistantId = `${studentMessage.id}-assistant`;
@@ -793,7 +828,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
 
     try {
       const source = fields.filter((field) => field.value.trim().length > 0).map((field) => `${field.label}: ${field.value}`).join("\n\n");
-      const conversation = conversationMessages.slice(-10).map((turn) => ({ role: turn.role, text: turn.text }));
+      const conversation = conversationMessages.slice(-30).map((turn) => ({ role: turn.role, text: turn.text }));
       const response = await fetch("/api/diana/study-buddy/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-idempotency-key": clientTurnId },
@@ -802,6 +837,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
       });
 
       await readStudyStream(response, (event) => {
+        if(controller.signal.aborted || streamControllers.current[key]!==controller) return;
         if (event.type === "thinking") {
           setStreamPhases((current) => ({ ...current, [key]: "thinking" }));
           return;
@@ -822,6 +858,9 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             role: "assistant",
             text: finalText,
             visualAid: event.response.visualAid,
+            teachingBlocks: parseTutorTeachingBlocks(event.response.teachingBlocks),
+            sentAt: Date.now(),
+            inputMode: "typed",
             clientTurnId,
             completionState: "complete",
             evidence: event.evidence,
@@ -846,7 +885,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     } catch (error) {
       const interrupted = error instanceof DOMException && error.name === "AbortError";
       setStreamPhases((current) => ({ ...current, [key]: interrupted ? "interrupted" : "retryable_error" }));
-      setStreamErrors((current) => ({ ...current, [key]: interrupted ? "The reply stopped when you changed problems. Your message is still here." : "Diana was interrupted before the reply finished. Your message is still here." }));
+      setStreamErrors((current) => ({ ...current, [key]: interrupted ? "The reply stopped. Your message is still here." : "Diana was interrupted before the reply finished. Your message is still here." }));
       setStreamProviderStates((current) => ({
         ...current,
         [key]: resolveVisibleTutorProviderState({
@@ -857,12 +896,14 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
       }));
       keepInterruptedReply();
     } finally {
-      if (streamControllers.current[key] === controller) delete streamControllers.current[key];
+      if (streamControllers.current[key] === controller) { delete streamControllers.current[key]; sendInFlight.current=false; }
     }
   }
 
   function submitMathQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || voiceActive || sendInFlight.current || activeAttachments.some(attachment=>attachment.status==="uploading")) return;
+    followConversation.current=true;
     const visibleQuestion = mathQuestion.trim();
     const readyAttachments = activeAttachments.filter((attachment) => attachment.status === "ready");
     if (!visibleQuestion && readyAttachments.length === 0) return;
@@ -878,6 +919,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
       id: clientTurnId,
       role: "student",
       text: visibleQuestion || "Use these attachments with the current problem.",
+      inputMode: "typed", sentAt:Date.now(),
       attachments: readyAttachments.length > 0 ? readyAttachments : undefined,
       clientTurnId,
       completionState: "complete",
@@ -891,6 +933,8 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
   }
 
   function retryLastReply() {
+    if(busy || voiceActive || sendInFlight.current) return;
+    followConversation.current=true;
     const studentMessage = [...mathMessages].reverse().find((turn) => turn.role === "student");
     if (!studentMessage) return;
     const clientTurnId = studentMessage.clientTurnId ?? studentMessage.id;
@@ -949,10 +993,56 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     return () => window.removeEventListener("online", onOnline);
   }, [assignmentId, flushProblemMessageQueue, isUnitReview]);
 
-  useEffect(() => {
-    const feed = mathFeedRef.current;
-    if (feed) feed.scrollTop = feed.scrollHeight;
-  }, [mathMessages.length, streamPhase]);
+  useLayoutEffect(() => {
+    const feed=mathFeedRef.current;if(!feed) return;
+    if(scrollThread.current!==threadKey) {
+      scrollThread.current=threadKey;
+      feed.scrollTop=scrollPositions.current[threadKey]??feed.scrollHeight;
+      followConversation.current=isNearConversationBottom(feed);setNewReply(false);return;
+    }
+    const previous=prependedHistory.current;
+    if(previous?.key===threadKey) {
+      feed.scrollTop=previous.top+feed.scrollHeight-previous.height;prependedHistory.current=null;return;
+    }
+    if(followConversation.current) {feed.scrollTop=feed.scrollHeight;setNewReply(false);}
+    else if(mathMessages.length) setNewReply(true);
+  }, [mathMessages,streamPhase,threadKey,expandedConversation]);
+
+  async function loadEarlierMessages() {
+    if(!problemId||historyBusy) return;
+    const key=threadKey;setHistoryBusy(true);
+    const feed=mathFeedRef.current;
+    const previous=feed ? {key,height:feed.scrollHeight,top:feed.scrollTop} : null;
+    const oldest=mathMessages.filter(turn=>turn.createdAt).sort((a,b)=>a.createdAt!.localeCompare(b.createdAt!))[0];
+    try {
+      const result=await loadAssignmentProblemMessages({assignmentId,problemId,...(oldest?.createdAt ? {before:{createdAt:oldest.createdAt,id:oldest.id}} : {})});
+      if(!result.ok){if(scrollThread.current===key)setMessage(result.error);return;}
+      if(previous && scrollThread.current===key) prependedHistory.current=previous;
+      const loaded=hydrateMathThreads(result.value.messages)[key]??[];
+      updateMathThread(key,current=>{
+        const next=[...loaded];
+        for(const turn of current){
+          const i=next.findIndex(item=>item.id===turn.id||(item.role===turn.role&&item.clientTurnId===turn.clientTurnId));
+          if(i>=0)next[i]={...turn,id:next[i].id,createdAt:next[i].createdAt};else next.push(turn);
+        }
+        return next.sort((a,b)=>(a.sentAt??(Date.parse(a.createdAt??"")||0))-(b.sentAt??(Date.parse(b.createdAt??"")||0)));
+      });
+      setHistoryMore(current=>({...current,[key]:result.value.hasMore}));
+    } catch {
+      if(scrollThread.current===key)setMessage("Earlier messages could not be loaded. Your current conversation is still here.");
+    } finally {setHistoryBusy(false);}
+  }
+
+  function receiveVoiceTurn(turn:VoiceTutorTranscript) {
+    const message:ChatMessage={id:turn.id,role:turn.role,text:turn.text,clientTurnId:turn.id,completionState:turn.completionState,inputMode:"voice",sentAt:turn.sessionStartedAt+turn.sequence,sequence:turn.sequence};
+    updateMathThread(threadKey,current=>mergeChatMessage(current,message).sort((a,b)=>(a.sentAt??(Date.parse(a.createdAt??"")||0))-(b.sentAt??(Date.parse(b.createdAt??"")||0))));
+    persistMathMessage(threadKey,message);
+  }
+  function receiveVoiceTeaching(payload:VoiceTutorTeachingResponse) {
+    const id=payload.turnId;
+    const message:ChatMessage={id,role:"assistant",text:studyBuddyText(payload.response),clientTurnId:id,completionState:"complete",inputMode:"voice",sentAt:payload.sessionStartedAt+payload.sequence,sequence:payload.sequence,teachingBlocks:parseTutorTeachingBlocks(payload.response.teachingBlocks),visualAid:payload.response.visualAid,evidence:payload.evidence,providerState:payload.providerState};
+    updateMathThread(threadKey,current=>mergeChatMessage(current,message).sort((a,b)=>(a.sentAt??(Date.parse(a.createdAt??"")||0))-(b.sentAt??(Date.parse(b.createdAt??"")||0))));persistMathMessage(threadKey,message);
+  }
 
   useEffect(() => () => {
     streamControllers.current[threadKey]?.abort();
@@ -968,15 +1058,19 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
         <span className={workspaceStyles.chatIcon}><MessageCircle size={20} aria-hidden="true" /></span>
         <h2 className="sd-assignment-chat-heading">Ask Diana</h2>
       </div>
-      {problemId ? <a href="#assignment-work" className={workspaceStyles.chatBack}><ArrowUp size={16} aria-hidden="true" /> Back to draft</a> : null}
+      {problemId ? <a href="#assignment-work" className={workspaceStyles.chatBack}><PenLine size={16} aria-hidden="true" /> Your work</a> : null}
     </header>
   );
 
   if (isUnitReview) {
     return (
-      <aside id="ask-diana" className="sd-assignment-diana-chat" aria-label="Ask Diana" tabIndex={-1}>
+      <aside ref={chatRootRef} id="ask-diana" className="sd-assignment-diana-chat" aria-label="Ask Diana" tabIndex={-1}>
         {chatHeading}
-        <div ref={mathFeedRef} className="sd-assignment-diana-chat-feed" role="region" aria-label="Diana conversation" aria-live="polite" tabIndex={0}>
+        <div className={workspaceStyles.conversationControls}>
+          {problemId && historyMore[threadKey]!==false ? <button type="button" disabled={historyBusy} onClick={()=>void loadEarlierMessages()}>{historyBusy?"Opening messages…":"Earlier messages"}</button>:null}
+          <button type="button" aria-expanded={expandedConversation} aria-controls="diana-conversation-history" onClick={()=>setExpandedConversation(current=>!current)}>{expandedConversation?"Compact conversation":"Expand conversation"}</button>
+        </div>
+        <div id="diana-conversation-history" ref={mathFeedRef} className="sd-assignment-diana-chat-feed" data-expanded={expandedConversation} role="log" aria-label="Diana conversation" aria-live="polite" aria-relevant="additions" aria-busy={busy} tabIndex={0} onScroll={(event)=>{const feed=event.currentTarget;followConversation.current=isNearConversationBottom(feed);scrollPositions.current[threadKey]=feed.scrollTop;if(followConversation.current)setNewReply(false);}}>
           {displayMathMessages.length === 0 ? (
             <p className="sd-assignment-diana-empty">Ask a question about this part of your work.</p>
           ) : null}
@@ -1001,9 +1095,11 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
                     {chatMessage.result.improvement ? <p>{chatMessage.result.improvement}</p> : null}
                   </details>
                 ) : null}
-              </> : <p>{chatMessage.text}</p>}
+              </> : chatMessage.role==="assistant" ? <TutorMessageText text={chatMessage.text}/> : <p>{chatMessage.text}</p>}
+              {chatMessage.inputMode==="voice" ? <small>Voice conversation</small> : null}
               {chatMessage.attachments?.map((attachment) => <AttachmentCard key={attachment.id} attachment={attachment} />)}
               {chatMessage.result ? <MathCoachVisual visualAid={chatMessage.result.visualAid} /> : chatMessage.visualAid ? <MathCoachVisual visualAid={chatMessage.visualAid} /> : null}
+              {chatMessage.teachingBlocks?.length ? <TutorTeachingBlocks blocks={chatMessage.teachingBlocks} onSaveToWork={problemId ? async block=>{await flushProblemMessageQueue();const result=await saveTutorExampleToWork({assignmentId,problemId,clientTurnId:chatMessage.clientTurnId??chatMessage.id,blockId:block.id,studentConfirmed:true});if(!result.ok)throw new Error(result.error);onExampleSaved?.();} : undefined}/> : null}
               {chatMessage.evidence ? (
                 <small data-verification-level={chatMessage.evidence.verificationLevel}>
                   {tutorResponseEvidenceLabel(chatMessage.evidence)}
@@ -1015,6 +1111,8 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             <p className="sd-assignment-diana-thinking">{reviewPending ? "Diana is reviewing your work…" : "Diana is thinking…"}</p>
           ) : null}
         </div>
+        {newReply ? <button className={workspaceStyles.newReply} type="button" onClick={()=>{followConversation.current=true;const feed=mathFeedRef.current;if(feed)feed.scrollTop=feed.scrollHeight;setNewReply(false);}}>New reply ↓</button>:null}
+        {(streamPhase==="thinking"||streamPhase==="streaming") ? <button className={workspaceStyles.stopReply} type="button" onClick={()=>streamControllers.current[threadKey]?.abort()}>Stop response</button>:null}
         {(streamPhase === "interrupted" || streamPhase === "retryable_error") ? (
           <div className="sd-assignment-chat-retry" role="status" data-provider-availability={currentProviderState?.availability}>
             {currentProviderState?.visible ? <strong>{currentProviderState.title}</strong> : null}
@@ -1070,15 +1168,15 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
           />
           <input ref={photoInputRef} type="file" accept="image/*,.pdf" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(event) => { const remaining = Math.max(0, 4 - activeAttachments.length); Array.from(event.target.files ?? []).slice(0, remaining).forEach(attachPhoto); event.currentTarget.value = ""; }} />
           <button type="button" className="sd-assignment-diana-upload" disabled={busy || activeAttachments.length >= 4} onClick={() => photoInputRef.current?.click()} aria-label="Upload images or PDFs" title="Upload images or PDFs"><Paperclip size={17} aria-hidden="true" /></button>
-          <AssignmentRealtimeTutor assignmentId={assignmentId} fields={fields} sessionKey={threadKey} />
-          <button type="submit" className="sd-assignment-diana-send" disabled={busy || activeAttachments.some((attachment) => attachment.status === "uploading") || (!mathQuestion.trim() && !activeAttachments.some((attachment) => attachment.status === "ready"))} aria-label="Send message"><Send size={17} aria-hidden="true" /> Send</button>
+          <AssignmentRealtimeTutor disabled={busy} assignmentId={assignmentId} problemId={problemId} fields={fields} sessionKey={threadKey} conversation={mathMessages.map(turn=>({role:turn.role,text:turn.text}))} onTranscript={receiveVoiceTurn} onTeachingResponse={receiveVoiceTeaching} onActiveChange={setVoiceActive} />
+          <button type="submit" className="sd-assignment-diana-send" disabled={busy || voiceActive || activeAttachments.some((attachment) => attachment.status === "uploading") || (!mathQuestion.trim() && !activeAttachments.some((attachment) => attachment.status === "ready"))} aria-label="Send message"><Send size={17} aria-hidden="true" /> Send</button>
         </form>
       </aside>
     );
   }
 
   return (
-    <aside id="ask-diana" className="sd-assignment-diana-chat sd-assignment-diana-chat--rail" aria-label="Ask Diana" aria-live="polite" tabIndex={-1}>
+    <aside ref={chatRootRef} id="ask-diana" className="sd-assignment-diana-chat sd-assignment-diana-chat--rail" aria-label="Ask Diana" aria-live="polite" tabIndex={-1}>
       {chatHeading}
       <div className="sd-assignment-diana-chat-feed" role="region" aria-label="Diana conversation" tabIndex={0}>
         {chatMessages.map((chatMessage) => <article key={chatMessage.id} className="sd-assignment-diana-message" data-role={chatMessage.role}><p>{chatMessage.text}</p>{chatMessage.result ? <MathCoachVisual visualAid={chatMessage.result.visualAid} /> : null}</article>)}

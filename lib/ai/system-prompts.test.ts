@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildPersonalizationPrompt, composeSystemPrompt } from "./system-prompts";
-import { buildPersonalizationPrompt as edgePersonalization, normalizeStudentInterestIds } from "../../supabase/functions/_shared/system-prompts";
+import { buildPersonalizationPrompt, composeSystemPrompt, DIANA_TUTOR_GOLDEN_RULE, TUTOR_LEARNING_LOOP } from "./system-prompts";
+import { buildPersonalizationPrompt as edgePersonalization, normalizeStudentInterestIds, composeSystemPrompt as composeEdgeSystemPrompt, DIANA_TUTOR_GOLDEN_RULE as EDGE_GOLDEN_RULE, TUTOR_LEARNING_LOOP as EDGE_TUTOR_LOOP } from "../../supabase/functions/_shared/system-prompts";
 import { INTEREST_OPTIONS } from "@/lib/student-identity/interests";
 
 describe("buildPersonalizationPrompt", () => {
@@ -63,5 +63,37 @@ describe("buildPersonalizationPrompt", () => {
 
     expect(prompt).toContain("ask one targeted question");
     expect(prompt).toContain("knowledge check or authorship receipt");
+  });
+});
+
+
+describe("Diana tutoring golden rule", () => {
+  it("keeps Next and Edge teaching policy exactly aligned", () => {
+    expect(EDGE_GOLDEN_RULE).toBe(DIANA_TUTOR_GOLDEN_RULE);
+    expect(EDGE_TUTOR_LOOP).toBe(TUTOR_LEARNING_LOOP);
+  });
+
+  it("permits explained worked answers for tutoring without legacy categorical refusal", () => {
+    for (const compose of [composeSystemPrompt, composeEdgeSystemPrompt]) {
+      const prompt = compose("Tutor the current problem.", { tutoringMode: true, includeRefuseRedirect: true });
+      expect(prompt).toContain("complete, explained worked answer");
+      expect(prompt).toContain("do not require a fixed number");
+      expect(prompt).toContain("consented functional learning supports");
+      expect(prompt).toContain("class policy, age, consent and safety boundaries");
+      expect(prompt).toContain("Never automatically replace");
+      expect(prompt).toContain("If the student shows frustration");
+      expect(prompt).toContain("Tone: calm");
+      expect(prompt).not.toContain("MUST refuse");
+      expect(prompt).not.toContain("Never reveal the final answer");
+      expect(prompt).not.toContain("without final work");
+      expect(prompt).not.toContain("source-anchored hint only after student action");
+    }
+  });
+
+  it("preserves the restricted default for unrelated features", () => {
+    for (const compose of [composeSystemPrompt, composeEdgeSystemPrompt]) {
+      expect(compose("An unrelated restricted feature.")).toContain("MUST refuse");
+      expect(compose("An unrelated restricted feature.")).not.toContain("Diana's golden rule");
+    }
   });
 });
