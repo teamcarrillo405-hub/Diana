@@ -12,9 +12,10 @@ import { AssignmentRealtimeTutor, type VoiceTutorTranscript, type VoiceTutorTeac
 import { TutorTeachingBlocks } from "@/components/tutor-teaching-blocks";
 import { TutorMessageText } from "@/components/tutor-message-text";
 import { parseTutorTeachingBlocks, type TutorTeachingBlock } from "@/lib/tutor-teaching-blocks";
-import { eightLineComposerHeight, isNearConversationBottom, parseTutorTurnDetails, serializeTutorTurnDetails, tutorReplyText } from "@/lib/tutor-conversation";
+import { eightLineComposerHeight, isNearConversationBottom, parseTutorTurnDetails, serializeTutorTurnDetails, tutorExplanationText, tutorReplyText } from "@/lib/tutor-conversation";
 import reviewStyles from "@/components/student-shell/homework-review.module.css";
 import workspaceStyles from "@/components/student-shell/workspace.module.css";
+import lessonStyles from "@/components/student-shell/tutor-session.module.css";
 import { VoiceTextarea } from "@/components/voice-textarea";
 import {
   parseTutorResponseEvidence,
@@ -64,6 +65,8 @@ type ChatMessage = {
   evidence?: TutorResponseEvidence;
   providerState?: VisibleTutorProviderState;
   teachingBlocks?: TutorTeachingBlock[];
+  teachingTitle?: string;
+  nextStudentPrompt?: string;
   inputMode?: "typed" | "voice";
   sentAt?: number;
   sequence?: number;
@@ -572,9 +575,15 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
   const hasProblemContext = fields.some((field) => field.value.trim().length > 0);
   const hasWork = fields.some((field) => (!isUnitReview || (field.label !== "Problem" && field.label !== "Work unit")) && field.value.trim().length > 0);
   const busy = reviewPending || streamPhase === "thinking" || streamPhase === "streaming";
-  const displayMathMessages = mathMessages.length === 0 && starterQuestion
+  const displayMathMessages: ChatMessage[] = mathMessages.length === 0 && starterQuestion
     ? [{ id: `starter-${threadKey}`, role: "assistant" as const, text: starterQuestion, clientTurnId: `starter-${threadKey}`, completionState: "complete" as const }]
     : mathMessages;
+
+  const currentTeachingMessage = [...displayMathMessages].reverse().find(turn => turn.role === "assistant" && turn.completionState === "complete");
+  const currentTeachingTitle = currentTeachingMessage?.teachingTitle || (currentTeachingMessage?.result ? "Review your approach" : currentTeachingMessage ? "Work through it with Diana" : "Start with one question");
+  const nextStudentPrompt = currentTeachingMessage?.nextStudentPrompt || currentTeachingMessage?.result?.question || "Tell Diana what you think, or ask for another explanation.";
+  const currentVisual = currentTeachingMessage?.result?.visualAid ?? currentTeachingMessage?.visualAid;
+  const hasDemonstration = Boolean(currentTeachingMessage?.teachingBlocks?.length || (currentVisual && currentVisual.kind !== "none"));
 
   const updateMathThread = useCallback((key: string, update: (messages: ChatMessage[]) => ChatMessage[]) => {
     setMathThreads((current) => ({ ...current, [key]: update(current[key] ?? []) }));
@@ -782,7 +791,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
       setSourceAnchors(response.sourceAnchors);
       if (isUnitReview) {
         setMathDrafts((current) => ({ ...current, [key]: "" }));
-        const assistantMessage: ChatMessage = { id: crypto.randomUUID(), role: "assistant", text: mathAssistantText(response.result), result: response.result, visualAid: response.result.visualAid, clientTurnId: crypto.randomUUID(), completionState: "complete" };
+        const assistantMessage: ChatMessage = { id: crypto.randomUUID(), role: "assistant", text: mathAssistantText(response.result), teachingTitle: "Review your approach", nextStudentPrompt: response.result.question, result: response.result, visualAid: response.result.visualAid, clientTurnId: crypto.randomUUID(), completionState: "complete" };
         updateMathThread(key, (current) => [...current, assistantMessage]);
         persistMathMessage(key, assistantMessage);
         const recorded = await onReviewed?.(reviewedSnapshot);
@@ -859,6 +868,8 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             text: finalText,
             visualAid: event.response.visualAid,
             teachingBlocks: parseTutorTeachingBlocks(event.response.teachingBlocks),
+            teachingTitle: event.response.title,
+            nextStudentPrompt: event.response.nextStudentPrompt,
             sentAt: Date.now(),
             inputMode: "typed",
             clientTurnId,
@@ -1040,7 +1051,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
   }
   function receiveVoiceTeaching(payload:VoiceTutorTeachingResponse) {
     const id=payload.turnId;
-    const message:ChatMessage={id,role:"assistant",text:studyBuddyText(payload.response),clientTurnId:id,completionState:"complete",inputMode:"voice",sentAt:payload.sessionStartedAt+payload.sequence,sequence:payload.sequence,teachingBlocks:parseTutorTeachingBlocks(payload.response.teachingBlocks),visualAid:payload.response.visualAid,evidence:payload.evidence,providerState:payload.providerState};
+    const message:ChatMessage={id,role:"assistant",text:studyBuddyText(payload.response),teachingTitle:payload.response.title,nextStudentPrompt:payload.response.nextStudentPrompt,clientTurnId:id,completionState:"complete",inputMode:"voice",sentAt:payload.sessionStartedAt+payload.sequence,sequence:payload.sequence,teachingBlocks:parseTutorTeachingBlocks(payload.response.teachingBlocks),visualAid:payload.response.visualAid,evidence:payload.evidence,providerState:payload.providerState};
     updateMathThread(threadKey,current=>mergeChatMessage(current,message).sort((a,b)=>(a.sentAt??(Date.parse(a.createdAt??"")||0))-(b.sentAt??(Date.parse(b.createdAt??"")||0))));persistMathMessage(threadKey,message);
   }
 
@@ -1051,6 +1062,14 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
   useEffect(() => () => {
     for (const url of previewUrls.current) URL.revokeObjectURL?.(url);
   }, []);
+
+  async function saveTeachingExample(turn: ChatMessage, block: TutorTeachingBlock) {
+    if (!problemId) return;
+    await flushProblemMessageQueue();
+    const result = await saveTutorExampleToWork({ assignmentId, problemId, clientTurnId: turn.clientTurnId ?? turn.id, blockId: block.id, studentConfirmed: true });
+    if (!result.ok) throw new Error(result.error);
+    onExampleSaved?.();
+  }
 
   const chatHeading = (
     <header className={workspaceStyles.chatHeader}>
@@ -1064,9 +1083,15 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
 
   if (isUnitReview) {
     return (
-      <aside ref={chatRootRef} id="ask-diana" className="sd-assignment-diana-chat" aria-label="Ask Diana" tabIndex={-1}>
+      <aside ref={chatRootRef} id="ask-diana" className={`sd-assignment-diana-chat ${lessonStyles.session}`} aria-label="Ask Diana" tabIndex={-1}>
         {chatHeading}
-        <div className={workspaceStyles.conversationControls}>
+        <div className={lessonStyles.lesson} data-tutor-layout="focused">
+        <section className={lessonStyles.explanation} aria-label="Current teaching step">
+          <header className={lessonStyles.sectionHeading}>
+            <p className={lessonStyles.eyebrow}>Current step</p>
+            <h3>{currentTeachingTitle}</h3>
+          </header>
+        <div className={`${workspaceStyles.conversationControls} ${lessonStyles.historyControls}`}>
           {problemId && historyMore[threadKey]!==false ? <button type="button" disabled={historyBusy} onClick={()=>void loadEarlierMessages()}>{historyBusy?"Opening messages…":"Earlier messages"}</button>:null}
           <button type="button" aria-expanded={expandedConversation} aria-controls="diana-conversation-history" onClick={()=>setExpandedConversation(current=>!current)}>{expandedConversation?"Compact conversation":"Expand conversation"}</button>
         </div>
@@ -1087,7 +1112,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
               ) : null}
               {chatMessage.result ? <>
                 <p><strong>Next step</strong> {chatMessage.result.nextMove}</p>
-                {chatMessage.result.question ? <p>{chatMessage.result.question}</p> : null}
+                {chatMessage.result.question && chatMessage.id !== currentTeachingMessage?.id ? <p>{chatMessage.result.question}</p> : null}
                 {chatMessage.result.strength || chatMessage.result.improvement ? (
                   <details className={reviewStyles.reviewDetails}>
                     <summary>More feedback</summary>
@@ -1095,11 +1120,16 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
                     {chatMessage.result.improvement ? <p>{chatMessage.result.improvement}</p> : null}
                   </details>
                 ) : null}
-              </> : chatMessage.role==="assistant" ? <TutorMessageText text={chatMessage.text}/> : <p>{chatMessage.text}</p>}
+              </> : chatMessage.role==="assistant" ? <TutorMessageText text={tutorExplanationText(chatMessage.text, chatMessage.id === currentTeachingMessage?.id ? chatMessage.nextStudentPrompt : undefined)}/> : <p>{chatMessage.text}</p>}
               {chatMessage.inputMode==="voice" ? <small>Voice conversation</small> : null}
               {chatMessage.attachments?.map((attachment) => <AttachmentCard key={attachment.id} attachment={attachment} />)}
-              {chatMessage.result ? <MathCoachVisual visualAid={chatMessage.result.visualAid} /> : chatMessage.visualAid ? <MathCoachVisual visualAid={chatMessage.visualAid} /> : null}
-              {chatMessage.teachingBlocks?.length ? <TutorTeachingBlocks blocks={chatMessage.teachingBlocks} onSaveToWork={problemId ? async block=>{await flushProblemMessageQueue();const result=await saveTutorExampleToWork({assignmentId,problemId,clientTurnId:chatMessage.clientTurnId??chatMessage.id,blockId:block.id,studentConfirmed:true});if(!result.ok)throw new Error(result.error);onExampleSaved?.();} : undefined}/> : null}
+              {chatMessage.id !== currentTeachingMessage?.id && (chatMessage.teachingBlocks?.length || chatMessage.visualAid || chatMessage.result?.visualAid) ? (
+                <details className={lessonStyles.earlierDemonstration}>
+                  <summary>Earlier demonstration</summary>
+                  {chatMessage.result ? <MathCoachVisual visualAid={chatMessage.result.visualAid} /> : chatMessage.visualAid ? <MathCoachVisual visualAid={chatMessage.visualAid} /> : null}
+                  {chatMessage.teachingBlocks?.length ? <TutorTeachingBlocks blocks={chatMessage.teachingBlocks} onSaveToWork={problemId ? block => saveTeachingExample(chatMessage, block) : undefined}/> : null}
+                </details>
+              ) : null}
               {chatMessage.evidence ? (
                 <small data-verification-level={chatMessage.evidence.verificationLevel}>
                   {tutorResponseEvidenceLabel(chatMessage.evidence)}
@@ -1113,6 +1143,18 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
         </div>
         {newReply ? <button className={workspaceStyles.newReply} type="button" onClick={()=>{followConversation.current=true;const feed=mathFeedRef.current;if(feed)feed.scrollTop=feed.scrollHeight;setNewReply(false);}}>New reply ↓</button>:null}
         {(streamPhase==="thinking"||streamPhase==="streaming") ? <button className={workspaceStyles.stopReply} type="button" onClick={()=>streamControllers.current[threadKey]?.abort()}>Stop response</button>:null}
+        </section>
+        <section className={lessonStyles.demonstration} aria-label="Current demonstration">
+          <header className={lessonStyles.sectionHeading}>
+            <p className={lessonStyles.eyebrow}>See it</p>
+            <h3>Demonstration</h3>
+          </header>
+          {hasDemonstration && currentTeachingMessage ? (
+            currentTeachingMessage.teachingBlocks?.length ? <TutorTeachingBlocks key={currentTeachingMessage.id} blocks={currentTeachingMessage.teachingBlocks} presentation="lesson" onSaveToWork={problemId ? block => saveTeachingExample(currentTeachingMessage, block) : undefined}/>
+              : currentVisual ? <MathCoachVisual visualAid={currentVisual}/> : null
+          ) : <p className={lessonStyles.emptyDemonstration}>Ask for an example to see it here.</p>}
+        </section>
+        <div className={lessonStyles.feedback}>
         {(streamPhase === "interrupted" || streamPhase === "retryable_error") ? (
           <div className="sd-assignment-chat-retry" role="status" data-provider-availability={currentProviderState?.availability}>
             {currentProviderState?.visible ? <strong>{currentProviderState.title}</strong> : null}
@@ -1146,13 +1188,12 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
         ) : null}
         {message && !busy && message !== "Review ready" ? <p className="sd-assignment-diana-status" role="status">{message}</p> : null}
         {activeAttachments.length > 0 ? <div className="sd-assignment-composer-attachments">{activeAttachments.map((attachment) => <AttachmentCard key={attachment.id} attachment={attachment} removable onRemove={() => void removeAttachment(attachment)} onRetry={() => void retryAttachment(attachment)} onConfirm={() => confirmAttachment(attachment)} />)}</div> : null}
-        <form className="sd-assignment-diana-chat-input" onSubmit={submitMathQuestion}>
-          {!done && !mathQuestion && !busy ? (
-            <div className={reviewStyles.helpPrompts}>
-              <button type="button" onClick={() => { setMathQuestion("Can you break this into one smaller step?"); document.getElementById("assignment-diana-question")?.focus(); }}>A smaller step</button>
-              <button type="button" onClick={() => { setMathQuestion("Can you show me a similar example?"); document.getElementById("assignment-diana-question")?.focus(); }}>Show an example</button>
-            </div>
-          ) : null}
+        </div>
+        <form className={`sd-assignment-diana-chat-input ${lessonStyles.response}`} onSubmit={submitMathQuestion} aria-labelledby="diana-your-turn-title">
+          <div className={lessonStyles.nextMove}>
+            <h3 id="diana-your-turn-title">Your turn</h3>
+            <p id="diana-next-student-prompt">{busy ? "Diana is considering your message. Your conversation stays here." : nextStudentPrompt}</p>
+          </div>
           <VoiceTextarea
             id="assignment-diana-question"
             value={mathQuestion}
@@ -1162,15 +1203,23 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             onTranscript={(transcript) => setMathQuestion([mathQuestion, transcript].filter(Boolean).join(" ").trim())}
             provider="openai"
             dictationLabel="Dictate message"
-            placeholder="Message Diana"
+            placeholder="Type your thinking or ask for help"
+            aria-describedby="diana-next-student-prompt"
             aria-label="Message Diana"
             rows={2}
           />
+          {!done && !mathQuestion && !busy ? (
+            <div className={reviewStyles.helpPrompts}>
+              <button type="button" onClick={() => { setMathQuestion("Can you break this into one smaller step?"); document.getElementById("assignment-diana-question")?.focus(); }}>A smaller step</button>
+              <button type="button" onClick={() => { setMathQuestion("Can you show me a similar example?"); document.getElementById("assignment-diana-question")?.focus(); }}>Show an example</button>
+            </div>
+          ) : null}
           <input ref={photoInputRef} type="file" accept="image/*,.pdf" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(event) => { const remaining = Math.max(0, 4 - activeAttachments.length); Array.from(event.target.files ?? []).slice(0, remaining).forEach(attachPhoto); event.currentTarget.value = ""; }} />
           <button type="button" className="sd-assignment-diana-upload" disabled={busy || activeAttachments.length >= 4} onClick={() => photoInputRef.current?.click()} aria-label="Upload images or PDFs" title="Upload images or PDFs"><Paperclip size={17} aria-hidden="true" /></button>
           <AssignmentRealtimeTutor disabled={busy} assignmentId={assignmentId} problemId={problemId} fields={fields} sessionKey={threadKey} conversation={mathMessages.map(turn=>({role:turn.role,text:turn.text}))} onTranscript={receiveVoiceTurn} onTeachingResponse={receiveVoiceTeaching} onActiveChange={setVoiceActive} />
           <button type="submit" className="sd-assignment-diana-send" disabled={busy || voiceActive || activeAttachments.some((attachment) => attachment.status === "uploading") || (!mathQuestion.trim() && !activeAttachments.some((attachment) => attachment.status === "ready"))} aria-label="Send message"><Send size={17} aria-hidden="true" /> Send</button>
         </form>
+        </div>
       </aside>
     );
   }

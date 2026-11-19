@@ -176,7 +176,7 @@ describe("AssignmentReviewPanel math chat", () => {
     expect(screen.getByLabelText("Upload images or PDFs")).toBeTruthy();
     expect(screen.getByLabelText("Live voice")).toBeTruthy();
 
-    const composer = screen.getByPlaceholderText("Message Diana");
+    const composer = screen.getByRole("textbox", { name: "Message Diana" });
     fireEvent.change(composer, { target: { value: "Am I doing this right?" } });
     fireEvent.keyDown(composer, { key: "Enter" });
 
@@ -627,4 +627,32 @@ describe("unified tutoring conversation behavior",()=>{
     await waitFor(()=>expect(mocks.saveTutorExampleToWork).toHaveBeenCalledWith({assignmentId:props.assignmentId,problemId:props.problemId,clientTurnId:"example-turn",blockId:"table-example",studentConfirmed:true}));
     await waitFor(()=>expect(onExampleSaved).toHaveBeenCalledTimes(1));
   });
+  it("separates the current explanation, demonstration and explicit student question after reload",()=>{
+    const prompt="Which expression is greater at x = 1?";
+    const turn={id:"33333333-3333-4333-8333-333333333333",problemId:props.problemId,role:"assistant" as const,content:"The values agree at two.\n\n"+prompt,attachments:[],visualAid:{schemaVersion:1,kind:"tutor_turn",teachingTitle:"Compare the expressions",nextStudentPrompt:prompt,teachingBlocks:[{schemaVersion:1,id:"given-values",kind:"table",title:"Given values",description:"Compare these inputs",columns:["x","y"],rows:[["1","3"]]}]},completionState:"complete" as const,clientTurnId:"focus-turn",createdAt:"2026-11-19T12:00:00.000Z"};
+    const {rerender}=render(<AssignmentReviewPanel {...props} initialMessages={[turn]}/>);
+    const explanation=screen.getByRole("region",{name:"Current teaching step"});
+    expect(within(explanation).getByRole("heading",{name:"Compare the expressions"})).toBeTruthy();
+    const history=screen.getByRole("log",{name:"Diana conversation"});
+    expect(within(history).getByText("The values agree at two.")).toBeTruthy();
+    expect(within(history).queryByText(prompt)).toBeNull();
+    expect(within(history).queryByRole("table")).toBeNull();
+    expect(within(screen.getByRole("region",{name:"Current demonstration"})).getByRole("table",{name:"Given values"})).toBeTruthy();
+    const response=screen.getByRole("form",{name:"Your turn"});
+    expect(within(response).getByText(prompt)).toBeTruthy();
+    expect(screen.getByRole("textbox",{name:"Message Diana"}).getAttribute("aria-describedby")).toBe("diana-next-student-prompt");
+    rerender(<AssignmentReviewPanel {...props} problemId="55555555-5555-4555-8555-555555555555" initialMessages={[turn]}/>);
+    expect(screen.queryByText(prompt)).toBeNull();
+    expect(screen.queryByRole("table",{name:"Given values"})).toBeNull();
+  });
+  it("uses and persists the same focused teaching fields for voice demonstrations",async()=>{
+    render(<AssignmentReviewPanel {...props}/>);
+    const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
+    const question="What changes when the input doubles?";
+    act(()=>voice.onTeachingResponse({ok:true,turnId:"voice-focus",sessionId:"session-1",sessionStartedAt:1000,sequence:2,response:{title:"Compare the inputs",main:"Look at the paired values.",reason:"Compare the changes.",steps:[],anchor:"Given data",nextStudentPrompt:question,teachingBlocks:[]},evidence:tutorEvidence,providerState:availableProviderState}));
+    expect(within(screen.getByRole("region",{name:"Current teaching step"})).getByRole("heading",{name:"Compare the inputs"})).toBeTruthy();
+    expect(within(screen.getByRole("form",{name:"Your turn"})).getByText(question)).toBeTruthy();
+    await waitFor(()=>expect(mocks.upsertAssignmentProblemMessage).toHaveBeenCalledWith(expect.objectContaining({clientTurnId:"voice-focus",visualAid:expect.objectContaining({teachingTitle:"Compare the inputs",nextStudentPrompt:question})})));
+  });
+
 });

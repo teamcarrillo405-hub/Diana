@@ -1,7 +1,7 @@
 .root { display:grid; gap:12px; min-width:0; color:var(--campus-ink,#fff8e8); font:400 var(--aw-reading-size,1rem)/var(--aw-reading-line,1.55) var(--aw-reading-font,var(--font-lexend),sans-serif); letter-spacing:var(--aw-reading-letter,normal); word-spacing:var(--aw-reading-word,normal); }
 .card { min-width:0; padding:16px; border:1px solid var(--campus-border,#a8a38c); background:var(--campus-raised,#263229); overflow-wrap:anywhere; }
 .header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-.header h3 { margin:0; font:800 1.45rem/1.1 var(--campus-display,var(--font-saira-condensed),sans-serif); text-transform:uppercase; }
+.header :is(h3,h4) { margin:0; font:800 1.45rem/1.1 var(--campus-display,var(--font-saira-condensed),sans-serif); text-transform:uppercase; }
 .origin { margin:0 0 4px; font-size:.8em; font-weight:700; }
 .root button,.root summary { min-height:44px; cursor:pointer; }
 .root button { border:1px solid var(--campus-border,#a8a38c); padding:8px 12px; background:var(--campus-panel,#17241c); color:inherit; font:inherit; font-size:.875em; }
@@ -43,3 +43,17 @@
 .dialog button { min-height:44px; }
 @media (max-width:600px) { .dialog { width:calc(100vw - 12px); max-height:calc(100svh - 12px); margin:auto; padding:14px; } .dialog .header { top:-14px; } }
 @media (forced-colors:active) { .dialog { border:2px solid CanvasText; background:Canvas; color:CanvasText; } .dialog::backdrop { background:Canvas; opacity:.8; } }
+
+.lessonCard { padding:12px; border-color:var(--aw-border,var(--campus-border,#a8a38c)); background:transparent; }
+.lessonCard .origin { font-size:.7em; color:var(--campus-muted,#c8d2c9); }
+.lessonCard .header :is(h3,h4) { font-size:1.2rem; }
+.lessonCard .header button { display:inline-flex; align-items:center; gap:6px; width:auto; font-size:.75em; padding:7px 9px; }
+.lessonCard .description { margin:8px 0 12px; font-size:.875em; }
+.lessonCard .body > :global(figure) { margin:0; }
+.lessonCard .save { gap:0; padding-top:8px; }
+.lessonCard .save .note { margin:6px 0 0; font-size:.75em; }
+.graphDetails { margin-block:4px 10px; font-size:.875em; }
+.choices { display:flex; flex-wrap:wrap; gap:6px; }
+.choices button { min-width:44px; min-height:44px; font-size:.8em; overflow-wrap:anywhere; }
+.choices button[aria-pressed="true"] { background:var(--campus-action,#086224); color:var(--campus-action-text,#fff8e8); border-color:var(--campus-focus,#f4d69b); }
+@media(forced-colors:active) { .choices button[aria-pressed="true"] { border:2px solid Highlight; } }

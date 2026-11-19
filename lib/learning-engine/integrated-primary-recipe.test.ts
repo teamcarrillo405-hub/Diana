@@ -61,7 +61,7 @@ describe('exact primary Edge recipe extraction', () => {
     const request=buildStudentResponseRequest({model:'frozen-test-model',system:'opaque system',user:'opaque user',maxTokens:2600,quality:'quality',json:false,parts,outputSchema:{name:'diana_tutor_turn',schema:STUDY_BUDDY_RESPONSE_SCHEMA}});
     expect(request.store).toBe(false);
     expect(request.max_output_tokens).toBe(2600);
-    expect(request.text?.format).toEqual({type:'json_schema',name:'diana_tutor_turn',schema:STUDY_BUDDY_RESPONSE_SCHEMA,strict:true});
+    expect(("text" in request ? request.text : undefined)?.format).toEqual({type:'json_schema',name:'diana_tutor_turn',schema:STUDY_BUDDY_RESPONSE_SCHEMA,strict:true});
     expect(request.input[0].content[0]).toMatchObject({type:'input_file',file_data:'data:application/pdf;base64,AA==',filename:'opaque.pdf'});
     expect(request.input[0].content.at(-1)).toEqual({type:'input_text',text:'Return a valid JSON object matching the requested structure.'});
   });

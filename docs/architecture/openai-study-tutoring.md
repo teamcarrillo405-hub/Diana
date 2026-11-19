@@ -45,7 +45,7 @@ Raw diagnoses, raw IEP documents and health records are not copied into prompts.
 
 ## Conversation and voice
 
-Both the typing box and transcript grow to eight line-height equivalents at the saved reading settings, then scroll internally. Conversation expansion is optional. A native expanded demonstration dialog escapes the transcript's clipping while inheriting campus typography and colors.
+Both the typing box and transcript grow to eight line-height equivalents at the saved reading settings, then scroll internally. The focused layout separates the current teaching explanation, current demonstration and student response. Optional teachingTitle and nextStudentPrompt fields persist in the existing envelope across typed, voice demonstration and review turns; full saved prose is retained. On wider workspaces the reply stays beside the demonstration; phones use explanation, demonstration, then response order. Conversation expansion is optional. A native expanded demonstration dialog escapes the transcript's clipping while inheriting campus typography and colors.
 
 Autoscroll follows a student already at the latest message, or the student's own send. Otherwise it preserves the reading position and exposes New reply. Earlier history uses owner/problem-scoped cursor pagination instead of treating the assignment-wide initial message cap as the full history.
 

@@ -6,6 +6,8 @@ import { parseTutorTeachingBlocks, type TutorTeachingBlock } from "@/lib/tutor-t
 type TeachingReply = { main: string; steps?: string[]; nextStudentPrompt?: string; visualAid?: AssignmentVisualAid };
 export type TutorTurnDetails = {
   teachingBlocks?: TutorTeachingBlock[];
+  teachingTitle?: string;
+  nextStudentPrompt?: string;
   visualAid?: AssignmentVisualAid;
   evidence?: TutorResponseEvidence;
   providerState?: VisibleTutorProviderState;
@@ -23,6 +25,16 @@ export function tutorReplyText(reply: TeachingReply): string {
   return parts.filter(Boolean).join("\n\n");
 }
 
+/** Only remove a persisted, explicit next question at the end of a reply. Legacy prose stays intact. */
+export function tutorExplanationText(text: string, nextStudentPrompt?: string): string {
+  const question = nextStudentPrompt?.trim();
+  const content = text.trim();
+  if (!question) return content;
+  if (content === question) return "";
+  const suffix = "\n\n" + question;
+  return content.endsWith(suffix) ? content.slice(0, -suffix.length).trimEnd() : content;
+}
+
 export function parseTutorTurnDetails(value: unknown): TutorTurnDetails {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const raw=value as Record<string,unknown>;
@@ -35,6 +47,8 @@ export function parseTutorTurnDetails(value: unknown): TutorTurnDetails {
   return {
     ...(visual.kind!=="none" ? {visualAid:visual} : {}),
     ...(teachingBlocks.length ? {teachingBlocks} : {}),
+    ...(versioned && typeof raw.teachingTitle === "string" && raw.teachingTitle.trim() ? {teachingTitle:raw.teachingTitle.trim().slice(0,160)} : {}),
+    ...(versioned && typeof raw.nextStudentPrompt === "string" && raw.nextStudentPrompt.trim() ? {nextStudentPrompt:raw.nextStudentPrompt.trim().slice(0,500)} : {}),
     ...(evidence ? {evidence} : {}), ...(providerState ? {providerState} : {}),
     ...(versioned && (raw.inputMode==="voice" || raw.inputMode==="typed") ? {inputMode:raw.inputMode} : {}),
     ...(versioned && typeof raw.sentAt==="number" && Number.isFinite(raw.sentAt) && raw.sentAt>0 ? {sentAt:raw.sentAt} : {}),
@@ -44,8 +58,9 @@ export function parseTutorTurnDetails(value: unknown): TutorTurnDetails {
 
 export function serializeTutorTurnDetails(details: TutorTurnDetails): Record<string,unknown> | null {
   const blocks=parseTutorTeachingBlocks(details.teachingBlocks);
-  if (!details.visualAid && !blocks.length && !details.evidence && !details.providerState && !details.inputMode && !details.sentAt) return null;
+  if (!details.visualAid && !blocks.length && !details.evidence && !details.providerState && !details.inputMode && !details.sentAt && !details.teachingTitle && !details.nextStudentPrompt) return null;
   return {schemaVersion:1,kind:"tutor_turn",visualAid:details.visualAid ?? null,teachingBlocks:blocks,
+    teachingTitle:details.teachingTitle?.trim().slice(0,160) ?? null,nextStudentPrompt:details.nextStudentPrompt?.trim().slice(0,500) ?? null,
     evidence:details.evidence ?? null,providerState:details.providerState ?? null,inputMode:details.inputMode ?? "typed",
     sentAt:details.sentAt ?? null,sequence:details.sequence ?? null};
 }

@@ -61,6 +61,21 @@ describe("tutor demonstrations", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("lets the student choose one focused demonstration without gating or saving it",()=>{
+    const save=vi.fn();
+    const equation: TutorTeachingBlock={...base,id:"steps",kind:"equation_steps",title:"Check the substitution",steps:[{expression:"2=4-2",explanation:"Both expressions equal two."}]};
+    render(<TutorTeachingBlocks blocks={[graph,equation]} presentation="lesson" onSaveToWork={save}/>);
+    const choices=screen.getByRole("group",{name:"Choose a demonstration"});
+    expect(within(choices).getByRole("button",{name:graph.title}).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(choices).getByRole("button",{name:equation.title}));
+    expect(screen.queryByRole("img",{name:/function graph/i})).toBeNull();
+    expect(screen.getByRole("list",{name:"Worked equation steps"})).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(within(choices).getByRole("button",{name:graph.title}));
+    expect(screen.getByText("Graph details and values",{exact:true})).toBeTruthy();
+    expect(screen.getByRole("button",{name:"Expand demonstration"})).toBeTruthy();
+  });
+
   it("omits malformed stored teaching data without crashing", () => {
     const { container } = render(<TutorTeachingBlocks blocks={[{ ...base, kind: "equation_steps", steps: "not an array" } as unknown as TutorTeachingBlock]} />);
     expect(container.textContent).toBe("");

@@ -1,12 +1,13 @@
 "use client";
 
 import katex from "katex";
+import { Maximize2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AssignmentPlotPreview } from "@/components/assignment-plot-preview";
 import { parseTutorTeachingBlocks, tutorTeachingBlockPlot, tutorTeachingGraphIntersections, tutorTeachingGraphSamples, type TutorTeachingBlock } from "@/lib/tutor-teaching-blocks";
 import styles from "./tutor-teaching-blocks.module.css";
 
-type Props = { blocks: readonly TutorTeachingBlock[]; onSaveToWork?: (block: TutorTeachingBlock) => Promise<void> | void };
+type Props = { blocks: readonly TutorTeachingBlock[]; presentation?: "conversation" | "lesson"; onSaveToWork?: (block: TutorTeachingBlock) => Promise<void> | void };
 
 function MathExpression({ expression }: { expression: string }) {
   try {
@@ -25,12 +26,11 @@ function ValueTable({ columns, rows, caption }: { columns: string[]; rows: strin
 
 const numberText = (value: number | null) => value === null ? "Not defined" : Number(value.toPrecision(7)).toString();
 
-function GraphDemonstration({ block }: { block: Extract<TutorTeachingBlock, { kind: "function_graph" | "data_chart" }> }) {
+function GraphDemonstration({ block, compact = false }: { block: Extract<TutorTeachingBlock, { kind: "function_graph" | "data_chart" }>; compact?: boolean }) {
   const projection = useMemo(() => tutorTeachingBlockPlot(block), [block]);
   const intersections = useMemo(() => block.kind === "function_graph" ? tutorTeachingGraphIntersections(block) : [], [block]);
   const samples = useMemo(() => block.kind === "function_graph" ? tutorTeachingGraphSamples(block) : [], [block]);
-  return <>
-    {projection?.plot ? <AssignmentPlotPreview plot={projection.plot} /> : <p role="status">{projection?.fallback || "This expression is outside the supported graph format. The written specification remains available."}</p>}
+  const details = <>
     {block.kind === "function_graph" ? <>
       <p className={styles.note}>Curve coordinates are calculated from these expressions. This sampled plot is not a proof.</p>
       <ul className={styles.expressions}>{block.expressions.map((curve, index) => <li key={index}>{curve.label ? `${curve.label}: ` : ""}<MathExpression expression={curve.expression} /></li>)}</ul>
@@ -43,6 +43,10 @@ function GraphDemonstration({ block }: { block: Extract<TutorTeachingBlock, { ki
       <p className={styles.note}>Chart positions use the displayed data. Check the source of those values before drawing a conclusion.</p>
       <details><summary>Data behind this chart</summary><ValueTable caption={block.title} columns={[block.xLabel, block.yLabel]} rows={block.points.map((point) => [numberText(point.x), numberText(point.y)])} /></details>
     </>}
+  </>;
+  return <>
+    {projection?.plot ? <AssignmentPlotPreview plot={projection.plot} /> : <p role="status">{projection?.fallback || "This expression is outside the supported graph format. The written specification remains available."}</p>}
+    {compact ? <details className={styles.graphDetails}><summary>Graph details and values</summary>{details}</details> : details}
   </>;
 }
 
@@ -72,9 +76,9 @@ function FractionDemonstration({ block }: { block: Extract<TutorTeachingBlock, {
   </figure>;
 }
 
-function TeachingBody({ block }: { block: TutorTeachingBlock }) {
+function TeachingBody({ block, compact = false }: { block: TutorTeachingBlock; compact?: boolean }) {
   switch (block.kind) {
-    case "function_graph": case "data_chart": return <GraphDemonstration block={block} />;
+    case "function_graph": case "data_chart": return <GraphDemonstration block={block} compact={compact} />;
     case "table": return <ValueTable caption={block.title} columns={block.columns} rows={block.rows} />;
     case "equation_steps": return <ol className={styles.steps} aria-label="Worked equation steps">{block.steps.map((step, index) => <li key={index}><MathExpression expression={step.expression} /><p>{step.explanation}</p></li>)}</ol>;
     case "fraction": return <FractionDemonstration block={block} />;
@@ -85,8 +89,9 @@ function TeachingBody({ block }: { block: TutorTeachingBlock }) {
   }
 }
 
-function TeachingCard({ block, onSaveToWork }: { block: TutorTeachingBlock; onSaveToWork?: Props["onSaveToWork"] }) {
+function TeachingCard({ block, onSaveToWork, compact = false }: { block: TutorTeachingBlock; onSaveToWork?: Props["onSaveToWork"]; compact?: boolean }) {
   const id = useId();
+  const Heading = compact ? "h4" : "h3";
   const [expanded, setExpanded] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const expandButtonRef = useRef<HTMLButtonElement>(null);
@@ -110,11 +115,11 @@ function TeachingCard({ block, onSaveToWork }: { block: TutorTeachingBlock; onSa
     catch { setNotice("This example could not be saved yet. It remains in your conversation."); }
     finally { setSaving(false); }
   }
-  return <section className={`${styles.card} ${expanded ? styles.expanded : ""}`} aria-labelledby={`${id}-title`} data-teaching-kind={block.kind}>
-    <header className={styles.header}><div><p className={styles.origin}>Diana example</p><h3 id={`${id}-title`}>{block.title}</h3></div><button type="button" ref={expandButtonRef} onClick={() => setExpanded(true)} aria-expanded={expanded} aria-haspopup="dialog" aria-controls={`${id}-expanded`}>Expand demonstration</button></header>
-    <p className={styles.description}>{block.description}</p>
-    <div id={`${id}-body`} className={styles.body}><TeachingBody block={block} /></div>
-    {onSaveToWork ? <div className={styles.save}><button type="button" disabled={saving} onClick={() => void save()}>{saving ? "Saving example" : "Save example to my work"}</button><span className={styles.note}>This keeps Diana&apos;s attribution. Review it before hand-in.</span></div> : null}
+  return <section className={`${styles.card} ${compact ? styles.lessonCard : ""} ${expanded ? styles.expanded : ""}`} aria-labelledby={`${id}-title`} data-teaching-kind={block.kind}>
+    <header className={styles.header}><div><p className={styles.origin}>Diana example</p><Heading id={`${id}-title`}>{block.title}</Heading></div><button type="button" ref={expandButtonRef} onClick={() => setExpanded(true)} aria-expanded={expanded} aria-haspopup="dialog" aria-label="Expand demonstration" aria-controls={`${id}-expanded`}>{compact ? <><Maximize2 size={15} aria-hidden="true"/>Expand</> : "Expand demonstration"}</button></header>
+    {!compact ? <p className={styles.description}>{block.description}</p> : null}
+    <div id={`${id}-body`} className={styles.body}><TeachingBody block={block} compact={compact} /></div>
+    {onSaveToWork ? <div className={styles.save}><button type="button" disabled={saving} onClick={() => void save()}>{saving ? "Saving example" : "Save example to my work"}</button><span className={styles.note}>{compact ? "Keeps Diana’s attribution." : "This keeps Diana’s attribution. Review it before hand-in."}</span></div> : null}
     {notice ? <p role="status" className={styles.note}>{notice}</p> : null}
     {expanded ? <dialog ref={dialogRef} id={`${id}-expanded`} className={styles.dialog} aria-labelledby={`${id}-expanded-title`} aria-describedby={`${id}-expanded-description`} onCancel={(event) => { event.preventDefault(); setExpanded(false); }} onClose={() => setExpanded(false)}>
       <header className={styles.header}><div><p className={styles.origin}>Diana example</p><h2 id={`${id}-expanded-title`}>{block.title}</h2></div><button type="button" onClick={() => setExpanded(false)}>Close demonstration</button></header>
@@ -124,8 +129,14 @@ function TeachingCard({ block, onSaveToWork }: { block: TutorTeachingBlock; onSa
   </section>;
 }
 
-export function TutorTeachingBlocks({ blocks, onSaveToWork }: Props) {
+export function TutorTeachingBlocks({ blocks, onSaveToWork, presentation = "conversation" }: Props) {
   const safeBlocks = useMemo(() => parseTutorTeachingBlocks(blocks), [blocks]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   if (!safeBlocks.length) return null;
+  const selected = safeBlocks.find(block => block.id === selectedId) ?? safeBlocks[0];
+  if (presentation === "lesson") return <div className={styles.root} aria-label="Diana demonstrations">
+    {safeBlocks.length > 1 ? <div className={styles.choices} role="group" aria-label="Choose a demonstration">{safeBlocks.map(block => <button key={block.id} type="button" aria-pressed={block.id === selected.id} onClick={() => setSelectedId(block.id)}>{block.title}</button>)}</div> : null}
+    <TeachingCard key={selected.id} block={selected} compact onSaveToWork={onSaveToWork} />
+  </div>;
   return <div className={styles.root} aria-label="Diana demonstrations">{safeBlocks.map((block) => <TeachingCard key={block.id} block={block} onSaveToWork={onSaveToWork} />)}</div>;
 }
