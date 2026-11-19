@@ -181,11 +181,10 @@
   border-color:var(--campus-focus,#f4d69b);
 }
 .root.root.root :global(.sd-assignment-workspace-body), .root.root.root :global(.sd-assignment-workspace-editor), .root.root.root :global(.sd-assignment-mode) { display:block; width:100%; min-width:0; padding:0; background:transparent; border:0; box-shadow:none; }
-.root.root.root :global(.sd-assignment-math-room) { display:grid; grid-template-columns:minmax(150px, .8fr) minmax(0, 3.5fr) minmax(180px, 1fr); grid-template-areas:"queue paper materials"; gap:24px; position:relative; background:transparent; border:0; padding:0; }
+.root.root.root :global(.sd-assignment-math-room) { display:grid; grid-template-columns:220px minmax(0,1fr); grid-template-areas:"queue paper"; gap:24px; position:relative; background:transparent; border:0; padding:0; }
 .root.root.root :global(.sd-assignment-math-room) > * { min-width:0; }
-.root.root.root :global(.sd-assignment-math-left), .root.root.root :global(.sd-assignment-math-right) { position:static; width:auto; height:auto; max-height:none; border:0; border-radius:0; background:transparent; padding:8px 0; box-shadow:none; color:#e4eee7; }
-.root.root.root :global(.sd-assignment-math-left) { grid-area:queue; }
-.root.root.root :global(.sd-assignment-math-right) { grid-area:materials; }
+.root.root.root :global(.sd-assignment-math-left) { position:static; width:auto; height:auto; max-height:none; border:0; border-radius:0; background:transparent; padding:8px 0; box-shadow:none; color:#e4eee7; }
+.root.root.root :global(.sd-assignment-math-left) { grid-area:queue; position:sticky; top:16px; align-self:start; max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
 .root.root.root :global(.sd-assignment-math-main) { grid-area:paper; display:flex; flex-direction:column; gap:0; background:transparent; padding:0; border:0; border-radius:0; box-shadow:none; overflow:visible; }
 .root.root.root :global(.sd-assignment-math-left-heading) { display:block; padding:0; margin:0 0 22px; border:0; }
 .root.root.root :global(.sd-assignment-math-left-heading) h2 { margin:0 0 5px; color:var(--aw-ink); font:700 26px/1.1 var(--campus-display,var(--font-saira-condensed),sans-serif); text-transform:uppercase; overflow-wrap:anywhere; }
@@ -448,7 +447,7 @@
 .root.root.root :global(.sd-assignment-source-card-list) { margin:0; padding-left:18px; }
 .root.root.root :global(.sd-assignment-source-card-list) li { margin-bottom:14px; overflow-wrap:anywhere; }
 .root.root.root :global(.sd-assignment-source-card-list) :is(a,small) { display:block; color:#d1e8dc; }
-.root.root.root :global(.sd-assignment-tools-toggle), .root.root.root :global(.sd-assignment-tools-close), .root.root.root :global(.sd-assignment-problems-toggle), .root.root.root :global(.sd-assignment-problems-close), .root.root.root :global(.sd-assignment-problem-sheet-scrim), .root.root.root :global(.sd-assignment-tools-scrim) { display:none; }
+.root.root.root :global(.sd-assignment-problems-toggle), .root.root.root :global(.sd-assignment-problems-close), .root.root.root :global(.sd-assignment-problem-sheet-scrim) { display:none; }
 .root.root.root :global(.sd-assignment-primary-tool) { padding:18px; background:var(--aw-paper); color:var(--aw-paper-ink); border-top:1px solid #9cb5a144; color-scheme:light; }
 .root.root.root :global(.assignment-native-tools),
 .root.root.root :global(.assignment-technical-tools) {
@@ -480,81 +479,19 @@
 .root.root.root :global(.sd-assignment-empty-state) button { display:block; margin-top:20px; padding:12px 18px; min-height:44px; border:1px solid var(--campus-border,#aca78e); background:var(--campus-action,#5b365f); color:var(--campus-action-text,#fff8e8); }
 @media(min-width:1101px) {
   .heading { padding-inline-end:10.5rem; }
-  .root.root.root .focusToggle {
-    display:inline-flex;
-    position:absolute;
-    inset-block-start:-65px;
-    inset-inline-end:0;
-  }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus]) {
-    grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"tools" "paper";
-    gap:12px;
-  }
+  .root.root.root .focusToggle { display:inline-flex; position:absolute; inset-block-start:-65px; inset-inline-end:0; }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus]) { grid-template-columns:minmax(0,1fr); grid-template-areas:"tools" "paper"; gap:12px; }
   .root.root.root :global(.sd-assignment-math-room[data-draft-focus]) .compactTools,
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-main) {
-    width:min(100%,56rem);
-    justify-self:center;
-  }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus]) .compactTools {
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:space-between;
-    gap:8px;
-  }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-problems-toggle),
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-tools-toggle) { display:flex; }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-left:not([data-open])),
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-right:not([data-open])) { display:none; }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-left[data-open]),
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-right[data-open]) {
-    display:block;
-    position:fixed;
-    z-index:105;
-    inset-block:0;
-    width:min(420px,100%);
-    height:100dvh;
-    max-height:100dvh;
-    padding:20px;
-    border:1px solid var(--aw-border);
-    background:var(--campus-panel,#181f1b);
-    overflow:auto;
-    overscroll-behavior:contain;
-  }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-left[data-open]) { inset-inline-start:0; }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-right[data-open]) { inset-inline-end:0; }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-problems-close),
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-tools-close) {
-    display:grid;
-    place-items:center;
-    width:44px;
-    height:44px;
-    margin:0 0 14px auto;
-    padding:0;
-    border:1px solid var(--aw-border);
-    background:var(--campus-raised,#262e28);
-    color:var(--aw-ink);
-  }
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-problem-sheet-scrim),
-  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-tools-scrim) {
-    display:block;
-    position:fixed;
-    z-index:104;
-    inset:0;
-    width:100%;
-    height:100dvh;
-    border:0;
-    background:#071009c9;
-  }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-main) { width:100%; justify-self:stretch; }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus]) .compactTools { display:flex; flex-wrap:wrap; gap:8px; }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-problems-toggle) { display:flex; }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-left:not([data-open])) { display:none; }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-math-left[data-open]) { display:block; position:fixed; z-index:105; inset:0 auto 0 0; width:min(420px,100%); height:100dvh; max-height:100dvh; padding:20px; border:1px solid var(--aw-border); background:var(--campus-panel,#181f1b); overflow:auto; overscroll-behavior:contain; }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-problems-close) { display:grid; place-items:center; width:44px; height:44px; margin:0 0 14px auto; padding:0; border:1px solid var(--aw-border); background:var(--campus-raised,#262e28); color:var(--aw-ink); }
+  .root.root.root :global(.sd-assignment-math-room[data-draft-focus] .sd-assignment-problem-sheet-scrim) { display:block; position:fixed; z-index:104; inset:0; width:100%; height:100dvh; border:0; background:#071009c9; }
 }
-@media(max-width:1100px) {
-  .root.root.root :global(.sd-assignment-math-room) { grid-template-columns:156px minmax(0,1fr); grid-template-areas:"tools tools" "queue paper"; gap:12px 20px; }
-  .compactTools { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; }
-  .root.root.root :global(.sd-assignment-tools-toggle) { display:flex; }
-  .root.root.root :global(.sd-assignment-math-right) { display:none; }
-  .root.root.root :global(.sd-assignment-math-right[data-open]) { display:block; position:fixed; z-index:105; inset:0 0 0 auto; width:min(420px,100%); height:100dvh; max-height:100dvh; overflow:auto; overscroll-behavior:contain; background:var(--campus-panel,#181f1b); padding:20px; border-left:1px solid var(--aw-border); }
-  .root.root.root :global(.sd-assignment-tools-close) { display:grid; place-items:center; width:44px; height:44px; margin:0 0 14px auto; background:var(--campus-raised,#262e28); color:var(--aw-ink); border:1px solid var(--aw-border); padding:0; }
-  .root.root.root :global(.sd-assignment-tools-scrim) { display:block; position:fixed; z-index:104; inset:0; width:100%; height:100dvh; border:0; background:#071009c9; }
+@media(min-width:901px) and (max-width:1100px) {
+  .root.root.root :global(.sd-assignment-math-room) { grid-template-columns:184px minmax(0,1fr); grid-template-areas:"queue paper"; gap:20px; }
 }
 @media(max-width:900px) {
   .root.root.root :global(.sd-assignment-workspace-main) { padding-inline:clamp(12px, 3vw, 26px); }
@@ -572,10 +509,10 @@
     white-space:nowrap;
   }
   .root.root.root :global(.sd-assignment-math-room) { grid-template-columns:minmax(0,1fr); grid-template-areas:"tools" "paper"; gap:10px; }
-  .compactTools { justify-content:space-between; }
+  .compactTools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
   .root.root.root :global(.sd-assignment-problems-toggle) { display:flex; }
   .root.root.root :global(.sd-assignment-math-left) { display:none; }
-  .root.root.root :global(.sd-assignment-math-left[data-open]) { display:block; position:fixed; z-index:105; inset:0 auto 0 0; width:min(380px,100%); height:100dvh; max-height:100dvh; overflow:auto; overscroll-behavior:contain; background:var(--campus-panel,#181f1b); padding:20px; border-right:1px solid var(--aw-border); transform:none; }
+  .root.root.root :global(.sd-assignment-math-left[data-open]) { display:block; position:fixed; z-index:105; inset:0 auto 0 0; width:min(380px,100%); height:100dvh; max-height:100dvh; overflow:auto; overscroll-behavior:contain; background:var(--campus-panel,#181f1b); padding:20px; border-right:1px solid var(--aw-border); transform:none; scrollbar-gutter:auto; }
   .root.root.root :global(.sd-assignment-problems-close) { display:grid; place-items:center; width:44px; height:44px; margin:0 0 14px auto; background:var(--campus-raised,#262e28); color:var(--aw-ink); border:1px solid var(--aw-border); padding:0; }
   .root.root.root :global(.sd-assignment-problem-sheet-scrim) { display:block; position:fixed; z-index:104; inset:0; width:100%; height:100dvh; border:0; background:#071009c9; }
   .root.root.root :global(.sd-assignment-math-left-heading) { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
@@ -667,3 +604,25 @@
 .savedDianaExample[open] > summary svg { transform:rotate(180deg); }
 .savedDianaExample > summary:focus-visible { outline:3px solid var(--campus-focus,#f4d69b); outline-offset:3px; }
 @media (max-width:600px) { .savedDianaExamples { padding:12px; } }
+
+.menuPosition { padding-inline-start:9px; border-inline-start:1px solid var(--aw-border); color:var(--aw-muted); font-size:.8em; }
+.railUtilities { border-top:1px solid var(--aw-border); padding-top:10px; margin-top:12px; }
+.root.root.root .railUtilities :global(.sd-assignment-math-action-card) { margin:0; padding:0 0 8px; }
+.root.root.root .railUtilities :global(.sd-assignment-math-action-card) > summary { font:700 22px/1.15 var(--campus-display,var(--font-saira-condensed),sans-serif); }
+.root.root.root .railUtilities :global(.sd-assignment-details-card-content) { font:400 .875rem/1.6 var(--aw-reading-font); overflow-wrap:anywhere; }
+.toolChoices { display:grid; gap:6px; padding-block:6px; }
+.root.root.root .toolChoices button { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; width:100%; padding:10px; border:1px solid var(--aw-border); background:var(--campus-panel,#181f1b); color:var(--aw-ink); text-align:start; font-size:.875rem; overflow-wrap:anywhere; }
+.toolChoices button svg { flex:none; }
+.root.root.root .toolChoices button[aria-pressed="true"] { background:var(--campus-action,#086224); color:var(--campus-action-text,#fff8e8); border-color:var(--campus-focus,#f4d69b); }
+.toolWorkspace { scroll-margin-block-start:18px; margin-top:20px; padding:18px; border:1px solid var(--aw-border); border-top:2px solid var(--campus-border,#aca78e); background:var(--campus-panel,#181f1b); }
+.toolWorkspace[hidden],.toolBody[hidden] { display:none; }
+.toolWorkspace > header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.toolWorkspace > header h2 { display:flex; align-items:center; gap:8px; margin:0; font:800 1.8rem/1 var(--campus-display,var(--font-saira-condensed),sans-serif); text-transform:uppercase; }
+.root.root.root .toolWorkspace > header button { display:flex; align-items:center; gap:7px; min-height:44px; padding:8px 10px; border:1px solid var(--aw-border); background:var(--campus-raised,#263229); color:var(--aw-ink); }
+.toolWorkspace :global(.assignment-native-tools),.toolWorkspace :global(.assignment-creative-tools),.toolWorkspace :global(.assignment-technical-tools) { min-width:0; }
+.toolWorkspace:focus { outline:2px solid var(--campus-focus,#f4d69b); outline-offset:3px; }
+.root.root.root .toolChoices button:focus-visible,.root.root.root .toolWorkspace button:focus-visible { outline:3px solid var(--campus-focus,#f4d69b); outline-offset:2px; }
+@media(max-width:550px) { .toolWorkspace { padding:12px; } .root.root.root :global(.sd-assignment-math-left[data-open]) { width:min(380px,calc(100% - 16px)); } }
+@media(forced-colors:active) { .root.root.root .toolChoices button[aria-pressed="true"] { border:2px solid Highlight; } }
+
+@supports (mask-mode:luminance) { .root.root.root .toolChoices button[aria-pressed="true"] { position:relative; isolation:isolate; background:transparent; } .toolChoices button[aria-pressed="true"]::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--campus-action,#086224); mask:url('/assets/today-now/selection-brush-v1.webp') center / 100% 100% no-repeat; mask-mode:luminance; } }
