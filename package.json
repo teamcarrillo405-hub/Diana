@@ -196,7 +196,7 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.8"
+      "minimatch": "11.0.21"
     },
     "@xmldom/xmldom": "0.9.12",
     "browserslist": "4.28.8",
@@ -209,6 +209,8 @@
     "sharp": "$sharp",
     "@imgly/background-removal": {
       "zod": "$zod"
-    }
+    },
+    "plist": "5.0.1",
+    "tar": "8.1.12"
   }
 }
