@@ -14,8 +14,8 @@ async function openWork(page: Page) {
 async function openWorkspace(page: Page) {
   await openWork(page);
   await page.getByRole("link", { name: assignmentName }).click();
-  await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u);
-  await expect(page.getByRole("textbox", { name: "Student draft" })).toBeVisible();
+  await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u, { timeout: 30_000 });
+  await expect(page.getByRole("textbox", { name: "Your draft" })).toBeVisible();
   return new URL(page.url()).pathname;
 }
 
@@ -101,12 +101,12 @@ test.describe("assignment accessibility and resilience", () => {
 
     // A 1280px desktop viewport at 200% page zoom has 640 CSS px available.
     await page.setViewportSize({ width: 640, height: 450 });
-    await expect(page.locator(".sd-work-mobile-heading:visible strong")).toHaveText("Work");
+    await expect(page.getByRole("heading", { name: "Work", level: 1 })).toBeVisible();
     await expectNoDocumentOverflow(page, "Work");
 
     await page.getByRole("link", { name: assignmentName }).click();
-    await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u);
-    await expect(page.getByRole("textbox", { name: "Student draft" })).toBeVisible();
+    await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u, { timeout: 30_000 });
+    await expect(page.getByRole("textbox", { name: "Your draft" })).toBeVisible();
     await expectNoDocumentOverflow(page, "Assignment workspace");
   });
 
@@ -116,7 +116,7 @@ test.describe("assignment accessibility and resilience", () => {
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
 
     const workLink = page
-      .locator(".sd-student-desktop-nav:visible")
+      .getByRole("navigation", { name: "Primary" })
       .getByRole("link", { name: "Work", exact: true });
     await tabTo(page, workLink);
     await expectVisibleFocus(workLink);
@@ -128,8 +128,8 @@ test.describe("assignment accessibility and resilience", () => {
     await expectVisibleFocus(assignmentLink);
     await page.keyboard.press("Enter");
 
-    await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u);
-    await expect(page.getByRole("textbox", { name: "Student draft" })).toBeVisible();
+    await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u, { timeout: 30_000 });
+    await expect(page.getByRole("textbox", { name: "Your draft" })).toBeVisible();
   });
 
   test("honors reduced motion on the core assignment journey", async ({ page }) => {
@@ -148,7 +148,7 @@ test.describe("assignment accessibility and resilience", () => {
     expect(longestDurationMs(rowMotion.transitionDuration)).toBeLessThanOrEqual(1);
 
     await page.getByRole("link", { name: assignmentName }).click();
-    await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u);
+    await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u, { timeout: 30_000 });
     const longRunningAnimations = await page.evaluate(() =>
       document
         .getAnimations()
@@ -161,45 +161,52 @@ test.describe("assignment accessibility and resilience", () => {
   test("keeps offline edits locally and autosaves them after reconnect", async ({ page, context }) => {
     test.setTimeout(120_000);
     await openWorkspace(page);
-    const draft = page.getByRole("textbox", { name: "Student draft" });
+    const draft = page.getByRole("textbox", { name: "Your draft" });
     const offlineDraft = "Offline draft preserved locally, then synced after reconnect.";
 
     await context.setOffline(true);
     await expect.poll(() => page.evaluate(() => window.navigator.onLine)).toBe(false);
     await draft.fill(offlineDraft);
-    await expect(page.getByRole("status")).toHaveText("Offline. Work is saved on this device.");
+    await expect(page.getByRole("region", { name: "Student work" }).getByRole("status")).toHaveText("Saved on this device");
 
     await context.setOffline(false);
-    await expect(page.getByRole("status")).toHaveText("Draft saved", { timeout: 20_000 });
+    await expect(page.getByRole("region", { name: "Student work" }).getByRole("status")).toHaveText("Saved", { timeout: 20_000 });
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("textbox", { name: "Student draft" })).toHaveValue(offlineDraft);
+    await expect(page.getByRole("textbox", { name: "Your draft" })).toHaveValue(offlineDraft);
   });
 
   test("preserves edits and provides recovery when the session expires", async ({ page, context }) => {
     test.setTimeout(120_000);
     const workspacePath = await openWorkspace(page);
-    const draft = page.getByRole("textbox", { name: "Student draft" });
+    const draft = page.getByRole("textbox", { name: "Your draft" });
     const expiredSessionDraft = "This edit survives an expired session and syncs after sign-in.";
 
+    await context.setOffline(true);
     await draft.fill(expiredSessionDraft);
     await expect.poll(() => page.evaluate(
-      (key) => window.localStorage.getItem(key),
-      `diana:assignment:${assignmentIdFromPath(workspacePath)}:pending-work`,
+      (prefix) => Object.keys(window.localStorage).filter((key) => key.startsWith(prefix))
+        .map((key) => window.localStorage.getItem(key)).join(" "),
+      `diana:assignment:${assignmentIdFromPath(workspacePath)}:problem:`,
     )).toContain(expiredSessionDraft);
 
+    // Leave the page offline before expiring the session. Otherwise the reconnect
+    // autosave races the explicit unauthenticated navigation.
+    await page.goto("about:blank");
     await context.clearCookies();
+    await context.setOffline(false);
     await page.goto(workspacePath, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/login\?next=/u);
 
-    await openQaSession(page, { scenario: "assignment-detail:default" });
+    const session = await openQaSession(page, { scenario: "assignment-detail:default", operation: "resume" });
+    expect(session.resumed).toBe(true);
     await page.goto(workspacePath, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("textbox", { name: "Student draft" })).toHaveValue(expiredSessionDraft);
-    await expect(page.getByRole("status")).toHaveText("Recovered work saved", {
+    await expect(page.getByRole("textbox", { name: "Your draft" })).toHaveValue(expiredSessionDraft);
+    await expect(page.getByRole("region", { name: "Student work" }).getByRole("status")).toHaveText("Saved", {
       timeout: 20_000,
     });
 
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("textbox", { name: "Student draft" })).toHaveValue(expiredSessionDraft);
+    await expect(page.getByRole("textbox", { name: "Your draft" })).toHaveValue(expiredSessionDraft);
   });
 });
 

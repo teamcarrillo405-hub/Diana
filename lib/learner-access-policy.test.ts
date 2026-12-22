@@ -25,13 +25,13 @@ describe("learner access policy", () => {
     expect(learnerAccessForAgeBracket("under_13").contentCoverage).toBe("supported");
   });
 
-  it("keeps under-13 accounts unavailable while allowing 13-and-older AI access", () => {
+  it("keeps under-13 accounts unavailable and requires permission for teen AI access", () => {
     expect(learnerAccessForAgeBracket("under_13")).toEqual(expect.objectContaining({
       accountAccess: "requires_verified_guardian_workflow",
       directAiAccess: "requires_verified_guardian_workflow",
     }));
     expect(learnerAccessForAgeBracket("13_to_17").accountAccess).toBe("allowed");
-    expect(learnerAccessForAgeBracket("13_to_17").directAiAccess).toBe("allowed");
+    expect(learnerAccessForAgeBracket("13_to_17").directAiAccess).toBe("requires_parent_guardian_permission");
     expect(learnerAccessForAgeBracket("adult").directAiAccess).toBe("allowed");
   });
 

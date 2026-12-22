@@ -65,7 +65,12 @@ function makeSupabase() {
     { onInsert: (value) => mocks.authorshipInserts.push(value) },
   );
   const profiles = tableChain({
-    data: { user_id: "student-1", age_bracket: "13_to_17", consent_ai: true, school_year: 9, tutor_persona: "diana", tutor_style: "socratic", tutor_complexity: "balanced" },
+    data: { user_id: "student-1", age_bracket: "13_to_17", consent_ai: true,
+    teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+    teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+    teen_guardian_permission_source: "signup_attestation",
+    teen_guardian_permission_withdrawn_at: null,
+    school_year: 9, tutor_persona: "diana", tutor_style: "socratic", tutor_complexity: "balanced" },
     error: null,
   });
   const assignments = tableChain({

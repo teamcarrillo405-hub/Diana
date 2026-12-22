@@ -10,7 +10,7 @@ export type PasswordActionResult = {
   message: string;
   next?: string;
 };
-const SENT = "If an account matches this email, a reset link will arrive shortly. Check your spam folder too.";
+const SENT = "If you have an account, check your inbox and spam folder. Open the latest reset link in this browser. If it doesn’t arrive, try again in a few minutes.";
 export async function requestPasswordReset(email: string, next?: string): Promise<PasswordActionResult> {
   if (!validRecoveryEmail(email)) return {
     ok: false,

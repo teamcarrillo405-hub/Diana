@@ -15,6 +15,8 @@ import { authorizeSavedArtifactDisclosure } from "@/lib/learning-engine/saved-ar
 import { PracticeTestSession } from "./practice-session";
 import { ArtifactFlashcards } from "./artifact-flashcards";
 
+export const metadata = { title: "Saved practice" };
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 

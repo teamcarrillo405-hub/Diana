@@ -330,7 +330,7 @@ export function AssignmentWorkspace({
               <p><span className={styles.courseLabel}>{courseLabel}</span>{reviewingWork ? <span className={styles.reviewState}>Review your work</span> : null}</p>
               <details className={styles.setup}>
                 <summary>Set up for <strong>{deliverable ? ASSIGNMENT_DELIVERABLE_LABELS[deliverable] : ASSIGNMENT_SUBJECT_LABELS[setupSubject]}</strong><ChevronDown size={15} aria-hidden="true" /></summary>
-                <form key={`${setupSubject}-${deliverable}`} onSubmit={changeSetup}>
+                <form method="post" key={`${setupSubject}-${deliverable}`} onSubmit={changeSetup}>
                   <fieldset disabled={pending}>
                     <legend className="sr-only">Assignment setup</legend>
                     <label>Subject<select name="subject" defaultValue={setupSubject}>

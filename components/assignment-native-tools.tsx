@@ -236,7 +236,7 @@ function GraphTool({ assignmentId, artifactType, initial, initialPhoto }: ToolPr
       </div>
       <details className={graphStyles.axes}>
         <summary>Axes and units</summary>
-        <form onSubmit={(event) => {
+        <form method="post" onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
           const limits = readGraphViewport(Object.fromEntries(AXIS_FIELDS.map(([key]) => [key, Number(data.get(key))])));

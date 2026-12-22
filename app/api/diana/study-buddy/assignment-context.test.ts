@@ -328,7 +328,12 @@ function cookieClient(assignment: Record<string, unknown> | null, options: {
   const profileQuery: any = {
     select: () => profileQuery,
     eq: () => profileQuery,
-    maybeSingle: () => Promise.resolve({ data: { age_bracket: "13_to_17", consent_ai: true, school_year: 9, tutor_complexity: "balanced", tutor_personalization_enabled: options.personalizationEnabled ?? false }, error: null }),
+    maybeSingle: () => Promise.resolve({ data: { age_bracket: "13_to_17", consent_ai: true,
+    teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+    teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+    teen_guardian_permission_source: "signup_attestation",
+    teen_guardian_permission_withdrawn_at: null,
+    school_year: 9, tutor_complexity: "balanced", tutor_personalization_enabled: options.personalizationEnabled ?? false }, error: null }),
   };
   const deletionQuery: any = {
     select: () => deletionQuery,

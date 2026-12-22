@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient, type User } from "jsr:@supabase/supabase-js@2";
 import {
   effectiveAiMode,
+  ELIGIBILITY_FIELDS,
   evaluateProfileEligibility,
   isDeletionActive,
   isOwnedStoragePath,
@@ -178,9 +179,7 @@ export async function requireStudentContext(
   const [profileResult, deletionResult] = await Promise.all([
     userClient
       .from("profiles")
-      .select(
-        "user_id, age_bracket, consent_ai",
-      )
+      .select(ELIGIBILITY_FIELDS)
       .eq("user_id", ownerId)
       .maybeSingle(),
     userClient
@@ -205,6 +204,8 @@ export async function requireStudentContext(
       ? "Diana AI is not available for under-13 accounts."
       : eligibility.code === "age_bracket_invalid"
       ? "Diana AI is unavailable until account age eligibility can be verified."
+      : eligibility.code === "teen_permission_required"
+      ? "Parent or guardian permission is required before using Diana AI."
       : "AI consent is required before using Diana AI.";
     return failure(message, 403, eligibility.code);
   }

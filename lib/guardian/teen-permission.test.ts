@@ -12,10 +12,27 @@ const NOW = new Date("2026-08-31T12:00:00.000Z");
 const TEEN = {
   age_bracket: "13_to_17",
   consent_ai: true,
+  teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+  teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+  teen_guardian_permission_source: "signup_attestation",
+  teen_guardian_permission_withdrawn_at: null,
 } as const;
 
 describe("teen access surface contract", () => {
-  it("allows a teen across every product surface without guardian permission", () => {
+  it("rejects missing or withdrawn permission on controlled teen surfaces", () => {
+    for (const surface of TEEN_PERMISSION_CONTROLLED_SURFACES) {
+      for (const profile of [
+        { ...TEEN, teen_guardian_permission_attested_at: null },
+        { ...TEEN, teen_guardian_permission_withdrawn_at: NOW.toISOString() },
+      ]) {
+        expect(teenPermissionForSurface(profile, surface, NOW)).toEqual({
+          allowed: false, surface, reasonCode: "teen_permission_required",
+        });
+      }
+    }
+  });
+
+  it("allows a teen with permission and AI consent", () => {
     for (const surface of TEEN_PERMISSION_CONTROLLED_SURFACES) {
       expect(teenPermissionForSurface(TEEN, surface, NOW)).toEqual({
         allowed: true,
