@@ -25,6 +25,26 @@ beforeEach(() => {
 });
 
 describe("Supabase middleware", () => {
+  it.each(["/api/health", "/api/readiness", "/api/build-info"])("serves %s independently of the session client", async (path) => {
+    createServerClientMock.mockClear();
+    expect((await updateSession(requestFor(path))).status).toBe(200);
+    expect(createServerClientMock).not.toHaveBeenCalled();
+    expect((await updateSession(requestFor(path + "/other"))).status).toBe(307);
+  });
+
+  it("keeps misconfigured staging closed without contacting any student backend", async () => {
+    vi.stubEnv("TA_STAGING_HOLD", "1");
+    createServerClientMock.mockClear();
+    try {
+      for (const path of ["/dashboard", "/signup", "/api/readiness", "/api/diana/study-buddy"]) {
+        expect((await updateSession(requestFor(path))).status).toBe(503);
+      }
+      expect((await updateSession(requestFor("/api/build-info"))).status).toBe(200);
+      expect(createServerClientMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it.each(["/forgot-password", "/reset-password"])("serves the exact public recovery page %s without exposing nested paths", async (path) => {
     createServerClientMock.mockClear();
     expect((await updateSession(requestFor(path))).status).toBe(200);

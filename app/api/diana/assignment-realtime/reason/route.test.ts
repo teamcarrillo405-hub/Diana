@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
+  eligibility: vi.fn(),
   loadKernel: vi.fn(),
   formatKernel: vi.fn(),
   modelRouting: vi.fn(),
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
+vi.mock("@/lib/assignment-help/study-buddy-eligibility", () => ({ studyBuddyEligibility: mocks.eligibility }));
 vi.mock("@/lib/assignment-help/server-understanding", () => ({
   loadAssignmentHomeworkKernel: mocks.loadKernel,
   formatHomeworkKernelForTutor: mocks.formatKernel,
@@ -41,6 +43,7 @@ function request(body: unknown = {
 describe("assignment realtime reasoning route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.eligibility.mockResolvedValue({ ok: true });
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn(async () => ({ data: { user: { id: "student-1" } } })) },
       functions: { invoke: mocks.invoke },
@@ -84,6 +87,13 @@ describe("assignment realtime reasoning route", () => {
         idempotencyKey: "call-1",
       }),
     }));
+  });
+
+  it("stops a stale voice turn before loading student work when permission is withdrawn", async () => {
+    mocks.eligibility.mockResolvedValue({ ok: false, status: 403, error: "Permission required" });
+    expect((await POST(request())).status).toBe(403);
+    expect(mocks.loadKernel).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
   });
 
   it("rejects an invalid assignment or empty question before edge reasoning", async () => {

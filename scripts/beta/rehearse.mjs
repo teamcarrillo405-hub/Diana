@@ -1,0 +1,242 @@
+// CI-only. stdin is "supabase status -o env" from a new, disposable local stack.
+// Never load a developer's credentials. Do not print URLs, mail or auth payloads.
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "@playwright/test";
+
+const site = "http://127.0.0.1:3291";
+const api = "http://127.0.0.1:54321";
+const inbox = "http://127.0.0.1:54324";
+const out = "test-results/beta-rehearsal";
+let stage = "validate disposable environment";
+const step = (name) => { stage = name; console.log(name); };
+let browser, server;
+
+async function until(read) {
+  for (let i = 0; i < 80; i++) {
+    const result = await read();
+    if (result) return result;
+    await delay(250);
+  }
+  throw new Error("Timed out");
+}
+
+async function nextLink(email, seen) {
+  return until(async () => {
+    const { messages } = await (await fetch(inbox + "/api/v1/messages", { redirect: "error" })).json();
+    const message = messages.find((entry) => !seen.has(entry.ID) && entry.To.some((to) => to.Address === email));
+    if (!message) return;
+    seen.add(message.ID);
+    const { HTML } = await (await fetch(inbox + "/api/v1/message/" + encodeURIComponent(message.ID), { redirect: "error" })).json();
+    const link = new URL(HTML.match(/href="([^"]*\/verify\?[^"]+)"/i)[1].replaceAll("&amp;", "&"));
+    assert.ok(link.origin === api && link.pathname === "/auth/v1/verify");
+    const target = new URL(link.searchParams.get("redirect_to") || site);
+    assert.ok(target.origin === site && (target.pathname === "/auth/callback" || target.pathname === "/"));
+    return link.href;
+  });
+}
+
+async function run() {
+  assert.ok(process.env.GITHUB_ACTIONS === "true" && !existsSync(".env.local") && !existsSync(".env.production.local"));
+  const stack = Object.fromEntries(Array.from(readFileSync(0, "utf8").matchAll(/^([A-Z_]+)="?([^"\r\n]+)"?$/gm), ([, key, value]) => [key, value]));
+  assert.ok(stack.API_URL === api && stack.ANON_KEY && stack.SERVICE_ROLE_KEY);
+  const db = new URL(stack.DB_URL);
+  assert.ok(db.protocol === "postgresql:" && db.host === "127.0.0.1:54322" && db.pathname === "/postgres" && !db.search);
+  const sql = (input) => execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1", "--dbname=" + db.href], {
+    input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"],
+  }).trim();
+  assert.equal(sql("select count(*) from auth.users;"), "0");
+  assert.equal(sql("select count(*) from diana_beta.seats;"), "0");
+  assert.equal((await (await fetch(inbox + "/api/v1/messages", { redirect: "error" })).json()).total, 0);
+  const env = {
+    PATH: process.env.PATH, HOME: process.env.HOME, CI: "true",
+    NEXT_PUBLIC_APP_URL: site, NEXT_PUBLIC_SUPABASE_URL: api, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stack.ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: stack.SERVICE_ROLE_KEY, LMS_OAUTH_STATE_SECRET: randomUUID() + randomUUID(),
+    DIANA_STUDY_BUDDY_PROVIDER_ENABLED: "false", NEXT_TELEMETRY_DISABLED: "1",
+  };
+  const auth = (path, body) => fetch(api + "/auth/v1/" + path, {
+    method: "POST", headers: { apikey: stack.ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body), redirect: "error",
+  });
+  const dob = (years) => sql("select (current_date - interval '" + years + " years')::date;");
+  const password = randomUUID() + "aA1!";
+  const reserved = (n) => "seat" + n + "@example.test";
+  const metadata = { date_of_birth: dob(18) };
+  step("Check unlisted and expired registrations through Supabase Auth");
+  const denied = async (email) => {
+    const response = await auth("signup", { email, password, data: metadata });
+    console.log("Invitation denial HTTP", response.status);
+    assert.equal(response.status, 403);
+    assert.match((await response.json()).msg, /invitation only/i);
+  };
+  await denied(reserved(1));
+  sql("insert into diana_beta.seats(slot,email_sha256,expires_at) select n,sha256(convert_to('seat'||n||'@example.test','UTF8')),now()+interval '2 hours' from generate_series(1,10) n; update diana_beta.seats set expires_at=now()-interval '1 day' where slot=10;");
+  await denied(reserved(10));
+  await denied(reserved(11));
+  sql("update diana_beta.seats set expires_at=now()+interval '2 hours' where slot=10;");
+  step("Check a rejected signup leaves its reservation available");
+  for (const years of [12, 15]) {
+    const response = await auth("signup", { email: reserved(3), password, data: { date_of_birth: dob(years) } });
+    assert.ok(!response.ok);
+    assert.equal(sql("select count(*) from diana_beta.seats where claimed_at is not null;"), "0");
+  }
+  step("Build a production copy for the disposable stack");
+  execFileSync("npm", ["run", "build"], { env, stdio: "inherit" });
+  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3291", "-H", "127.0.0.1"], { env, stdio: "ignore" });
+  await until(() => fetch(site + "/api/health").then((res) => res.ok).catch(() => false));
+  assert.equal(server.exitCode, null);
+  mkdirSync(out, { recursive: true });
+  browser = await chromium.launch();
+  const seen = new Set();
+  for (const [device, width, height, slot, age] of [["desktop", 1440, 960, 1, 13], ["phone", 390, 844, 2, 17]]) {
+    const email = reserved(slot);
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: slot === 2, hasTouch: slot === 2, serviceWorkers: "block" });
+    await context.route("**/*", (route) => [site, api].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(15_000);
+    const open = (path) => page.goto(site + path, { waitUntil: "networkidle" });
+    const preview = async (name) => {
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.screenshot({ path: out + "/" + device + "-" + name + ".png", fullPage: true, animations: "disabled" });
+    };
+    step(device + " check age, guardian permission and confirmation");
+    await open("/signup");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    const permission = page.getByRole("checkbox", { name: /parent or guardian/i });
+    const create = page.getByRole("button", { name: "Create account" });
+    await page.locator("#dob").fill(dob(12));
+    await create.click();
+    await page.getByText(/available to students age 13/).waitFor();
+    await page.locator("#dob").fill(dob(age));
+    assert.ok(!(await permission.isChecked()));
+    await create.click();
+    assert.ok(await permission.evaluate((field) => field.validity.valueMissing));
+    await permission.check();
+    await preview("signup");
+    const signingUp = page.waitForResponse((response) => response.url().startsWith(api + "/auth/v1/signup") && response.request().method() === "POST");
+    await create.click();
+    const response = await signingUp;
+    console.log("Signup HTTP", response.status());
+    assert.ok(response.ok());
+    await page.getByRole("heading", { name: "Check your email" }).waitFor();
+    const firstLink = await nextLink(email, seen);
+    const profile = " where user_id = (select id from auth.users where email='" + email + "')";
+    assert.equal(sql("select count(*) from public.profiles" + profile + " and consent_ai=false and age_bracket='13_to_17' and teen_guardian_permission_attested_at is not null;"), "1");
+    sql("update public.profiles set onboarded_at=now()" + profile + ";");
+    await page.goto(firstLink);
+    await page.waitForURL(site + "/dashboard");
+    assert.equal(sql("select count(*) from auth.users where email='" + email + "' and email_confirmed_at is not null;"), "1");
+    step(device + " validate the saved lesson, chart, and scrolling in the homework workspace");
+    const assignment = randomUUID();
+    const course = randomUUID();
+    const problem = randomUUID();
+    const lesson = {
+      schemaVersion: 1, kind: "tutor_turn", inputMode: "typed", teachingTitle: "Where the lines meet",
+      nextStudentPrompt: "Which line has the greater value when x = 1?",
+      teachingBlocks: [{
+        schemaVersion: 1, id: "intersection-demo", kind: "function_graph", title: "Where the lines meet",
+        description: "The two functions intersect at (2, 2).",
+        expressions: [{ expression: "x", label: "y = x" }, { expression: "4-x", label: "y = 4 - x" }],
+        viewport: { xMin: 0, xMax: 4, yMin: 0, yMax: 4 }, xLabel: "Input x", yLabel: "Output y",
+      }],
+    };
+    const owner = sql("select id from auth.users where email='" + email + "';");
+    assert.match(owner, /^[a-f0-9-]{36}$/);
+    sql([
+      "insert into public.classes(id,owner_id,name,ai_mode) values ('" + course + "','" + owner + "','Algebra I','green');",
+      "insert into public.assignments(id,owner_id,class_id,title,description,kind,status,estimated_minutes,difficulty,reading_load,writing_load,work_profile,work_profile_source) values ('" + assignment + "','" + owner + "','" + course + "','Graph two functions','Explain where the two lines meet.','problem_set','todo',20,2,1,1,'math','persisted');",
+      "insert into public.assignment_problems(id,owner_id,assignment_id,problem_number,problem_text,source,student_work,unit_type) values ('" + problem + "','" + owner + "','" + assignment + "',1,'Graph y = x and y = 4 - x. Find their intersection.','manual','{}','problem');",
+      "insert into public.assignment_problem_messages(owner_id,assignment_id,problem_id,role,content,visual_aid,attachments,completion_state,client_turn_id) values ('" + owner + "','" + assignment + "','" + problem + "','assistant','The lines meet at (2, 2). Substitute 2 in each equation to check.','" + JSON.stringify(lesson) + "','[]','complete','example:graph:assistant');",
+    ].join("\n"));
+    await open("/assignments/" + assignment + "/workspace");
+    const composer = page.getByLabel("Message your tutor", { exact: true });
+    await composer.waitFor();
+    await page.locator('[aria-label="Current demonstration"] svg').first().waitFor();
+    await page.getByText(lesson.nextStudentPrompt, { exact: true }).first().waitFor();
+    await preview("homework");
+    const tall = [];
+    for (const n of [1, 8, 12]) {
+      await composer.fill(Array(n).fill("My next step").join("\n"));
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      tall.push(await composer.evaluate((el) => [el.clientHeight, el.scrollHeight]));
+    }
+    assert.ok(tall[1][0] > tall[0][0] && Math.abs(tall[1][0] - tall[2][0]) <= 2 && tall[2][1] > tall[2][0]);
+    step(device + " check opt-in, withdrawal and stale sessions with no model calls");
+    const check = () => context.request.get(site + "/api/diana/assignment-realtime?assignmentId=" + assignment, { maxRedirects: 0 }).then((res) => res.status());
+    assert.equal(await check(), 403);
+    sql("update public.profiles set consent_ai=true" + profile + ";");
+    assert.equal(await check(), 204);
+    sql("update public.profiles set teen_guardian_permission_withdrawn_at=now()" + profile + ";");
+    assert.equal(await check(), 403);
+    for (const path of ["study-buddy", "assignment-realtime", "assignment-realtime/reason"]) {
+      const resp = await context.request.post(site + "/api/diana/" + path, {
+        data: { assignmentId: assignment, question: "How do I check the intersection?" }, maxRedirects: 0,
+      });
+      assert.equal(resp.status(), 403);
+    }
+    await context.clearCookies();
+    step(device + " test password recovery and used links");
+    await open("/forgot-password");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByRole("button", { name: "Send reset link" }).click();
+    await page.getByRole("heading", { name: "Check your email" }).waitFor();
+    const resetLink = await nextLink(email, seen);
+    await page.goto(resetLink);
+    await page.waitForURL(site + "/reset-password");
+    const newPassword = randomUUID() + "aA1!";
+    await page.locator("#new-password").fill(newPassword);
+    await page.locator("#confirm-password").fill(newPassword);
+    await page.getByRole("button", { name: "Save password" }).click();
+    await page.getByRole("heading", { name: "Password saved" }).waitFor();
+    assert.ok((await auth("token?grant_type=password", { email, password: newPassword })).ok);
+    assert.ok(!(await auth("token?grant_type=password", { email, password })).ok);
+    await context.clearCookies();
+    for (const link of [firstLink, resetLink]) {
+      await page.goto(link);
+      await page.waitForURL((url) => url.origin === site && url.pathname === "/auth/result" && url.searchParams.get("status") === "link-unavailable" && !url.hash);
+    }
+    await context.close();
+  }
+  step("Complete ten registrations and check concurrent use of the same reservation");
+  const signup = (n) => auth("signup", { email: reserved(n), password, data: metadata });
+  const race = await Promise.all([signup(3), signup(3)]);
+  assert.ok(race.some((response) => response.ok));
+  assert.equal(sql("select count(*) from auth.users where email='seat3@example.test';"), "1");
+  for (let n = 4; n <= 10; n++) assert.ok((await signup(n)).ok);
+  assert.equal(sql("select count(*) from auth.users;"), "10");
+  assert.equal(sql("select count(*) from diana_beta.seats where claimed_at is not null and email_sha256 is null;"), "10");
+  await denied(reserved(11));
+  step("Verify that an expired email link is rejected and a fresh link works");
+  const expired = await nextLink(reserved(10), seen);
+  sql("update auth.users set confirmation_sent_at=now()-interval '2 days' where email='seat10@example.test';");
+  const verify = async (href) => {
+    const result = await fetch(href, { redirect: "manual" });
+    assert.ok([302, 303].includes(result.status));
+    return new URL(result.headers.get("location"));
+  };
+  const stale = await verify(expired);
+  assert.ok(stale.searchParams.has("error") || stale.hash.includes("error"));
+  await delay(1200);
+  assert.ok((await auth("resend?redirect_to=" + encodeURIComponent(site + "/auth/callback"), { type: "signup", email: reserved(10) })).ok);
+  await verify(await nextLink(reserved(10), seen));
+  assert.equal(sql("select count(*) from auth.users where email='seat10@example.test' and email_confirmed_at is not null;"), "1");
+  console.log("Disposable beta passed. No external mail or AI provider was used.");
+}
+
+try {
+  await run();
+} catch (error) {
+  // Playwright navigation exceptions can include an entire email token.
+  const line = error.stack?.match(/rehearse\.mjs:(\d+)/)?.[1] ?? "unknown";
+  console.error("Rehearsal stopped at %s (line %s, %s)", stage, line, error.name);
+  if (error.name === "AssertionError" && typeof error.actual === "number") console.error("Observed number:", error.actual);
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  server?.kill();
+}

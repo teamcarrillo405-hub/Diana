@@ -62,6 +62,11 @@ export function ProfileCenterForm({
           setTone(result.ok ? "ok" : "warn");
           setMessage(result.message);
           if (result.ok) {
+            if ((permissionEdit === false || consentEdit === false) && typeof BroadcastChannel === "function") {
+              const channel = new BroadcastChannel("tutoring-academy-coaching");
+              channel.postMessage("stop");
+              channel.close();
+            }
             setConsentEdit(null);
             setPermissionEdit(null);
             router.refresh();

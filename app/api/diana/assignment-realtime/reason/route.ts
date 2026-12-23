@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { studyBuddyEligibility } from "@/lib/assignment-help/study-buddy-eligibility";
 
 import {
   formatHomeworkKernelForTutor,
@@ -94,6 +95,8 @@ export async function POST(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, error: "Sign in to use Voice tutor." }, { status: 401 });
 
+  const access = await studyBuddyEligibility(supabase, { ownerId: user.id, assignmentId: input.assignmentId, classId: null });
+  if (!access.ok) return NextResponse.json({ ok: false, error: access.error }, { status: access.status });
   const kernel = await loadAssignmentHomeworkKernel({
     supabase,
     ownerId: user.id,

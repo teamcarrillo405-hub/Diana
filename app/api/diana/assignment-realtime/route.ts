@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { studyBuddyEligibility } from "@/lib/assignment-help/study-buddy-eligibility";
 
 import {
   formatHomeworkKernelForTutor,
@@ -122,6 +123,18 @@ async function edgeFailure(error: unknown, data: unknown): Promise<{ status: num
   };
 }
 
+// Recheck a running voice session without fetching homework or minting credentials.
+export async function GET(request: Request) {
+  const assignmentId = new URL(request.url).searchParams.get("assignmentId");
+  const headers = { "Cache-Control": "private, no-store" };
+  if (!assignmentId || !UUID_PATTERN.test(assignmentId)) return new Response(null, { status: 400, headers });
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return new Response(null, { status: 401, headers });
+  const access = await studyBuddyEligibility(supabase, { ownerId: user.id, assignmentId, classId: null });
+  return new Response(null, { status: access.ok ? 204 : access.status, headers });
+}
+
 export async function POST(request: Request) {
   const input = normalizeInput(await request.json().catch(() => null));
   if (!input) {
@@ -134,6 +147,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Sign in to use Voice tutor." }, { status: 401 });
   }
 
+  const access = await studyBuddyEligibility(supabase, { ownerId: user.id, assignmentId: input.assignmentId, classId: null });
+  if (!access.ok) return NextResponse.json({ ok: false, error: access.error }, { status: access.status });
   const homeworkKernel = await loadAssignmentHomeworkKernel({
     supabase,
     ownerId: user.id,

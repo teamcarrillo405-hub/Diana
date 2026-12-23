@@ -85,7 +85,9 @@ export default function SignupPage() {
         }
       });
       if (signupError) {
-        setError("Your account could not be created. Check your details or try signing in if you already have an account.");
+        setError(signupError.status === 403 && signupError.message?.includes("invitation only")
+          ? "The private beta is by invitation only. Use your invited email or ask the beta organizer for help."
+          : "Your account could not be created. Check your details or try signing in if you already have an account.");
         return;
       }
       try {

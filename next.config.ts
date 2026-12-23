@@ -1,4 +1,12 @@
 import type { NextConfig } from "next";
+import { stagingOnHold } from "./lib/launch/staging";
+
+const hold = stagingOnHold(process.env);
+if (hold) {
+  // Never inline the live project URL or key into the staging browser bundle.
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://unconfigured.invalid";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "unconfigured";
+}
 
 const projectRoot = process.cwd();
 // The standalone Node worker loads PDF.js outside Next's module graph.
@@ -40,6 +48,7 @@ function resolveTypeScriptConfigPath() {
 }
 
 const config: NextConfig = {
+  env: { TA_STAGING_HOLD: hold ? "1" : "0" },
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // Keep disposable QA/build servers isolated from the developer's live
   // `.next` directory so browser verification cannot corrupt an open session.

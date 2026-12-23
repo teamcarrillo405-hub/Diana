@@ -104,9 +104,18 @@ export async function updateSession(
 ) {
   let response = NextResponse.next({ request: { headers: requestHeaders } });
 
-  // The public design specimen is deliberately independent of student sessions.
-  // Keep this exact-path exception narrow: /dashboard remains authenticated.
-  if (request.nextUrl.pathname === "/lobby-preview") return response;
+  // Deployment identity and liveness do not require an Auth client. Readiness
+  // performs its own configuration checks before probing any dependencies.
+  const pathname = request.nextUrl.pathname;
+  if (["/lobby-preview", "/api/build-info", "/api/health"].includes(pathname)) return response;
+  if (process.env.TA_STAGING_HOLD === "1") {
+    if (pathname === "/" || pathname.startsWith("/assets/landing-cinematic-v3/")) return response;
+    return NextResponse.json({
+      status: "not_ready",
+      checks: { configuration: "error", auth: "skipped", database: "skipped", storage: "skipped" },
+    }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+  if (pathname === "/api/readiness") return response;
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

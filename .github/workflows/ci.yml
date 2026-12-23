@@ -148,7 +148,7 @@ jobs:
           retention-days: 90
 
   full-migration-chain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     concurrency:
       group: diana-disposable-supabase
@@ -172,6 +172,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
+      - name: Prepare the isolated beta browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
       - name: Replay every migration in a disposable database
         shell: pwsh
         run: |
@@ -183,11 +188,30 @@ jobs:
 
           [db]
           major_version = 17
+
+          [local_smtp]
+          enabled = true
+          port = 54324
+
+          [auth]
+          site_url = "http://127.0.0.1:3291"
+          additional_redirect_urls = ["http://127.0.0.1:3291/auth/callback", "http://127.0.0.1:3291/auth/callback?**"]
+
+          [auth.email]
+          enable_confirmations = true
+          max_frequency = "1s"
+
+          [auth.rate_limit]
+          email_sent = 60
+
+          [auth.hook.before_user_created]
+          enabled = true
+          uri = "pg-functions://postgres/diana_beta/before_user_created"
           '@ | Set-Content -LiteralPath (Join-Path $workdir "supabase/config.toml") -Encoding ascii
           Copy-Item -Path "supabase/migrations/*.sql" -Destination $migrationDirectory
           try {
             & npx --yes supabase@2.111.0 start --workdir $workdir `
-              -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor
+              -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
             if ($LASTEXITCODE -ne 0) {
               throw "Full migration chain did not apply cleanly."
             }
@@ -223,10 +247,23 @@ jobs:
             if ($LASTEXITCODE -ne 0) {
               throw "Work capture conversion database contract did not pass."
             }
+            # Only the disposable CLI's loopback settings reach the rehearsal.
+            $status | node scripts/beta/rehearse.mjs
+            if ($LASTEXITCODE -ne 0) {
+              throw "Isolated private beta rehearsal did not pass."
+            }
           }
           finally {
             & npx --yes supabase@2.111.0 stop --workdir $workdir --no-backup
           }
+
+      - name: Retain synthetic beta previews
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tutoring-academy-rehearsal
+          path: test-results/beta-rehearsal/*.png
+          retention-days: 7
+          if-no-files-found: error
 
   database-release-contract:
     runs-on: ubuntu-latest

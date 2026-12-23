@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   classAiMode: "green",
+  withdrawn: false,
   assignmentOwner: "student-1",
   problem: { id: "22222222-2222-4222-8222-222222222222", problem_number: 1, problem_text: "Solve 3x+5=20.", source: "manual", unit_label: "Problem 1", unit_type: "problem" } as Record<string, unknown> | null,
   problemScope: [] as unknown[][],
@@ -30,12 +31,13 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => makeSupabase(),
 }));
 
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 function chain(value: unknown) {
   const api: any = {
     select: () => api,
     eq: () => api,
+    not: () => api,
     gte: () => api,
     order: () => api,
     limit: () => api,
@@ -51,6 +53,14 @@ function makeSupabase() {
     auth: { getUser: async () => ({ data: { user: { id: "student-1" } } }) },
     functions: { invoke: mocks.invoke },
     from: (table: string) => {
+      if (table === "profiles") return chain({ data: {
+        consent_ai: true,
+        age_bracket: "13_to_17",
+        teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+        teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+        teen_guardian_permission_source: "signup_attestation",
+        teen_guardian_permission_withdrawn_at: mocks.withdrawn ? "2024-02-01T00:00:00Z" : null,
+      }, error: null });
       if (table === "assignments") return chain({ data: { ...mocks.assignment, owner_id: mocks.assignmentOwner, ai_mode_override: null,
         classes: { id: mocks.assignment.class_id, owner_id: "student-1", ai_mode: mocks.classAiMode } }, error: null });
       if (table === "classes") return chain({ data: { ai_mode: mocks.classAiMode }, error: null });
@@ -78,6 +88,7 @@ describe("assignment realtime route", () => {
     vi.clearAllMocks();
     vi.unstubAllEnvs();
     mocks.classAiMode = "green";
+    mocks.withdrawn = false;
     mocks.assignmentOwner = "student-1";
     mocks.problem = { id: "22222222-2222-4222-8222-222222222222", problem_number: 1, problem_text: "Solve 3x+5=20.", source: "manual", unit_label: "Problem 1", unit_type: "problem" };
     mocks.problemScope = [];
@@ -116,13 +127,19 @@ describe("assignment realtime route", () => {
     expect(JSON.stringify(json)).not.toContain("Solve each equation");
   });
 
-  it("keeps direct-to-student realtime voice available when the dormant class policy is yellow", async () => {
-    mocks.classAiMode = "yellow";
+  it.each(["yellow", "red"])("matches typed tutoring when policy is %s", async (mode) => {
+    mocks.classAiMode = mode;
+    expect((await POST(request())).status).toBe(403);
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
 
-    const response = await POST(request());
-
-    expect(response.status).toBe(200);
-    expect(mocks.invoke).toHaveBeenCalledOnce();
+  it("rechecks permission for an existing voice session and refuses to restart after withdrawal", async () => {
+    const check = new Request(request().url + "?assignmentId=" + mocks.assignment.id);
+    expect((await GET(check)).status).toBe(204);
+    mocks.withdrawn = true;
+    expect((await GET(check)).status).toBe(403);
+    expect((await POST(request())).status).toBe(403);
+    expect(mocks.invoke).not.toHaveBeenCalled();
   });
 
   it("rejects invalid assignment ids before calling the edge function", async () => {

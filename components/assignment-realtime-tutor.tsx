@@ -400,6 +400,41 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
   }, [sessionKey, flushInterrupted, releaseMedia]);
 
   const running = phase !== "stopped" && phase !== "retry";
+  useEffect(() => {
+    if (!running) return;
+    // A WebRTC call can outlive the tab where the student turns off coaching.
+    // Stop locally on withdrawal and recheck the server for other devices.
+    let disposed = false;
+    let pending: AbortController | undefined;
+    const stop = () => stopVoice("Voice stopped. Check coaching permissions in Profile before restarting.");
+    const checkAccess = async () => {
+      if (pending || disposed) return;
+      pending = new AbortController();
+      const timeout = window.setTimeout(() => pending?.abort(), 5_000);
+      try {
+        const response = await fetch("/api/diana/assignment-realtime?assignmentId=" + encodeURIComponent(assignmentId), {
+          cache: "no-store", redirect: "error", signal: pending.signal,
+        });
+        if (!disposed && response.status !== 204) stop();
+      } catch {
+        if (!disposed) stop();
+      } finally {
+        window.clearTimeout(timeout);
+        pending = undefined;
+      }
+    };
+    const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("tutoring-academy-coaching") : null;
+    if (channel) channel.onmessage = ({ data }) => { if (data === "stop") stop(); };
+    const interval = window.setInterval(checkAccess, 15_000);
+    window.addEventListener("focus", checkAccess);
+    return () => {
+      disposed = true;
+      pending?.abort();
+      channel?.close();
+      window.clearInterval(interval);
+      window.removeEventListener("focus", checkAccess);
+    };
+  }, [assignmentId, running, stopVoice]);
   const busy = phase === "connecting" || phase === "reconnecting";
   useEffect(() => { propsRef.current.onActiveChange?.(running); return () => propsRef.current.onActiveChange?.(false); }, [running]);
   const label = phaseLabel(phase);

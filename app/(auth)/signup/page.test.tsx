@@ -97,6 +97,16 @@ describe("SignupPage age eligibility", () => {
     expect(mocks.push).not.toHaveBeenCalled();
   });
 
+  it("offers a safe next step when a reservation is unavailable", async () => {
+    mocks.signUp.mockResolvedValue({ data: {}, error: { status: 403, message: "Open by invitation only. internal diagnostics" } });
+    render(<SignupPage />);
+    fillSignup(dateOfBirthYearsAgo(19));
+    submitSignup();
+    expect(await screen.findByRole("status")).toHaveTextContent("Use your invited email");
+    expect(screen.getByRole("status")).not.toHaveTextContent("internal diagnostics");
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
   it("keeps resend errors private and offers a retry instead of claiming delivery", async () => {
     mocks.resend.mockResolvedValue({ error: { status: 429, message: "private diagnostic" } });
     vi.useFakeTimers();

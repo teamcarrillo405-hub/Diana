@@ -87,6 +87,17 @@ describe("AssignmentRealtimeTutor", () => {
     expect(MockPeerConnection.instances[0]?.close).toHaveBeenCalled();
   });
 
+  it("closes the microphone and the active connection when another device withdraws consent", async () => {
+    render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
+    await screen.findByRole("button", { name: "Stop live voice" });
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 403 }));
+    fireEvent.focus(window);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/coaching permissions/));
+    expect(stopTrack).toHaveBeenCalled();
+    expect(MockPeerConnection.instances[0]?.close).toHaveBeenCalled();
+  });
+
   it("prepares WebRTC while the protected voice session is being created", async () => {
     let resolveSession: ((response: Response) => void) | undefined;
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
