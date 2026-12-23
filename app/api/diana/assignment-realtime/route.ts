@@ -9,12 +9,16 @@ import {
 import type { AssignmentReviewField } from "@/lib/assignment-review";
 import { assertDianaHomeworkAllowed } from "@/lib/ai/diana-trust-rules";
 import { createClient } from "@/lib/supabase/server";
+import { loadTutorConversation } from "@/lib/tutor-conversation-server";
+import { loadVoiceProblemContext, normalizeVoiceConversation, voiceConversationContext, type VoiceConversationTurn } from "./context";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 type AssignmentRealtimeInput = {
   assignmentId: string;
+  problemId: string | null;
+  conversation: VoiceConversationTurn[];
   fields: AssignmentReviewField[];
 };
 
@@ -32,6 +36,8 @@ function normalizeInput(raw: unknown): AssignmentRealtimeInput | null {
   const data = raw as Record<string, unknown>;
   const assignmentId = typeof data.assignmentId === "string" ? data.assignmentId.trim() : "";
   if (!UUID_PATTERN.test(assignmentId)) return null;
+  const problemId = typeof data.problemId === "string" && data.problemId.trim() ? data.problemId.trim() : null;
+  if (data.problemId !== undefined && data.problemId !== null && data.problemId !== "" && (!problemId || !UUID_PATTERN.test(problemId))) return null;
   const fields = Array.isArray(data.fields)
     ? data.fields
         .filter((field): field is Record<string, unknown> => Boolean(field) && typeof field === "object" && !Array.isArray(field))
@@ -42,7 +48,7 @@ function normalizeInput(raw: unknown): AssignmentRealtimeInput | null {
         .filter((field) => field.label.length > 0 && field.value.length > 0)
         .slice(0, 8)
     : [];
-  return { assignmentId, fields };
+  return { assignmentId, problemId, fields, conversation: normalizeVoiceConversation(data.conversation) };
 }
 
 function clipped(label: string, value: string, max: number): string {
@@ -54,15 +60,18 @@ function clipped(label: string, value: string, max: number): string {
 function buildMinimizedContext(args: {
   kernel: AssignmentHomeworkKernel;
   fields: AssignmentReviewField[];
+  selectedProblem: string;
+  conversation: VoiceConversationTurn[];
+  lessonMemory: string;
 }): string {
   const fieldText = args.fields
     .map((field) => clipped(field.label, field.value, 1_200))
     .filter(Boolean)
     .join("\n\n");
-  return formatHomeworkKernelForTutor(args.kernel, {
+  return [args.selectedProblem, formatHomeworkKernelForTutor(args.kernel, {
     visibleWork: fieldText ? `Student work visible in the workspace:\n${fieldText}` : "",
     maxChars: 8_000,
-  });
+  }), args.lessonMemory, voiceConversationContext(args.conversation)].filter(Boolean).join("\n\n").slice(0, 40_000);
 }
 
 function boundedIdempotencyKey(request: Request): string {
@@ -77,7 +86,7 @@ function parseEdgeSuccess(value: unknown): RealtimeEdgeSuccess | null {
     typeof candidate.clientSecret !== "string" ||
     !candidate.clientSecret.startsWith("ek_") ||
     typeof candidate.model !== "string" ||
-    typeof candidate.realtimeUrl !== "string"
+    candidate.realtimeUrl !== "https://api.openai.com/v1/realtime/calls"
   ) return null;
   return {
     ok: true,
@@ -139,12 +148,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: trustAllowed.error }, { status: 403 });
   }
 
-  const context = buildMinimizedContext({ kernel: homeworkKernel, fields: input.fields });
+  const selected = await loadVoiceProblemContext({ supabase, ownerId: user.id, assignmentId: input.assignmentId, problemId: input.problemId });
+  if (!selected.ok) return NextResponse.json({ ok: false, error: selected.error }, { status: selected.status });
+  const history = await loadTutorConversation({ supabase, ownerId: user.id, assignmentId: input.assignmentId, problemId: input.problemId, supplied: input.conversation });
+  const context = buildMinimizedContext({ kernel: homeworkKernel, fields: input.fields, selectedProblem: selected.context, conversation: normalizeVoiceConversation(history.conversation), lessonMemory: history.lessonMemory });
   const idempotencyKey = boundedIdempotencyKey(request);
   const { data, error } = await supabase.functions.invoke("assignment-realtime", {
+    signal: request.signal,
     body: {
       ownerId: user.id,
       assignmentId: input.assignmentId,
+      problemId: input.problemId,
       context,
       fieldCount: input.fields.length,
       idempotencyKey,

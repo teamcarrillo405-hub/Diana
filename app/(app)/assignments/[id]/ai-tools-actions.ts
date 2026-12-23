@@ -4,6 +4,8 @@
 "use server";
 
 import { z } from "zod";
+import { composeSystemPrompt } from "@/lib/ai/system-prompts";
+import { formatTrustedHomeworkTeachingPolicy } from "@/lib/assignment-help/methodology";
 import {
   parseHistoryScaffoldResponse,
   parseMapAnnotationResponse,
@@ -412,7 +414,7 @@ export async function requestWritingCoauthor(
 const LOCAL_ASSIGNMENT_REVIEW_PROMPT = `You are Tutoring Academy's assignment review coach for a high-school student.
 
 You receive the assignment directions, source packet, and the student's current visible work from Tutoring Academy's workspace.
-Never write a finished answer, solve a problem outright, fabricate evidence, or replace the student's voice.
+Use an explained worked answer when it is the useful teaching action under the tutor’s golden rule. Never fabricate evidence, misrepresent tutor assistance as student-authored work, or replace the student's work automatically.
 Do not tell the student to paste work into another chat because you already have the relevant fields.
 
 Return exactly one JSON object:
@@ -437,7 +439,7 @@ Rules:
 - nextMove must be a small action the student can do now in their own work.
 - question should help the student think, not test or shame them.
 - evidenceAnchor must name the most relevant assignment direction, rubric, source page, or Student work.
-- For math, check the student's process and give the next operation or check, never the final answer.
+- For math, check the student's process. Show a checked operation, demonstration or complete explained answer when needed, then offer one manageable understanding check.
 - For one-variable equations, prefer a vertical equation_steps visual that lines up the same operation under both sides before the simplified line.
 - Keep every value concise, calm, and student-led. No exclamation marks.`;
 
@@ -513,7 +515,7 @@ async function runLocalAssignmentReview({
   deterministicFallback: AssignmentReviewResult | null;
 }): Promise<{ ok: true; result: AssignmentReviewResult; sourceAnchors: string[] } | { ok: false; error: string; assistanceBlocked?: boolean }> {
   const messages: OpenAIHomeworkMessage[] = [
-    { role: "system", content: LOCAL_ASSIGNMENT_REVIEW_PROMPT },
+    { role: "system", content: [composeSystemPrompt(LOCAL_ASSIGNMENT_REVIEW_PROMPT, { tutoringMode: true }), formatTrustedHomeworkTeachingPolicy(kernel.understanding.helpContract)].join("\n\n") },
     {
       role: "user",
       content: [

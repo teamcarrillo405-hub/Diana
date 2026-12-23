@@ -90,6 +90,23 @@ describe("student support at the direct tutoring boundary", () => {
     expect(auth.mock.invocationCallOrder[0]).toBeLessThan(provider.mock.invocationCallOrder[0]);
   });
 
+  it("uses strict OpenAI teaching output and returns a real data-bound demonstration", async () => {
+    auth.mockResolvedValue({ ownerId: owner, userClient: client(false), serviceClient: {} });
+    const teachingBlocks = [{ schemaVersion: 1, id: "motion", kind: "data_chart", title: "Motion", description: "Supplied points show distance over time.", chartType: "line", xLabel: "Time (s)", yLabel: "Distance (m)", points: [{ x: 0, y: 0 }, { x: 1, y: 3 }] }];
+    provider.mockResolvedValue({ model: "test-model", tokens: 90, content: JSON.stringify({ title: "Graph", main: "The distance increases steadily.", reason: "Its slope is speed.", steps: ["Read the slope."], anchor: "Supplied data", teachingBlocks, nextStudentPrompt: "What is the speed?" }) });
+    const req = request({ question: "Explain this dataset", lessonMemory: "Earlier we compared distance and time." });
+    const response = await handler(req);
+    const call = provider.mock.calls[0][0];
+    expect(call.outputSchema).toMatchObject({ name: "diana_tutor_turn", schema: { type: "object", additionalProperties: false } });
+    expect(call.maxTokens).toBe(2600);
+    expect(call.signal).toBe(req.signal);
+    expect(call.system).toContain("complete, explained worked answer");
+    expect(call.system).not.toContain("MUST refuse");
+    expect(call.user).toContain("Earlier we compared distance and time.");
+    expect(response.status).toBe(200);
+    expect((await response.json()).response).toMatchObject({ teachingBlocks, nextStudentPrompt: "What is the speed?" });
+  });
+
   it("does not read support details or transmit new guidance on opt-out", async () => {
     const userClient = client(false);
     auth.mockResolvedValue({ ownerId: owner, userClient, serviceClient: {} });
@@ -109,7 +126,7 @@ describe("student support at the direct tutoring boundary", () => {
     const result = await response.json();
     expect(response.status).toBe(200);
     expect(result.response.steps).toEqual(steps);
-    expect(provider.mock.calls[0][0].system).toContain("Prefer one actionable next move");
+    expect(provider.mock.calls[0][0].system).toContain("nextStudentPrompt contains the one useful question");
   });
 
   it.each([[], ["one", "two", "three", "four"], ["one", ""]])(

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -9,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   removeAssignmentSourceFile: vi.fn(),
   retryAssignmentSourceExtraction: vi.fn(),
   upsertAssignmentProblemMessage: vi.fn(),
+  loadAssignmentProblemMessages: vi.fn(),
+  saveTutorExampleToWork: vi.fn(),
+  voiceProps: vi.fn(),
 }));
 
 vi.mock("@/app/(app)/assignments/[id]/ai-tools-actions", () => ({
@@ -21,9 +24,11 @@ vi.mock("@/app/(app)/assignments/[id]/workspace/source-actions", () => ({
 }));
 vi.mock("@/app/(app)/assignments/[id]/workspace-state-actions", () => ({
   upsertAssignmentProblemMessage: mocks.upsertAssignmentProblemMessage,
+  loadAssignmentProblemMessages: mocks.loadAssignmentProblemMessages,
 }));
+vi.mock("@/app/(app)/assignments/[id]/workspace-teaching-actions", () => ({ saveTutorExampleToWork: mocks.saveTutorExampleToWork }));
 vi.mock("@/components/assignment-realtime-tutor", () => ({
-  AssignmentRealtimeTutor: () => <button type="button" aria-label="Live voice">Live voice</button>,
+  AssignmentRealtimeTutor: (props:unknown) => { mocks.voiceProps(props); return <button type="button" aria-label="Live voice">Live voice</button>; },
 }));
 
 import { AssignmentReviewPanel } from "./assignment-review-panel";
@@ -83,6 +88,8 @@ describe("AssignmentReviewPanel math chat", () => {
     mocks.removeAssignmentSourceFile.mockResolvedValue({ ok: true });
     mocks.retryAssignmentSourceExtraction.mockResolvedValue({ ok: true, source: { id: "source-1", title: "work.png", mimeType: "image/png" }, extractionStatus: "imported" });
     mocks.upsertAssignmentProblemMessage.mockResolvedValue({ ok: true, value: {} });
+    mocks.loadAssignmentProblemMessages.mockResolvedValue({ok:true,value:{messages:[],hasMore:false}});
+    mocks.saveTutorExampleToWork.mockResolvedValue({ok:true});
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       if (url === "/api/diana/openai-status") {
         return new Response(JSON.stringify({
@@ -169,7 +176,7 @@ describe("AssignmentReviewPanel math chat", () => {
     expect(screen.getByLabelText("Upload images or PDFs")).toBeTruthy();
     expect(screen.getByLabelText("Live voice")).toBeTruthy();
 
-    const composer = screen.getByPlaceholderText("Message your tutor");
+    const composer = screen.getByRole("textbox", { name: "Message your tutor" });
     fireEvent.change(composer, { target: { value: "Am I doing this right?" } });
     fireEvent.keyDown(composer, { key: "Enter" });
 
@@ -547,4 +554,105 @@ describe("AssignmentReviewPanel math chat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Review submission" }));
     expect(onReviewSubmission).toHaveBeenCalledOnce();
   });
+});
+
+describe("unified tutoring conversation behavior",()=>{
+  beforeEach(()=>{
+    vi.clearAllMocks();window.localStorage.clear();
+    mocks.upsertAssignmentProblemMessage.mockResolvedValue({ok:true,value:{}});
+    mocks.loadAssignmentProblemMessages.mockResolvedValue({ok:true,value:{messages:[],hasMore:false}});
+    mocks.saveTutorExampleToWork.mockResolvedValue({ok:true});
+  });
+  const props={assignmentId:"11111111-1111-4111-8111-111111111111",problemId:"22222222-2222-4222-8222-222222222222",template:"math" as const,fields};
+  it("blocks repeated Enter while a response is in flight and exposes Stop",async()=>{
+    vi.stubGlobal("fetch",vi.fn(()=>new Promise(()=>{})));
+    render(<AssignmentReviewPanel {...props}/>);
+    const composer=screen.getByLabelText("Message your tutor");
+    fireEvent.change(composer,{target:{value:"Please explain"}});fireEvent.keyDown(composer,{key:"Enter"});
+    await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(1));
+    fireEvent.change(composer,{target:{value:"Another question"}});fireEvent.keyDown(composer,{key:"Enter"});
+    expect(fetch).toHaveBeenCalledTimes(1);expect(screen.getByRole("button",{name:"Stop response"})).toBeTruthy();
+  });
+  it("restores saved teaching blocks and verification after reload",()=>{
+    render(<AssignmentReviewPanel {...props} initialMessages={[{id:"33333333-3333-4333-8333-333333333333",problemId:props.problemId,role:"assistant",content:"Here are the supplied values.",attachments:[],visualAid:{schemaVersion:1,kind:"tutor_turn",inputMode:"voice",evidence:tutorEvidence,providerState:availableProviderState,teachingBlocks:[{schemaVersion:1,id:"values",kind:"table",title:"Measured values",description:"Supplied data",columns:["Time","Distance"],rows:[["1","2"]]}]},completionState:"complete",clientTurnId:"saved-teaching",createdAt:"2026-11-19T12:00:00.000Z"}]}/>);
+    expect(screen.getByRole("table",{name:"Measured values"})).toBeTruthy();
+    expect(screen.getByText("Source checked: Assignment directions")).toBeTruthy();
+    expect(screen.getByText("Voice conversation")).toBeTruthy();
+  });
+  it("persists voice turns in the same conversation and respects voice activity",async()=>{
+    render(<AssignmentReviewPanel {...props}/>);
+    const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
+    act(()=>voice.onActiveChange(true));
+    fireEvent.change(screen.getByLabelText("Message your tutor"),{target:{value:"Typed while speaking"}});
+    expect((screen.getByRole("button",{name:"Send message"}) as HTMLButtonElement).disabled).toBe(true);
+    act(()=>voice.onTranscript({id:"voice-item-1",role:"student",text:"Can you show me the graph?",completionState:"complete",inputMode:"voice",sequence:0,sessionId:"session-1",sessionStartedAt:1000}));
+    expect(screen.getByText("Can you show me the graph?")).toBeTruthy();
+    await waitFor(()=>expect(mocks.upsertAssignmentProblemMessage).toHaveBeenCalledWith(expect.objectContaining({content:"Can you show me the graph?",visualAid:expect.objectContaining({schemaVersion:1,inputMode:"voice",sentAt:1000})})));
+  });
+  it("does not pull a reader away from earlier messages",()=>{
+    render(<AssignmentReviewPanel {...props}/>);
+    const feed=screen.getByRole("log",{name:"Tutor conversation"});
+    Object.defineProperties(feed,{scrollHeight:{configurable:true,value:1000},clientHeight:{configurable:true,value:200},scrollTop:{configurable:true,writable:true,value:100}});
+    fireEvent.scroll(feed);
+    const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
+    act(()=>voice.onTranscript({id:"voice-reply",role:"assistant",text:"The axes describe the measured quantities.",completionState:"complete",inputMode:"voice",sequence:1,sessionId:"session-1",sessionStartedAt:1000}));
+    expect(feed.scrollTop).toBe(100);
+    fireEvent.click(screen.getByRole("button",{name:"New reply ↓"}));expect(feed.scrollTop).toBe(1000);
+  });
+  it("recovers the history control after a network rejection",async()=>{
+    mocks.loadAssignmentProblemMessages.mockRejectedValueOnce(new Error("network"));
+    render(<AssignmentReviewPanel {...props}/>);
+    fireEvent.click(screen.getByRole("button",{name:"Earlier messages"}));
+    expect(await screen.findByText("Earlier messages could not be loaded. Your current conversation is still here.")).toBeTruthy();
+    expect((screen.getByRole("button",{name:"Earlier messages"}) as HTMLButtonElement).disabled).toBe(false);
+  });
+  it("keeps canonical pagination ids when a saved row matches a local voice turn",async()=>{
+    const canonical={id:"44444444-4444-4444-8444-444444444444",problemId:props.problemId,role:"student" as const,content:"Show me the relationship.",attachments:[],visualAid:null,completionState:"complete" as const,clientTurnId:"voice-local",createdAt:"2026-11-19T12:00:00.000Z"};
+    mocks.loadAssignmentProblemMessages.mockResolvedValue({ok:true,value:{messages:[canonical],hasMore:true}});
+    render(<AssignmentReviewPanel {...props}/>);
+    const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
+    act(()=>voice.onTranscript({id:"voice-local",role:"student",text:canonical.content,completionState:"complete",inputMode:"voice",sequence:0,sessionId:"session-1",sessionStartedAt:1000}));
+    fireEvent.click(screen.getByRole("button",{name:"Earlier messages"}));
+    await waitFor(()=>expect(mocks.loadAssignmentProblemMessages).toHaveBeenCalledTimes(1));
+    await waitFor(()=>expect((screen.getByRole("button",{name:"Earlier messages"}) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button",{name:"Earlier messages"}));
+    await waitFor(()=>expect(mocks.loadAssignmentProblemMessages).toHaveBeenLastCalledWith(expect.objectContaining({before:{createdAt:canonical.createdAt,id:canonical.id}})));
+  });
+  it("adopts only an intentionally selected saved tutor example",async()=>{
+    const initial={id:"33333333-3333-4333-8333-333333333333",problemId:props.problemId,role:"assistant" as const,content:"Look at these values.",attachments:[],visualAid:{schemaVersion:1,kind:"tutor_turn",teachingBlocks:[{schemaVersion:1,id:"table-example",kind:"table",title:"Values",description:"The data",columns:["x","y"],rows:[["1","2"]]}]},completionState:"complete" as const,clientTurnId:"example-turn",createdAt:"2026-11-19T12:00:00.000Z"};
+    const onExampleSaved=vi.fn();
+    render(<AssignmentReviewPanel {...props} initialMessages={[initial]} onExampleSaved={onExampleSaved}/>);
+    expect(mocks.saveTutorExampleToWork).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button",{name:"Save example to my work"}));
+    await waitFor(()=>expect(mocks.saveTutorExampleToWork).toHaveBeenCalledWith({assignmentId:props.assignmentId,problemId:props.problemId,clientTurnId:"example-turn",blockId:"table-example",studentConfirmed:true}));
+    await waitFor(()=>expect(onExampleSaved).toHaveBeenCalledTimes(1));
+  });
+  it("separates the current explanation, demonstration and explicit student question after reload",()=>{
+    const prompt="Which expression is greater at x = 1?";
+    const turn={id:"33333333-3333-4333-8333-333333333333",problemId:props.problemId,role:"assistant" as const,content:"The values agree at two.\n\n"+prompt,attachments:[],visualAid:{schemaVersion:1,kind:"tutor_turn",teachingTitle:"Compare the expressions",nextStudentPrompt:prompt,teachingBlocks:[{schemaVersion:1,id:"given-values",kind:"table",title:"Given values",description:"Compare these inputs",columns:["x","y"],rows:[["1","3"]]}]},completionState:"complete" as const,clientTurnId:"focus-turn",createdAt:"2026-11-19T12:00:00.000Z"};
+    const {rerender}=render(<AssignmentReviewPanel {...props} initialMessages={[turn]}/>);
+    const explanation=screen.getByRole("region",{name:"Current teaching step"});
+    expect(within(explanation).getByRole("heading",{name:"Compare the expressions"})).toBeTruthy();
+    const history=screen.getByRole("log",{name:"Tutor conversation"});
+    expect(within(history).getByText("The values agree at two.")).toBeTruthy();
+    expect(within(history).queryByText(prompt)).toBeNull();
+    expect(within(history).queryByRole("table")).toBeNull();
+    expect(within(screen.getByRole("region",{name:"Current demonstration"})).getByRole("table",{name:"Given values"})).toBeTruthy();
+    const response=screen.getByRole("form",{name:"Your turn"});
+    expect(within(response).getByText(prompt)).toBeTruthy();
+    expect(screen.getByRole("textbox",{name:"Message your tutor"}).getAttribute("aria-describedby")).toBe("diana-next-student-prompt");
+    rerender(<AssignmentReviewPanel {...props} problemId="55555555-5555-4555-8555-555555555555" initialMessages={[turn]}/>);
+    expect(screen.queryByText(prompt)).toBeNull();
+    expect(screen.queryByRole("table",{name:"Given values"})).toBeNull();
+  });
+  it("uses and persists the same focused teaching fields for voice demonstrations",async()=>{
+    render(<AssignmentReviewPanel {...props}/>);
+    const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
+    const question="What changes when the input doubles?";
+    act(()=>voice.onTeachingResponse({ok:true,turnId:"voice-focus",sessionId:"session-1",sessionStartedAt:1000,sequence:2,response:{title:"Compare the inputs",main:"Look at the paired values.",reason:"Compare the changes.",steps:[],anchor:"Given data",nextStudentPrompt:question,teachingBlocks:[]},evidence:tutorEvidence,providerState:availableProviderState}));
+    expect(within(screen.getByRole("region",{name:"Current teaching step"})).getByRole("heading",{name:"Compare the inputs"})).toBeTruthy();
+    expect(within(screen.getByRole("form",{name:"Your turn"})).getByText(question)).toBeTruthy();
+    await waitFor(()=>expect(mocks.upsertAssignmentProblemMessage).toHaveBeenCalledWith(expect.objectContaining({clientTurnId:"voice-focus",visualAid:expect.objectContaining({teachingTitle:"Compare the inputs",nextStudentPrompt:question})})));
+  });
+
 });

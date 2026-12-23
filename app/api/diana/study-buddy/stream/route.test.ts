@@ -101,7 +101,7 @@ describe("study buddy stream route", () => {
     expect(result.some(event => event.type === "retryable_error" || event.type === "interrupted")).toBe(false);
   });
 
-  it("emits thinking, deltas, and one complete event", async () => {
+  it("emits honest thinking and one validated complete event without simulated tokens", async () => {
     mocks.runBuffered.mockResolvedValue(new Response(JSON.stringify({
       ok: true,
       response: { title: "Guided step", main: "Subtract five from both sides.", reason: "", steps: ["Write the new equation."], anchor: "Student work", visualAid: { kind: "none", title: "", description: "", steps: [] } },
@@ -113,7 +113,7 @@ describe("study buddy stream route", () => {
     const result = events(await response.text());
 
     expect(result[0]).toEqual({ type: "thinking" });
-    expect(result.some((event) => event.type === "streaming")).toBe(true);
+    expect(result.some((event) => event.type === "streaming")).toBe(false);
     expect(result.at(-1)).toMatchObject({
       type: "complete",
       evidence: { verificationLevel: "ai_guidance" },

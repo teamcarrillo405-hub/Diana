@@ -36,6 +36,19 @@ function edgeSource(functionName: string): string {
 }
 
 describe("AI methodology contracts", () => {
+  it("uses the shared adaptive tutoring policy in both assignment review paths without a categorical answer ban", () => {
+    const edge = edgeSource("assignment-review");
+    const local = readFileSync(join(process.cwd(), "app/(app)/assignments/[id]/ai-tools-actions.ts"), "utf8");
+    const localPrompt = local.slice(local.indexOf("const LOCAL_ASSIGNMENT_REVIEW_PROMPT"), local.indexOf("function isAssignmentVisualAid"));
+    for (const prompt of [edge, localPrompt]) {
+      expect(prompt).toContain("complete explained answer when needed");
+      expect(prompt).not.toContain("never the final answer");
+      expect(prompt).not.toContain("Never write a finished answer");
+    }
+    expect(edge).toContain("tutoringMode: true");
+    expect(local).toContain("composeSystemPrompt(LOCAL_ASSIGNMENT_REVIEW_PROMPT, { tutoringMode: true })");
+  });
+
   it("composes every default safety fragment around feature prompts", () => {
     const prompt = composeSystemPrompt("Feature-specific student support.");
 

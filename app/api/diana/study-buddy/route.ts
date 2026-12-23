@@ -1,3 +1,5 @@
+import { loadTutorConversation, normalizeTutorConversation } from "@/lib/tutor-conversation-server";
+import { parseTutorTeachingBlocks } from "@/supabase/functions/_shared/tutor-teaching-blocks";
 import { NextResponse } from "next/server";
 import { createHash, randomUUID } from "node:crypto";
 import { ENGINE_VERSION } from "@/lib/learning-engine/contracts";
@@ -55,8 +57,6 @@ const DAILY_LIMIT = 35;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
-type ConversationTurn = { role: "assistant" | "student"; text: string };
-
 type StudyHelperRouteInput = StudyHelperInput & {
   classId: string | null;
   assignmentId: string | null;
@@ -69,20 +69,11 @@ function normalizeInput(raw: unknown): StudyHelperRouteInput | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Record<string, unknown>;
   const source = typeof data.source === "string" ? data.source.trim() : "";
-  const conversation: ConversationTurn[] = Array.isArray(data.conversation)
-    ? data.conversation
-      .filter((turn): turn is Record<string, unknown> => Boolean(turn) && typeof turn === "object" && !Array.isArray(turn))
-      .map((turn) => ({
-        role: turn.role === "assistant" ? "assistant" as const : turn.role === "student" ? "student" as const : null,
-        text: typeof turn.text === "string" ? turn.text.trim().slice(0, 1000) : "",
-      }))
-      .filter((turn): turn is ConversationTurn => Boolean(turn.role) && turn.text.length > 0)
-      .slice(-10)
-    : [];
+  const conversation = normalizeTutorConversation(data.conversation);
   const question = typeof data.question === "string"
     ? data.question.trim()
     : "";
-  if (question.length < 1 || question.length > 1000) return null;
+  if (question.length < 1 || question.length > 8000) return null;
   const referenceBook = data.referenceBook === undefined ? undefined : referenceBookSelectionSchema.safeParse(data.referenceBook);
   if (referenceBook && !referenceBook.success) return null;
   if (referenceBook && !data.classId && !data.assignmentId) return null;
@@ -130,6 +121,7 @@ function normalizeInput(raw: unknown): StudyHelperRouteInput | null {
 }
 
 export async function POST(request: Request) {
+  if (request.signal.aborted) return stoppedResponse();
   const suppliedRequestKey = request.headers.get("x-idempotency-key");
   if (suppliedRequestKey !== null && (!suppliedRequestKey.trim() || suppliedRequestKey.trim().length > 128)) {
     return NextResponse.json({ ok: false, error: "Use a valid request identifier." }, { status: 400 });
@@ -226,6 +218,13 @@ export async function POST(request: Request) {
   if (!trustAllowed.ok) {
     return NextResponse.json({ ok: false, error: trustAllowed.error }, { status: 403 });
   }
+
+  const history = await loadTutorConversation({
+    supabase, ownerId: user.id, assignmentId: input.assignmentId, problemId: input.problemId,
+    question: input.question, supplied: input.conversation,
+  });
+  input = { ...input, conversation: history.conversation };
+  if (request.signal.aborted) return stoppedResponse();
 
   const accounting = createAiServiceClient();
   if (!accounting) {
@@ -413,8 +412,10 @@ export async function POST(request: Request) {
         origin: "local",
       };
     } else {
+      if (request.signal.aborted) return stoppedResponse();
       providerAttempted = true;
       const { data, error } = await supabase.functions.invoke("study-buddy", {
+        signal: request.signal,
         body: {
           ownerId: user.id,
           classId: input.classId,
@@ -423,6 +424,7 @@ export async function POST(request: Request) {
           question: configuredInput.question,
           mode: configuredInput.mode,
           conversation: configuredInput.conversation ?? [],
+          lessonMemory: history.lessonMemory || undefined,
           tutorPersona: configuredInput.tutorPersona,
           tutorStyle: configuredInput.tutorStyle,
           complexity: configuredInput.complexity,
@@ -435,6 +437,7 @@ export async function POST(request: Request) {
       });
       const edgeSuccess = parseStudyBuddyEdgeSuccess(data);
       if (error || !edgeSuccess) {
+        if (request.signal.aborted) return stoppedResponse();
         const failure = await studyBuddyEdgeFailure(error, data);
         if (!deterministicLinearResult || failure.status !== 503 || failure.guardBlocked) {
           return NextResponse.json(
@@ -476,6 +479,7 @@ export async function POST(request: Request) {
         providerModel = edgeSuccess.model;
       }
     }
+    if (request.signal.aborted) return stoppedResponse();
     // Verification describes the exact delivered result, never neighboring API prose.
     let result = providerResult.value;
     const evidence = providerResult.origin === "local" && deterministicLinearResult
@@ -536,6 +540,7 @@ export async function POST(request: Request) {
       } } : {}),
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
+    if (request.signal.aborted) return stoppedResponse();
     const providerState = resolveVisibleTutorProviderState({
       availability: "unavailable",
       reasonCode: "unknown",
@@ -550,6 +555,10 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
+}
+
+function stoppedResponse() {
+  return NextResponse.json({ ok: false, error: "This conversation request was stopped." }, { status: 499, headers: { "Cache-Control": "no-store" } });
 }
 
 function boundedIdempotencyKey(request: Request): string | undefined {
@@ -608,7 +617,9 @@ function parseStudyBuddyEdgeSuccess(value: unknown): StudyBuddyEdgeSuccess | nul
   ) return null;
   return {
     ok: true,
-    response: candidate.response,
+    response: { ...candidate.response,
+      ...(candidate.response.teachingBlocks ? { teachingBlocks: parseTutorTeachingBlocks(candidate.response.teachingBlocks) } : {}),
+    },
     evidence,
     providerState,
     model: candidate.model,
@@ -683,7 +694,10 @@ function isStudyHelperResultValue(value: unknown): value is StudyHelperResult {
     && typeof candidate.reason === "string"
     && Array.isArray(candidate.steps)
     && candidate.steps.every((step) => typeof step === "string")
-    && typeof candidate.anchor === "string";
+    && typeof candidate.anchor === "string"
+    && (candidate.nextStudentPrompt === undefined || (typeof candidate.nextStudentPrompt === "string" && candidate.nextStudentPrompt.length <= 1200))
+    && (candidate.teachingBlocks === undefined || (Array.isArray(candidate.teachingBlocks)
+      && parseTutorTeachingBlocks(candidate.teachingBlocks).length === candidate.teachingBlocks.length));
 }
 
 function aiGuidanceEvidence(): TutorResponseEvidence {

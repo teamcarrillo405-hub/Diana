@@ -1,3 +1,4 @@
+import type { TutorTeachingBlock } from "@/lib/tutor-teaching-blocks";
 import type { AssignmentVisualAid } from "@/lib/assignment-review";
 import { composeSystemPrompt } from "@/lib/ai/system-prompts";
 import {
@@ -35,6 +36,8 @@ export type StudyHelperResult = {
   steps: string[];
   anchor: string;
   visualAid?: AssignmentVisualAid;
+  teachingBlocks?: TutorTeachingBlock[];
+  nextStudentPrompt?: string;
 };
 
 export type BreakDownInput = {
@@ -55,7 +58,7 @@ const FALLBACK_STUDY_RESULT: StudyHelperResult = {
 };
 
 export const STUDY_HELPER_PROMPT = [
-  "You are the homework tutor at Tutoring Academy. Your role is to support learning: never write homework or provide final answers.",
+  "You are the homework tutor at Tutoring Academy. Your role is to support learning: use explanations, demonstrations and worked answers when appropriate under the tutor's golden rule.",
   "Use a Study Mode-style tutoring pattern: ask one short question, guide one next move, and check understanding before moving on.",
   "Given a source or rubric and a student question, return a JSON object with exactly these keys: title, main, reason, steps (array of 3 strings), anchor.",
   "Return ONLY the JSON object. No markdown code block. No extra prose before or after.",
@@ -66,7 +69,7 @@ export const STUDY_HELPER_PROMPT = [
   "anchor: 'This help is anchored to: [first 100 chars of source]' or 'Add a source so I can use it for the next step.' if none.",
   "Mode guide: walk through the first concrete move using the source. Mode hint: 3 increasingly specific hints pointing to the source. Mode quiz: 3 recall questions the student should answer before their next move.",
   "If the source includes a Tutoring Academy universal homework method, obey its Help level, Presentation supports, and Student-owned boundary exactly.",
-  "Tutor presentation, teaching style, and complexity may change explanation shape only. They never relax safety, authorship, source, or final-answer boundaries.",
+  "Tutor presentation, teaching style, and complexity may change explanation shape only. They never relax safety, authorship, source, or student-confirmed submission boundaries.",
 ].join(" ");
 
 const PERSONA_GUIDANCE = {
@@ -83,7 +86,7 @@ const STYLE_GUIDANCE = {
   supportive:
     "Supportive: add a brief confidence check, then give a clear student-owned next move.",
   direct:
-    "Direct: use brief explanations and concrete next actions without supplying the final answer.",
+    "Direct: use brief explanations and concrete next actions with the amount of worked support the learner needs.",
 } as const;
 
 const COMPLEXITY_GUIDANCE = {
@@ -120,7 +123,7 @@ function buildStudyHelperMessages(
     {
       role: "system",
       content: composeSystemPrompt(STUDY_HELPER_PROMPT, {
-        includeRefuseRedirect: true,
+        includeRefuseRedirect: true, tutoringMode: true,
         includeFrustration: true,
         includeMinorSafety: true,
       }),

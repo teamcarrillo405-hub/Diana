@@ -43,7 +43,7 @@ export function EarlyAccessForm({ className = "" }: { className?: string }) {
 
   const disabled = status === "loading" || status === "success";
   return (
-    <form className={`dpl-waitlist-form ${className}`.trim()} onSubmit={submit} noValidate>
+    <form method="post" className={`dpl-waitlist-form ${className}`.trim()} onSubmit={submit} noValidate>
       <label htmlFor="early-access-email">Email address</label>
       <div className="dpl-waitlist-row">
         <input

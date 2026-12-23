@@ -6,7 +6,6 @@ import type {
   StudyBuddyRouteResponse,
   StudyBuddyStreamEvent,
 } from "@/lib/assignment-workspace-contracts";
-import type { StudyHelperResult } from "@/lib/integrations/diana-study-helper-sidecar";
 
 const encoder = new TextEncoder();
 
@@ -14,44 +13,30 @@ function encodeEvent(event: StudyBuddyStreamEvent): Uint8Array {
   return encoder.encode(`data: ${JSON.stringify(event)}\n\n`);
 }
 
-function responseText(response: StudyHelperResult): string {
-  return [
-    response.main,
-    Array.isArray(response.steps) && response.steps.length > 0 ? `Next move: ${response.steps[0]}` : "",
-  ].filter(Boolean).join("\n\n");
-}
-
-function textChunks(value: string): string[] {
-  const words = value.split(/(\s+)/u).filter(Boolean);
-  const chunks: string[] = [];
-  let current = "";
-  for (const word of words) {
-    current += word;
-    if (current.length >= 28) {
-      chunks.push(current);
-      current = "";
-    }
-  }
-  if (current) chunks.push(current);
-  return chunks;
-}
-
 export async function POST(request: Request) {
   const rawBody = await request.text();
   const headers = new Headers(request.headers);
   headers.set("Content-Type", "application/json");
 
+  const abort=new AbortController();
+  let cancelled=false;
+  const onAbort=()=>abort.abort(request.signal.reason);
+  request.signal.addEventListener("abort",onAbort,{once:true});
+  if(request.signal.aborted) onAbort();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      if(abort.signal.aborted){request.signal.removeEventListener("abort",onAbort);controller.close();return;}
       controller.enqueue(encodeEvent({ type: "thinking" }));
       try {
         const bufferedRequest = new Request(request.url.replace(/\/stream(?:\?.*)?$/u, ""), {
           method: "POST",
           headers,
           body: rawBody,
+          signal: abort.signal,
         });
         const bufferedResponse = await runBufferedStudyBuddy(bufferedRequest);
         const payload = await bufferedResponse.json() as StudyBuddyRouteResponse;
+        if(abort.signal.aborted) return;
         const evidence = parseTutorResponseEvidence("evidence" in payload ? payload.evidence : null);
         const providerState = parseVisibleTutorProviderState(
           "providerState" in payload ? payload.providerState : null,
@@ -93,21 +78,20 @@ export async function POST(request: Request) {
           return;
         }
 
-        if (!completeEnvelope.providerState.visible) {
-          for (const delta of textChunks(responseText(completeEnvelope.response))) {
-            controller.enqueue(encodeEvent({ type: "streaming", delta }));
-          }
-        }
+        // Only publish the validated completed turn; never simulate provider token streaming.
         controller.enqueue(encodeEvent({ type: "complete", ...completeEnvelope }));
       } catch {
+        if(abort.signal.aborted) return;
         controller.enqueue(encodeEvent({
           type: "retryable_error",
           error: "Tutoring Academy was interrupted before the reply finished. Your message is still here.",
         }));
       } finally {
-        controller.close();
+        request.signal.removeEventListener("abort",onAbort);
+        if(!cancelled) controller.close();
       }
     },
+    cancel(reason){cancelled=true;abort.abort(reason);request.signal.removeEventListener("abort",onAbort);},
   });
 
   return new Response(stream, {

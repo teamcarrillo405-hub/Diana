@@ -1,4 +1,4 @@
-import { STUDY_BUDDY_PROMPT, buildUserPrompt, FALLBACK_RESULT, parseResult, type StudyMode, type ConversationTurn, type RoutingInput } from "../_shared/study-buddy-prompt.ts";
+import { STUDY_BUDDY_PROMPT, STUDY_BUDDY_RESPONSE_SCHEMA, buildUserPrompt, FALLBACK_RESULT, parseResult, type StudyMode, type ConversationTurn, type RoutingInput } from "../_shared/study-buddy-prompt.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { requireStudentContext } from "../_shared/student-auth.ts";
 import { runOpenAIHomeworkAdapter } from "../_shared/homework-adapter.ts";
@@ -55,14 +55,19 @@ function allowedChoice(value: unknown, allowed: readonly string[], fallback: str
 
 function normalizeConversation(value: unknown): ConversationTurn[] {
   if (!Array.isArray(value)) return [];
-  return value
-    .filter((turn): turn is Record<string, unknown> => Boolean(turn) && typeof turn === "object" && !Array.isArray(turn))
-    .map((turn) => ({
-      role: turn.role === "assistant" ? "assistant" as const : "student" as const,
-      text: boundedText(turn.text, 1_000),
-    }))
-    .filter((turn) => turn.text.length > 0)
-    .slice(-10);
+  const turns: ConversationTurn[] = [];
+  let remaining = 24_000;
+  for (const candidate of value.slice(-24).reverse()) {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) continue;
+    const turn = candidate as Record<string, unknown>;
+    if (turn.role !== "assistant" && turn.role !== "student") continue;
+    const text = boundedText(turn.text, Math.min(4_000, remaining));
+    if (!text) continue;
+    turns.unshift({ role: turn.role, text });
+    remaining -= text.length;
+    if (remaining <= 0) break;
+  }
+  return turns;
 }
 
 function normalizeRouting(value: unknown): RoutingInput {
@@ -86,7 +91,7 @@ Deno.serve(withStudentSecurity("study-buddy", async (request: Request) => {
     const ownerId = boundedText(body.ownerId, 128);
     const assignmentId = boundedText(body.assignmentId, 128) || null;
     const source = boundedText(body.source, 20_000);
-    const question = boundedText(body.question, 1_000);
+    const question = boundedText(body.question, 8_000);
     const mode: StudyMode = body.mode === "hint" ? "hint" : body.mode === "quiz" ? "quiz" : "guide";
     const conversation = normalizeConversation(body.conversation);
     const routing = normalizeRouting(body.routing);
@@ -119,17 +124,23 @@ Deno.serve(withStudentSecurity("study-buddy", async (request: Request) => {
       routing,
       sourceAnchors,
       specialistContext,
+      lessonMemory: boundedText(body.lessonMemory, 6_000),
     });
     const fallbackContent = JSON.stringify(FALLBACK_RESULT);
     const personalization = await loadStudentSupportPersonalization(auth.userClient, auth.ownerId);
     const system = composeSystemPrompt(STUDY_BUDDY_PROMPT, {
-      includeRefuseRedirect: true, includeFrustration: true, includeMinorSafety: true,
+      tutoringMode: true, includeRefuseRedirect: true, includeFrustration: true, includeMinorSafety: true,
       personalization,
     });
+    // One recipe is recorded and dispatched, so schema/limits cannot drift.
+    const providerRecipe = {
+      system, user: userPrompt, routing, maxTokens: 2_600, json: true,
+      outputSchema: { name: "diana_tutor_turn", schema: STUDY_BUDDY_RESPONSE_SCHEMA },
+    };
     try {
       await recordEdgeStudyBuddyAssistance({ enabled: Deno.env.get("DIANA_DURABLE_TASK_ASSISTANCE_ENABLED") === "true",
         client: auth.userClient, ownerId: auth.ownerId, assignmentId, idempotencyKey, mode,
-        system, user: userPrompt, routing });
+        ...providerRecipe });
     } catch {
       return jsonResponse({ ok: false, code: "assistance_receipt_unavailable",
         error: "Tutoring Academy study help is paused while this work is saved. Please try again." }, 503);
@@ -138,12 +149,9 @@ Deno.serve(withStudentSecurity("study-buddy", async (request: Request) => {
       ownerId,
       supabase,
       task: "study_buddy",
-      system,
-      user: userPrompt,
-      maxTokens: 800,
-      json: true,
+      ...providerRecipe,
+      signal: request.signal,
       fallbackContent,
-      routing,
       idempotencyKey,
     });
     const parsedResponse = parseResult(ai.content);

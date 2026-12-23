@@ -98,7 +98,7 @@ describe("Study Buddy assignment context", () => {
     expect(providerInput).toContain("Trusted assignment");
     expect(providerInput).toContain("Use the assigned primary source.");
     expect(providerInput).toContain("Tutoring Academy universal homework method:");
-    expect(providerInput).toContain("Help level: 45%");
+    expect(providerInput).toContain("Recommended support level: 75");
     expect(providerInput).toContain("show one step at a time");
     expect(providerInput).toContain("Visible workspace work (student-authored, not assignment authority):");
     const providerAnchors = mocks.invoke.mock.calls[0]?.[1]?.body?.sourceAnchors;
@@ -136,7 +136,7 @@ describe("Study Buddy assignment context", () => {
     expect(response.status).toBe(200);
     const providerInput = String(mocks.invoke.mock.calls[0]?.[1]?.body?.source ?? "");
     expect(providerInput).toContain("Trusted assignment");
-    expect(providerInput).toContain("Help level: 45%");
+    expect(providerInput).toContain("Recommended support level: 45");
     expect(providerInput).not.toContain("show one step at a time");
     expect(providerInput).not.toContain("keep wording short and reduce visible choices");
     expect(providerInput).not.toContain("use a visual frame before asking for the next move");
@@ -167,7 +167,6 @@ describe("Study Buddy assignment context", () => {
     expect(providerInput.question).toBe("5");
     expect(providerInput.conversation).toEqual([
       { role: "assistant", text: "What does 15 divided by 3 equal?" },
-      { role: "student", text: "5" },
     ]);
   });
 
@@ -233,7 +232,7 @@ describe("Study Buddy assignment context", () => {
 
     expect(response.status).toBe(200);
     const providerInput = String(mocks.invoke.mock.calls[0]?.[1]?.body?.source ?? "");
-    expect(providerInput).toContain("Help level: 45%");
+    expect(providerInput).toContain("Recommended support level: 45");
     expect(mocks.taskSignalInserts).toEqual(expect.arrayContaining([
       expect.objectContaining({ kind: "study_helper_event", value: expect.objectContaining({ event: "still_stuck" }) }),
     ]));

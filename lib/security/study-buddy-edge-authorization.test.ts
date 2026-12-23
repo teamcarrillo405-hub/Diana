@@ -1,3 +1,4 @@
+import { recordEdgeStudyBuddyAssistance } from "../../supabase/functions/_shared/learning/study-buddy-assistance";
 import { resolve } from "node:path";
 import { createHash, webcrypto } from "node:crypto";
 import { runInNewContext } from "node:vm";
@@ -124,6 +125,22 @@ describe("Study Buddy durable assistance dispatch guard", () => {
     expect(rpc.mock.invocationCallOrder[0]).toBeLessThan(provider.mock.invocationCallOrder[0]);
   });
 
+  it.each([
+    { maxTokens: 2601 },
+    { json: false },
+    { outputSchema: { name: "different_tutor_turn", schema: { type: "object", additionalProperties: false } } },
+  ])("rejects an old receipt when the server's output contract changes: %j", async (change) => {
+    let first: ReturnType<typeof receipt> | null = null;
+    const rpc = vi.fn(async (_name, args) => { first ??= receipt(args); return { data: first, error: null }; });
+    const base = { enabled: true, client: { rpc }, ownerId: body.ownerId, assignmentId: body.assignmentId,
+      idempotencyKey: "output-contract-replay", mode: "guide" as const, system: "Trusted tutoring rules", user: "The same question", routing: {},
+      maxTokens: 2600, json: true, outputSchema: { name: "diana_tutor_turn", schema: { type: "object", additionalProperties: false } } };
+    await recordEdgeStudyBuddyAssistance(base);
+    await expect(recordEdgeStudyBuddyAssistance({ ...base, ...change })).rejects.toThrow("assistance_receipt_unavailable");
+    expect(rpc.mock.calls[1][1].p_request).toBe(rpc.mock.calls[0][1].p_request);
+    expect(rpc.mock.calls[1][1].p_payload_sha256).not.toBe(rpc.mock.calls[0][1].p_payload_sha256);
+  });
+
   it("binds the receipt hash to the actual normalized provider request and a separate owner-specific namespace", async () => {
     const rpc = vi.fn().mockImplementation(async (_name, args) => ({ data: receipt(args), error: null }));
     durableAuth(rpc);
@@ -135,10 +152,12 @@ describe("Study Buddy durable assistance dispatch guard", () => {
     const expectedId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-${((parseInt(hex[16], 16) & 3) | 8).toString(16)}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
     expect(rpcName).toBe("learning_begin_assignment_assistance");
     expect(args).toEqual({ p_assignment: body.assignmentId, p_request: expectedId,
-      p_payload_sha256: sha(JSON.stringify({ protocol: "study-buddy-edge-input-v1", ownerId: body.ownerId,
+      p_payload_sha256: sha(JSON.stringify({ protocol: "study-buddy-edge-input-v2", ownerId: body.ownerId,
         assignmentId: body.assignmentId, requestId: expectedId, channel: "api", kind: "hint", mode: "hint",
-        system: dispatched.system, user: dispatched.user, routing: dispatched.routing, maxTokens: dispatched.maxTokens, json: dispatched.json })),
+        system: dispatched.system, user: dispatched.user, routing: dispatched.routing, maxTokens: dispatched.maxTokens, json: dispatched.json, outputSchema: dispatched.outputSchema })),
       p_channel: "api", p_kind: "hint", p_selected_problem: null });
+    expect(dispatched.maxTokens).toBe(2600);
+    expect(dispatched.outputSchema).toMatchObject({ name: "diana_tutor_turn", schema: { type: "object", additionalProperties: false } });
     expect(dispatched.idempotencyKey).toBe("edge-help-1");
     expect(dispatched.user).toContain("selected problem");
     expect(dispatched.system).toContain("You are Tutoring Academy");

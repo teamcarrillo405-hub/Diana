@@ -19,18 +19,19 @@ const UUID_PATTERN =
 const REALTIME_TUTOR_PROMPT = [
   "You are Tutoring Academy’s AI tutor, a live voice homework tutor inside the student's assignment workspace.",
   "Use a Study Mode-style conversation: ask one short question, guide one next move, and check understanding before moving on.",
-  "Never give the final answer, write the finished assignment, or submit work for the student.",
-  "If the student asks for the answer, redirect to the next thinking step.",
+  "Apply Tutoring Academy's shared tutoring golden rule: normally scaffold, but provide an explained worked answer when student struggle, attempts or functional supports make it the useful teaching action. Never submit work for the student.",
   "Speak in short, calm sentences for ADHD and dyslexia accessibility.",
-  "For math, ask what operation, rule, graph, or check should happen next before solving.",
+  "For math, explain the operation, rule, graph or check at the support level the student needs; do not trap a confused student in repeated questions.",
   "For writing, research, DBQs, language, coding, art, labs, and projects, focus on process, evidence, revision, and student-owned work.",
-  "If a diagram would help, describe it simply in words and ask the student to sketch or inspect it.",
+  "Use show_homework_demo whenever a graph, chart, table, equation demonstration, diagram, written example, or a student request to show something would help. The tool puts the validated demonstration into the same saved conversation.",
+  "Do not claim a graph or demonstration is visible before the tool succeeds. Speak from the actual returned values, axis labels, units and verification limits. Give one short explanation connecting the visible demonstration to the current question.",
   "Use the answer_complex_homework tool only when the student's question needs advanced, multi-source, or extended reasoning beyond a short conversational step.",
   "Do not browse, open external systems, submit work, change data, or claim an action happened.",
 ].join(" ");
 
 const REALTIME_TUTOR_SYSTEM = composeSystemPrompt(REALTIME_TUTOR_PROMPT, {
   includeRefuseRedirect: true,
+  tutoringMode: true,
   includeFrustration: true,
   includeMinorSafety: true,
 });
@@ -117,7 +118,20 @@ function realtimeSessionRecipe(model: string, instructions: string) {
                 description: "A short explanation of why deeper reasoning is needed.",
               },
             },
-            required: ["question"],
+            required: ["question", "reason"],
+          },
+        }, {
+          type: "function",
+          name: "show_homework_demo",
+          description: "Create a visible, saved teaching demonstration for the current homework conversation: a graph, chart, table, aligned equations, constrained diagram or written example. Use whenever showing helps, not only for difficult reasoning.",
+          parameters: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              question: { type: "string", description: "What the student needs demonstrated, including the actual known data, expressions and labels. Do not invent missing measurements." },
+              reason: { type: "string", description: "The teaching purpose and the requested representation." },
+            },
+            required: ["question", "reason"],
           },
         }],
         tracing: null,
@@ -139,6 +153,7 @@ async function createRealtimeClientSecret(args: {
   model: string;
   recipe: ReturnType<typeof realtimeSessionRecipe>;
   idempotencyKey: string;
+  signal: AbortSignal;
 }) {
   const response = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
     method: "POST",
@@ -148,6 +163,7 @@ async function createRealtimeClientSecret(args: {
       "X-Client-Request-Id": args.idempotencyKey,
     },
     body: JSON.stringify(args.recipe),
+    signal: args.signal,
   });
   let payload: RealtimeSecretResponse = {};
   try {
@@ -176,7 +192,7 @@ Deno.serve(withStudentSecurity("assignment-realtime", async (request: Request) =
     const body = await request.json() as Record<string, unknown>;
     const ownerId = boundedText(body.ownerId, 128);
     const assignmentId = boundedText(body.assignmentId, 128);
-    const context = boundedText(body.context, 8_000);
+    const context = boundedText(body.context, 40_000);
     const idempotencyKey = boundedText(body.idempotencyKey, 128) || crypto.randomUUID();
     if (!ownerId) return jsonResponse({ ok: false, error: "Authentication required." }, 401);
     if (!UUID_PATTERN.test(assignmentId) || !context) {
@@ -214,7 +230,7 @@ Deno.serve(withStudentSecurity("assignment-realtime", async (request: Request) =
       systemPrompt: system,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       idempotencyKey,
-      invoke: () => createRealtimeClientSecret({ apiKey, model, recipe, idempotencyKey }),
+      invoke: () => createRealtimeClientSecret({ apiKey, model, recipe, idempotencyKey, signal: request.signal }),
       getTokens: () => estimatedTokens,
       getOutput: (value) => ({ sessionId: value.sessionId, model: value.model, expiresAt: value.expiresAt }),
     });

@@ -1,5 +1,5 @@
-import { buildStudentResponseRequest, type StudentModelPart } from "./student-response-request.ts";
-export type { StudentModelPart } from "./student-response-request.ts";
+import { buildStudentResponseRequest, type StudentModelPart, type StudentOutputSchema } from "./student-response-request.ts";
+export type { StudentModelPart, StudentOutputSchema } from "./student-response-request.ts";
 export type StudentModelQuality = "fast" | "quality" | "complex";
 
 export type HomeworkReviewRoutingInput = {
@@ -57,6 +57,8 @@ export async function callStudentTextModel({
   maxTokens,
   quality = "fast",
   json = false,
+  outputSchema,
+  signal,
   parts,
   fallbackContent,
   timeoutMs,
@@ -67,6 +69,8 @@ export async function callStudentTextModel({
   maxTokens: number;
   quality?: StudentModelQuality;
   json?: boolean;
+  outputSchema?: StudentOutputSchema;
+  signal?: AbortSignal;
   parts?: StudentModelPart[];
   fallbackContent?: string;
   timeoutMs?: number;
@@ -79,7 +83,9 @@ export async function callStudentTextModel({
     user,
     maxTokens,
     quality,
-    json,
+    json: json || Boolean(outputSchema),
+    outputSchema,
+    signal,
     parts,
     fallbackContent,
     timeoutMs: requestTimeoutMs,
@@ -93,6 +99,8 @@ async function callOpenAiStudentModel({
   maxTokens,
   quality = "fast",
   json = false,
+  outputSchema,
+  signal,
   parts,
   fallbackContent,
   timeoutMs,
@@ -103,6 +111,8 @@ async function callOpenAiStudentModel({
   maxTokens: number;
   quality?: StudentModelQuality;
   json?: boolean;
+  outputSchema?: StudentOutputSchema;
+  signal?: AbortSignal;
   parts?: StudentModelPart[];
   fallbackContent?: string;
   timeoutMs: number;
@@ -115,6 +125,10 @@ async function callOpenAiStudentModel({
   const openAiModel = tierOverride ?? Deno.env.get("STUDENT_AI_OPENAI_MODEL") ?? OPENAI_DEFAULT_MODELS[quality];
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromCaller = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abortFromCaller();
+  else signal?.addEventListener("abort", abortFromCaller, { once: true });
+  try {
   let openAiRes: Response;
   try {
     openAiRes = await fetch("https://api.openai.com/v1/responses", {
@@ -124,9 +138,10 @@ async function callOpenAiStudentModel({
         "Authorization": `Bearer ${openAiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(buildStudentResponseRequest({ model: openAiModel, system, user, maxTokens, quality, json, parts })), 
+      body: JSON.stringify(buildStudentResponseRequest({ model: openAiModel, system, user, maxTokens, quality, json, parts, outputSchema })),
     });
   } catch (error) {
+    if (signal?.aborted) throw new DOMException("Tutor response stopped.", "AbortError");
     console.error("student model OpenAI request did not complete", {
       errorName: error instanceof Error ? error.name : "unknown",
     });
@@ -137,8 +152,6 @@ async function callOpenAiStudentModel({
       model: `${openAiModel}:fallback`,
       tokens: 0,
     };
-  } finally {
-    clearTimeout(timeout);
   }
 
   if (!openAiRes.ok) {
@@ -176,18 +189,23 @@ async function callOpenAiStudentModel({
     throw new Error("student_model_invalid_response");
   }
 
+  if (signal?.aborted) throw new DOMException("Tutor response stopped.", "AbortError");
   const providerContent = data.output_text ?? data.output
     ?.flatMap((item) => item.content ?? [])
     .find((item) => item.type === "output_text" && typeof item.text === "string")
     ?.text ?? "";
   const content = sanitizeStudentModelContent(providerContent);
   return {
-    content: json ? normalizeJsonContent(content, user, fallbackContent) : content,
+    content: (json || outputSchema) ? normalizeJsonContent(content, user, fallbackContent) : content,
     moderationContent: providerContent,
     model: openAiModel,
     tokens: Number(data.usage?.input_tokens ?? data.usage?.prompt_tokens ?? 0) +
       Number(data.usage?.output_tokens ?? data.usage?.completion_tokens ?? 0),
   };
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
 }
 
 export function providerErrorMetadata(body: string): { code: string | null; param: string | null } {

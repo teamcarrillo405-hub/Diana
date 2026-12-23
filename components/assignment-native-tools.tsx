@@ -130,13 +130,12 @@ export function useBlockAutosave(
 export function AssignmentNativeTools({ assignmentId, assignmentTitle, profile, initialBlocks }: NativeToolsProps) {
   const initial = (key: string) => initialBlocks.find((block) => block.key === key);
   const capabilities = new Set(profile.capabilities);
-  const hasNativeTool = (["equation_editor", "graphing", "spreadsheet", "accounting_ledger", "code_runner"] as const)
+  const hasNativeTool = (["graphing", "spreadsheet", "accounting_ledger", "code_runner"] as const)
     .some((capability) => capabilities.has(capability));
   if (!hasNativeTool) return null;
 
   return (
     <section className="assignment-native-tools grid gap-5" aria-label="Assignment tools">
-      {capabilities.has("equation_editor") ? <EquationTool assignmentId={assignmentId} artifactType={profile.artifactType} initial={initial("equations")} /> : null}
       {capabilities.has("graphing") ? <GraphTool assignmentId={assignmentId} artifactType={profile.artifactType} initial={initial("graph")} initialPhoto={initial("graph-photo")} /> : null}
       {capabilities.has("spreadsheet") ? <SpreadsheetTool assignmentId={assignmentId} artifactType={profile.artifactType} initial={initial("spreadsheet")} /> : null}
       {capabilities.has("accounting_ledger") ? <LedgerTool assignmentId={assignmentId} artifactType={profile.artifactType} initial={initial("ledger")} /> : null}
@@ -159,37 +158,6 @@ export function ToolFrame({ title, description, status, children }: {
       </header>
       {children}
     </section>
-  );
-}
-
-function EquationTool({ assignmentId, artifactType, initial }: ToolProps) {
-  const persistedContent = initial?.content;
-  const [latex, setLatex] = useState(() => textValue(initial?.content.latex));
-  const [explanation, setExplanation] = useState(() => textValue(initial?.content.explanation));
-  const block = useMemo<AssignmentArtifactBlockInput>(() => ({
-    key: "equations",
-    type: "equation",
-    capability: "equation_editor",
-    label: "Equations",
-    position: 100,
-    content: mergeSpecialistEditorContent(persistedContent, {
-      latex,
-      explanation,
-      studentAuthoredText: [latex, explanation].filter(Boolean).join("\n"),
-    }),
-    plainText: [latex ? `Equation: ${latex}` : "", explanation].filter(Boolean).join("\n"),
-  }), [explanation, latex, persistedContent]);
-  const status = useBlockAutosave(assignmentId, artifactType, block);
-  return (
-    <ToolFrame title="Equation editor" description="Enter notation and explain the step in your own words." status={status}>
-      <label className="block text-sm font-bold">Equation notation
-        <input value={latex} onChange={(event) => setLatex(event.target.value)} aria-describedby="equation-preview" placeholder="Example: x^2 + 3x - 4 = 0" className="mt-2 min-h-11 w-full border border-slate-400 bg-white px-3 font-mono" />
-      </label>
-      <div id="equation-preview" className="mt-3 min-h-12 border border-slate-300 bg-white p-3 font-mono" aria-live="polite">{latex || "Equation preview"}</div>
-      <label className="mt-3 block text-sm font-bold">What this step shows
-        <textarea value={explanation} onChange={(event) => setExplanation(event.target.value)} rows={3} className="mt-2 w-full border border-slate-400 bg-white p-3 font-normal" />
-      </label>
-    </ToolFrame>
   );
 }
 
@@ -268,7 +236,7 @@ function GraphTool({ assignmentId, artifactType, initial, initialPhoto }: ToolPr
       </div>
       <details className={graphStyles.axes}>
         <summary>Axes and units</summary>
-        <form onSubmit={(event) => {
+        <form method="post" onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
           const limits = readGraphViewport(Object.fromEntries(AXIS_FIELDS.map(([key]) => [key, Number(data.get(key))])));

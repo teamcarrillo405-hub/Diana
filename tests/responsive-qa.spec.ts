@@ -1,11 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3005";
 const runName = process.env.QA_RUN_NAME ?? `local-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 const outDir = join(process.cwd(), ".planning", "qa-screenshots", runName);
-const authStatePath = join(outDir, "auth-storage-state.json");
+type SessionState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 const viewports = [
   { label: "375x812", width: 375, height: 812 },
@@ -19,17 +19,22 @@ const requiredRoutes = [
   "/",
   "/login",
   "/signup",
+  "/forgot-password",
   "/proof",
   "/me",
   "/dashboard",
   "/assignments",
+  "/classes",
+  "/calendar",
+  "/more",
+  "/study-artifacts",
   "/notes",
   "/study",
   "/settings",
   "/sharing",
 ] as const;
 
-const publicRoutes = ["/", "/login", "/signup"] as const;
+const publicRoutes = ["/", "/login", "/signup", "/forgot-password"] as const;
 
 const extraRoutes = [] as const;
 
@@ -53,6 +58,10 @@ const authenticatedRoutes = new Set([
   "/me",
   "/dashboard",
   "/assignments",
+  "/classes",
+  "/calendar",
+  "/more",
+  "/study-artifacts",
   "/notes",
   "/study",
   "/settings",
@@ -63,8 +72,6 @@ const authenticatedRoutes = new Set([
 const qaEmail = process.env.QA_USER_EMAIL;
 const qaPassword = process.env.QA_USER_PASSWORD;
 const createQaUser = process.env.QA_CREATE_USER === "true";
-const generatedQaEmail = `diana-qa-${Date.now()}@example.com`;
-const generatedQaPassword = `DianaQa!${Date.now()}`;
 
 type ResultRow = {
   route: string;
@@ -92,14 +99,15 @@ test.describe("public responsive QA", () => {
 
 test.describe("authenticated responsive QA", () => {
   test.describe.configure({ mode: "serial" });
-  test.use({ storageState: authStatePath });
+  let session: SessionState;
+  test.use({ storageState: async ({}, provide) => { await provide(session); } });
 
   test.beforeAll(async ({ browser }) => {
     const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await context.newPage();
     await ensureSignedInForQa(page);
     await expectAuthenticatedForQa(page, "QA storage-state setup");
-    await context.storageState({ path: authStatePath });
+    session = await context.storageState();
     await context.close();
   });
 
@@ -118,14 +126,15 @@ const darkViewports = [viewports[1], viewports[4]] as const; // 390x844, 1440x10
 
 test.describe("dark mode responsive QA", () => {
   test.describe.configure({ mode: "serial" });
-  test.use({ storageState: authStatePath });
+  let session: SessionState;
+  test.use({ storageState: async ({}, provide) => { await provide(session); } });
 
   test.beforeAll(async ({ browser }) => {
     const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await context.newPage();
     await ensureSignedInForQa(page);
     await expectAuthenticatedForQa(page, "QA dark-mode storage-state setup");
-    await context.storageState({ path: authStatePath });
+    session = await context.storageState();
     await context.close();
   });
 
@@ -152,7 +161,7 @@ async function ensureSignedInForQa(page: import("@playwright/test").Page) {
   if (createQaUser) {
     const qaSessionCreated = await createQaSession(page);
     if (!qaSessionCreated) {
-      await signUpAndOnboardForQa(page);
+      throw new Error("QA session setup is unavailable. Public signup must never be used as a fallback.");
     }
     return;
   }
@@ -210,12 +219,12 @@ async function captureRoute(
     : [];
   const bannedVisible = bannedVisibleTerms.filter((term) => text.includes(term));
   const statusText =
-    (response?.status() ?? 200) >= 500 || text.includes("internal server error")
+    (response?.status() ?? 500) >= 400 || text.includes("internal server error")
       ? "internal-server-error"
       : "ok";
   const authState = !needsAuth
     ? "public"
-    : isLoginRedirect(text)
+    : isLoginRedirect(text) || new URL(page.url()).pathname === "/login"
       ? "login-redirect"
       : "authenticated";
   const fileRoute = route === "/" ? "landing" : route.replace(/^\//, "").replace(/\//g, "-");
@@ -252,24 +261,6 @@ async function createQaSession(page: import("@playwright/test").Page) {
     timeout: 15_000,
   }).catch(() => null);
   return response?.ok() ?? false;
-}
-
-async function signUpAndOnboardForQa(page: import("@playwright/test").Page) {
-  await page.goto(new URL("/signup", baseUrl).toString(), {
-    waitUntil: "domcontentloaded",
-    timeout: 15_000,
-  });
-  await page.getByLabel("Email").fill(generatedQaEmail);
-  await page.getByLabel("Password").fill(generatedQaPassword);
-  await page.getByLabel("Name").fill("Diana QA Student");
-  await page.getByLabel("Date of birth").fill("2009-09-01");
-  await page.getByRole("button", { name: /create account/i }).click();
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
-
-  if (page.url().includes("/onboarding")) {
-    await page.getByRole("button", { name: /skip/i }).click();
-    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
-  }
 }
 
 async function expectAuthenticatedForQa(page: import("@playwright/test").Page, source: string) {

@@ -40,6 +40,8 @@ import { AssignmentFocusClock } from "@/components/assignment-focus-clock";
 import { MathWorkSurface } from "@/components/assignment-math-work-surface";
 import { AssignmentSourceImporter } from "@/components/assignment-source-importer";
 import { AssignmentReviewPanel } from "@/components/assignment-review-panel";
+import { TutorTeachingBlocks } from "@/components/tutor-teaching-blocks";
+import { parseTutorTeachingBlocks } from "@/lib/tutor-teaching-blocks";
 import { StudentShell } from "@/components/student-shell/student-shell";
 import type { StudentNavigationProfile } from "@/components/screen-design/student-desktop-nav";
 import styles from "@/components/student-shell/workspace.module.css";
@@ -56,7 +58,7 @@ import {
 } from "@/lib/assignment-artifact";
 import { ASSIGNMENT_DELIVERABLES, ASSIGNMENT_DELIVERABLE_LABELS, ASSIGNMENT_SETUP_SUBJECTS, ASSIGNMENT_SUBJECT_LABELS, setupSubjectForAssignmentProfile, type AssignmentWorkProfile } from "@/lib/assignment-profile";
 import { subjectPresentationFor } from "@/lib/assignment-subject-presentation";
-import type { AssignmentCapability } from "@/lib/assignment-capabilities";
+import { ASSIGNMENT_CAPABILITY_REGISTRY, type AssignmentCapability } from "@/lib/assignment-capabilities";
 import type { AssignmentPracticalGateView } from "@/lib/course-mode/practical-gate";
 import {
   AssignmentDraftCoordinator,
@@ -195,6 +197,7 @@ export function AssignmentWorkspace({
     () => subjectPresentationFor(assignmentProfile, sourcePacket),
     [assignmentProfile, sourcePacket],
   );
+  const optionalToolCapabilities = useMemo(() => presentation.optionalCapabilities.filter(capability => capability !== "equation_editor" && capability !== "rich_text"), [presentation.optionalCapabilities]);
   const needsSourceConfirmation = useMemo(() => (
     assignmentUnderstanding.needsStudentConfirmation
     || sources.some((source) => source.import_status === "partial" || source.import_status === "extracting")
@@ -327,7 +330,7 @@ export function AssignmentWorkspace({
               <p><span className={styles.courseLabel}>{courseLabel}</span>{reviewingWork ? <span className={styles.reviewState}>Review your work</span> : null}</p>
               <details className={styles.setup}>
                 <summary>Set up for <strong>{deliverable ? ASSIGNMENT_DELIVERABLE_LABELS[deliverable] : ASSIGNMENT_SUBJECT_LABELS[setupSubject]}</strong><ChevronDown size={15} aria-hidden="true" /></summary>
-                <form key={`${setupSubject}-${deliverable}`} onSubmit={changeSetup}>
+                <form method="post" key={`${setupSubject}-${deliverable}`} onSubmit={changeSetup}>
                   <fieldset disabled={pending}>
                     <legend className="sr-only">Assignment setup</legend>
                     <label>Subject<select name="subject" defaultValue={setupSubject}>
@@ -354,6 +357,8 @@ export function AssignmentWorkspace({
               learningSubject={learningSubject}
               initialProblems={initialProblems}
               initialProblemMessages={initialProblemMessages}
+              artifactBlocks={initialArtifactBlocks}
+              onExampleSaved={() => router.refresh()}
               initialWorkspacePreferences={initialWorkspacePreferences}
               aiMode={aiMode}
               onMessage={setMessage}
@@ -373,12 +378,11 @@ export function AssignmentWorkspace({
               unitNoun={presentation.unitNoun}
               unitNounPlural={presentation.unitNounPlural}
               stemChecks={<HomeworkStemChecks assignmentId={assignmentId} artifactType={assignmentProfile.artifactType} course={courseLabel} title={title} initial={initialArtifactBlocks.find((block) => block.key === "stem-checks")} />}
-              primaryTools={presentation.primaryCapability ? (
+              primaryTools={presentation.primaryCapability && presentation.primaryCapability !== "equation_editor" ? (
                 <WorkspaceTools assignmentId={assignmentId} title={title} profile={assignmentProfile} initialBlocks={initialArtifactBlocks} practicalGate={practicalGate} capabilities={[presentation.primaryCapability]} />
               ) : null}
-              optionalTools={presentation.optionalCapabilities.length > 0 ? (
-                <WorkspaceTools assignmentId={assignmentId} title={title} profile={assignmentProfile} initialBlocks={initialArtifactBlocks} practicalGate={practicalGate} capabilities={presentation.optionalCapabilities} />
-              ) : null}
+              toolCapabilities={optionalToolCapabilities}
+              optionalTools={(activeCapability) => <WorkspaceTools assignmentId={assignmentId} title={title} profile={assignmentProfile} initialBlocks={initialArtifactBlocks} practicalGate={practicalGate} capabilities={optionalToolCapabilities} activeCapability={activeCapability} />}
             />
           </div>
         </div>
@@ -387,29 +391,56 @@ export function AssignmentWorkspace({
   );
   return <AssignmentArtifactSavesContext.Provider value={artifactSaves}>{workspace}</AssignmentArtifactSavesContext.Provider>;
 }
-function WorkspaceTools({ assignmentId, title, profile, initialBlocks, practicalGate, capabilities }: {
+function SavedDianaExamples({ blocks, problemId }: { blocks: readonly AssignmentArtifactBlockInput[]; problemId: string }) {
+  const examples = useMemo(() => blocks.flatMap((artifact, index) => {
+    const content = artifact.content;
+    if (content.originProblemId !== problemId || content.studentConfirmed !== true || content.tutorExample !== true || content.authoredBy !== "Diana") return [];
+    const teaching = parseTutorTeachingBlocks([content.tutorTeachingBlock])[0];
+    return teaching ? [{ key: artifact.key || artifact.id || `saved-example-${index}`, teaching }] : [];
+  }), [blocks, problemId]);
+  if (!examples.length) return null;
+  return <section className={styles.savedDianaExamples} aria-label="Saved tutor examples">
+    <header><h2>Saved tutor examples</h2><span>{examples.length} saved</span></header>
+    <p>Saved with this part of your work. Check before hand-in.</p>
+    {examples.map(({ key, teaching }) => <details key={key} className={styles.savedDianaExample}>
+      <summary><span>{teaching.title}</span><ChevronDown size={17} aria-hidden="true" /></summary>
+      <TutorTeachingBlocks blocks={[teaching]} />
+    </details>)}
+  </section>;
+}
+
+function WorkspaceTools({ assignmentId, title, profile, initialBlocks, practicalGate, capabilities, activeCapability }: {
   assignmentId: string;
   title: string;
   profile: AssignmentWorkProfile;
   initialBlocks: AssignmentArtifactBlockInput[];
   practicalGate: AssignmentPracticalGateView;
   capabilities: AssignmentCapability[];
+  activeCapability?: AssignmentCapability;
 }) {
-  const scopedProfile = { ...profile, capabilities };
+  const visibleCapabilities = capabilities.filter((capability) => capability !== "equation_editor");
+  if (visibleCapabilities.length === 0) return null;
   return (
     <div className="sd-assignment-subject-tools">
-      <AssignmentNativeTools assignmentId={assignmentId} assignmentTitle={title} profile={scopedProfile} initialBlocks={initialBlocks} />
-      <AssignmentCreativeTools assignmentId={assignmentId} profile={scopedProfile} initialBlocks={initialBlocks} />
-      <AssignmentTechnicalTools assignmentId={assignmentId} profile={scopedProfile} initialBlocks={initialBlocks} practicalGate={practicalGate} />
+      {visibleCapabilities.map(capability => {
+        const scopedProfile = { ...profile, capabilities: [capability] };
+        return <div key={capability} className={styles.toolBody} hidden={Boolean(activeCapability && activeCapability !== capability)} data-workspace-tool={capability}>
+          <AssignmentNativeTools assignmentId={assignmentId} assignmentTitle={title} profile={scopedProfile} initialBlocks={initialBlocks} />
+          <AssignmentCreativeTools assignmentId={assignmentId} profile={scopedProfile} initialBlocks={initialBlocks} />
+          <AssignmentTechnicalTools assignmentId={assignmentId} profile={scopedProfile} initialBlocks={initialBlocks} practicalGate={practicalGate} />
+        </div>;
+      })}
     </div>
   );
 }
 
-function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProblems, initialProblemMessages, initialWorkspacePreferences, aiMode, onMessage, onProblemsChange, registerFlush, workspacePending, reviewingWork, onReviewSubmission, assignmentDirections, collapseDirections, assignmentDetails, promptResources, fullDraft, starterMathPrompt, feedbackMessage, template, unitNoun, unitNounPlural, stemChecks, primaryTools, optionalTools }: {
+function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProblems, initialProblemMessages, initialWorkspacePreferences, artifactBlocks, onExampleSaved, aiMode, onMessage, onProblemsChange, registerFlush, workspacePending, reviewingWork, onReviewSubmission, assignmentDirections, collapseDirections, assignmentDetails, promptResources, fullDraft, starterMathPrompt, feedbackMessage, template, unitNoun, unitNounPlural, stemChecks, primaryTools, toolCapabilities, optionalTools }: {
   assignmentId: string;
   learningSubject: LearningDomain;
   initialProblems: Problem[];
   initialProblemMessages: AssignmentProblemMessage[];
+  artifactBlocks: AssignmentArtifactBlockInput[];
+  onExampleSaved(): void;
   initialWorkspacePreferences: AssignmentWorkspacePreference[];
   aiMode: "red" | "yellow" | "green";
   onMessage(message: string): void;
@@ -430,7 +461,8 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
   unitNounPlural: string;
   stemChecks: ReactNode;
   primaryTools: ReactNode;
-  optionalTools: ReactNode;
+  toolCapabilities: AssignmentCapability[];
+  optionalTools(activeCapability: AssignmentCapability): ReactNode;
 }) {
   const normalizedInitialProblems = useMemo<Problem[]>(() => initialProblems.map((problem) => ({
     ...problem,
@@ -450,15 +482,16 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
   const [draftError, setDraftError] = useState("");
   const [clearUndo, setClearUndo] = useState<{ answer: string; work: string; workInk: string } | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [activeTool, setActiveTool] = useState<AssignmentCapability | null>(null);
+  const selectedTool = toolCapabilities.find(capability => capability === activeTool) ?? toolCapabilities[0];
   const [problemSheetOpen, setProblemSheetOpen] = useState(false);
   const [draftFocus, setDraftFocus] = useState(false);
   const [fullDraftOpen, setFullDraftOpen] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlightSaves = useRef(new Map<string, Promise<boolean>>());
   const clearUndoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const toolsToggleRef = useRef<HTMLButtonElement | null>(null);
-  const toolsCloseRef = useRef<HTMLButtonElement | null>(null);
-  const toolsPanelRef = useRef<HTMLElement | null>(null);
+  const toolWorkspaceRef = useRef<HTMLElement | null>(null);
+  const toolChoiceRefs = useRef<Partial<Record<AssignmentCapability, HTMLButtonElement | null>>>({});
   const addProblemDetailsRef = useRef<HTMLDetailsElement | null>(null);
   const problemToggleRef = useRef<HTMLButtonElement | null>(null);
   const problemCloseRef = useRef<HTMLButtonElement | null>(null);
@@ -587,48 +620,14 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
   }, [draftCoordinator, flushAllProblems, registerFlush]);
 
   useEffect(() => {
-    if (!toolsOpen) return;
-    toolsCloseRef.current?.focus();
-    const compact = window.matchMedia?.("(max-width: 1100px)");
-    const onLayoutChange = (event: MediaQueryListEvent) => {
-      if (event.matches || draftFocus) return;
-      setToolsOpen(false);
-      if (!toolsPanelRef.current?.contains(document.activeElement) || document.activeElement === toolsCloseRef.current) {
-        toolsPanelRef.current?.querySelector("summary")?.focus();
-      }
-    };
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setToolsOpen(false);
-        toolsToggleRef.current?.focus();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = Array.from(toolsPanelRef.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), a[href], summary, input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-      ) ?? []).filter((element) => element.getClientRects().length > 0);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    compact?.addEventListener?.("change", onLayoutChange);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      compact?.removeEventListener?.("change", onLayoutChange);
-    };
-  }, [draftFocus, toolsOpen]);
+    if (!toolsOpen || !selectedTool) return;
+    toolWorkspaceRef.current?.focus();
+    toolWorkspaceRef.current?.scrollIntoView?.({ block: "start" });
+  }, [toolsOpen, selectedTool]);
 
   useEffect(() => {
     if (!problemSheetOpen) return;
-    (problemButtonRefs.current[activeIndex] ?? problemCloseRef.current)?.focus();
+    (problemCloseRef.current ?? problemButtonRefs.current[activeIndex])?.focus();
     const compact = window.matchMedia?.("(max-width: 900px)");
     const onLayoutChange = (event: MediaQueryListEvent) => {
       if (event.matches || draftFocus) return;
@@ -645,7 +644,7 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
       }
       if (event.key !== "Tab") return;
       const focusable = Array.from(problemPanelRef.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), summary, textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        'button:not(:disabled), a[href], summary, input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
       ) ?? []).filter((element) => element.getClientRects().length > 0);
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -898,33 +897,17 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
     <div className="sd-assignment-mode sd-assignment-mode--math">
       <div className="sd-assignment-math-room" data-draft-focus={draftFocus || undefined}>
         <div className={styles.compactTools}>
-        <button
-          ref={problemToggleRef}
-          type="button"
-          className="sd-assignment-problems-toggle"
-          aria-expanded={problemSheetOpen}
-          aria-controls="assignment-problem-rail"
-          onClick={() => setProblemSheetOpen(true)}
-        >
-          <PanelLeft size={18} aria-hidden="true" /> {problems.length ? <span>{unitNoun[0]?.toUpperCase() ?? "W"}{unitNoun.slice(1)} {activeIndex + 1} of {problems.length}</span> : <span>{unitNounPlural}</span>}
-        </button>
-        <button
-          ref={toolsToggleRef}
-          type="button"
-          className="sd-assignment-tools-toggle"
-          aria-expanded={toolsOpen}
-          aria-controls="assignment-utilities"
-          onClick={() => setToolsOpen(true)}
-        >
-          <Settings2 size={18} aria-hidden="true" /> Assignment details
-        </button>
+          <button ref={problemToggleRef} type="button" className="sd-assignment-problems-toggle" aria-label="Open workspace menu" aria-expanded={problemSheetOpen} aria-controls="assignment-problem-rail" onClick={() => setProblemSheetOpen(true)}>
+            <PanelLeft size={18} aria-hidden="true" /> Workspace
+            {problems.length ? <span className={styles.menuPosition}>{unitNoun[0]?.toUpperCase() ?? "W"}{unitNoun.slice(1)} {activeIndex + 1} of {problems.length}</span> : null}
+          </button>
         </div>
         <button type="button" className={styles.focusToggle} aria-pressed={draftFocus} onClick={() => setDraftFocus((value) => !value)}>
           <Maximize2 size={16} aria-hidden="true" /> Focus on draft
         </button>
-        {problemSheetOpen ? <button type="button" className="sd-assignment-problem-sheet-scrim" aria-label={`Dismiss ${unitNounPlural}`} tabIndex={-1} onClick={closeProblemSheet} /> : null}
-        <aside ref={problemPanelRef} id="assignment-problem-rail" className="sd-assignment-math-left" aria-label={`Assignment ${unitNounPlural}`} role={problemSheetOpen ? "dialog" : undefined} aria-modal={problemSheetOpen || undefined} data-open={problemSheetOpen || undefined}>
-          <button ref={problemCloseRef} type="button" className="sd-assignment-problems-close" aria-label={`Close ${unitNounPlural}`} onClick={closeProblemSheet}><X size={20} aria-hidden="true" /></button>
+        {problemSheetOpen ? <button type="button" className="sd-assignment-problem-sheet-scrim" aria-label="Dismiss workspace menu" tabIndex={-1} onClick={closeProblemSheet} /> : null}
+        <aside ref={problemPanelRef} id="assignment-problem-rail" className="sd-assignment-math-left" aria-label="Workspace menu" role={problemSheetOpen ? "dialog" : undefined} aria-modal={problemSheetOpen || undefined} data-open={problemSheetOpen || undefined}>
+          <button ref={problemCloseRef} type="button" className="sd-assignment-problems-close" aria-label="Close workspace menu" onClick={closeProblemSheet}><X size={20} aria-hidden="true" /></button>
           <div className="sd-assignment-math-left-heading">
             <h2>{unitNounPlural}</h2>
             <span>{doneCount} of {problems.length} done</span>
@@ -979,6 +962,17 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
               </div>
             </section>
           ) : null}
+          <section className={styles.railUtilities} aria-label="Assignment controls">
+            {assignmentDetails}
+            {toolCapabilities.length > 0 ? <details className="sd-assignment-math-action-card sd-assignment-tools-card">
+              <summary><span>Tools</span><ChevronDown size={16} aria-hidden="true" /></summary>
+              <div className={styles.toolChoices}>
+                {toolCapabilities.map(capability => <button key={capability} ref={node => { toolChoiceRefs.current[capability] = node; }} type="button" aria-controls="assignment-tool-workspace" aria-pressed={toolsOpen && selectedTool === capability} onClick={() => { setActiveTool(capability); setToolsOpen(true); setProblemSheetOpen(false); }}>
+                  {ASSIGNMENT_CAPABILITY_REGISTRY[capability].label}<ChevronRight size={16} aria-hidden="true"/>
+                </button>)}
+              </div>
+            </details> : null}
+          </section>
         </aside>
 
         <section className="sd-assignment-math-main" aria-label="Homework workspace">
@@ -987,7 +981,12 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
               <section id="current-problem" className="sd-assignment-problem-card" aria-label={`Current ${unitNoun}`} tabIndex={-1}>
                 <div className={styles.promptHeader}>
                   <h2 className={`sd-assignment-mode-title ${styles.promptLabel}`} data-compact-duplicate={unitLabel(active) === `${unitNoun[0]?.toUpperCase() ?? "W"}${unitNoun.slice(1)} ${activeIndex + 1}` || undefined}>{unitLabel(active)} <span className={styles.problemPosition}>{activeIndex + 1} of {totalProblems}</span></h2>
-                  <a href="#ask-diana" className={styles.helpLink} aria-label="Ask your tutor for help"><MessageCircle size={16} aria-hidden="true" /> Ask your tutor</a>
+                  <a href="#ask-diana" className={styles.helpLink} aria-label="Ask your tutor for help" onClick={(event) => {
+                    event.preventDefault();
+                    const target = document.getElementById("assignment-diana-question") ?? document.getElementById("ask-diana");
+                    target?.focus();
+                    target?.scrollIntoView?.({ block: "center" });
+                  }}><MessageCircle size={18} aria-hidden="true" /> Ask your tutor</a>
                 </div>
                 <p className="sd-assignment-problem-text">{(needsFirstProblem || (hasTeacherPrompt && !collapseDirections)) && assignmentDirections ? assignmentDirections : active.problemText}</p>
                 {hasTeacherPrompt && !collapseDirections ? <p className={styles.unitCue}>{active.problemText}</p> : null}
@@ -1008,6 +1007,30 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
                   </div>
                 ) : null}
               </section>
+              <AssignmentReviewPanel
+                assignmentId={assignmentId}
+                problemId={active.id}
+                template={template}
+                unitNoun={unitNoun}
+                aiMode={aiMode}
+                mathReviewSignal={reviewSignal}
+                reviewed={activeReviewed}
+                done={activeDone}
+                hasNextProblem={activeIndex < problems.length - 1}
+                reviewSnapshot={active.studentWork}
+                onReviewed={recordProblemReview}
+                onMarkDone={() => void completeActiveProblem()}
+                onNextProblem={() => void switchProblem(activeIndex + 1)}
+                onReviewSubmission={onReviewSubmission}
+                showSubmissionAction={false}
+                starterQuestion={active.progressStatus === "not_started" && !work && !workInk ? (template === "math" ? starterQuestionForProblem(active.problemText) : `What is one small move you can make on this ${unitNoun}?`) : undefined}
+                initialMessages={initialProblemMessages}
+                onExampleSaved={onExampleSaved}
+                fields={[
+                { label: "Work unit", value: active.problemText },
+                { label: "Student work", value: [work || answer, workInk ? "Handwritten work attached." : ""].filter(Boolean).join("\n") },
+              ]}
+              />
               {fullDraft && fullDraftOpen ? (
                 <section id="assignment-work" className={styles.draftOverview} aria-label="Full draft" tabIndex={-1}>
                   <header><h2>Full draft</h2><span role="status">{assignmentDraftLabel(draftState) || (problems.some((problem) => visibleMathWork(problem.studentWork)) ? "Saved draft" : "")}</span></header>
@@ -1044,6 +1067,7 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
                 initialPreference={preferencesByProblem.get(active.id)}
                 draftLabel={unitNoun === "problem" ? undefined : "Your draft"}
               />}
+              <SavedDianaExamples blocks={artifactBlocks} problemId={active.id} />
               {showSubmissionReview ? (
                 <section className={styles.submissionReview} aria-labelledby="workspace-submission-review">
                   <div>
@@ -1058,29 +1082,6 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
               {feedbackMessage ? <p className="sd-assignment-workspace-status-line" role="status">{feedbackMessage}</p> : null}
               {stemChecks}
               {primaryTools ? <section className="sd-assignment-primary-tool" aria-label={`Primary ${unitNoun} tool`}>{primaryTools}</section> : null}
-              <AssignmentReviewPanel
-                assignmentId={assignmentId}
-                problemId={active.id}
-                template={template}
-                unitNoun={unitNoun}
-                aiMode={aiMode}
-                mathReviewSignal={reviewSignal}
-                reviewed={activeReviewed}
-                done={activeDone}
-                hasNextProblem={activeIndex < problems.length - 1}
-                reviewSnapshot={active.studentWork}
-                onReviewed={recordProblemReview}
-                onMarkDone={() => void completeActiveProblem()}
-                onNextProblem={() => void switchProblem(activeIndex + 1)}
-                onReviewSubmission={onReviewSubmission}
-                showSubmissionAction={false}
-                starterQuestion={active.progressStatus === "not_started" && !work && !workInk ? (template === "math" ? starterQuestionForProblem(active.problemText) : `What is one small move you can make on this ${unitNoun}?`) : undefined}
-                initialMessages={initialProblemMessages}
-                fields={[
-                { label: "Work unit", value: active.problemText },
-                { label: "Student work", value: [work || answer, workInk ? "Handwritten work attached." : ""].filter(Boolean).join("\n") },
-              ]}
-              />
             </>
           ) : (
             <section id="current-problem" className="sd-assignment-empty-state" aria-label="Assignment prompt" tabIndex={-1}>
@@ -1091,25 +1092,15 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
               <button type="button" data-primary="true" onClick={openAddProblem}>Add or import {unitNoun}</button>
             </section>
           )}
-        </section>
-
-        {toolsOpen ? <button className="sd-assignment-tools-scrim" type="button" aria-label="Dismiss assignment tools" tabIndex={-1} onClick={() => { setToolsOpen(false); toolsToggleRef.current?.focus(); }} /> : null}
-        <aside ref={toolsPanelRef} id="assignment-utilities" className="sd-assignment-math-right" aria-label="Assignment actions" role={toolsOpen ? "dialog" : undefined} aria-modal={toolsOpen || undefined} data-open={toolsOpen || undefined}>
-          <button
-            ref={toolsCloseRef}
-            type="button"
-            className="sd-assignment-tools-close"
-            aria-label="Close assignment tools"
-            onClick={() => {
+          {selectedTool ? <section ref={toolWorkspaceRef} id="assignment-tool-workspace" className={styles.toolWorkspace} aria-label="Tool workspace" tabIndex={-1} hidden={!toolsOpen}>
+            <header><h2><Settings2 size={20} aria-hidden="true"/>Tools</h2><button type="button" aria-label="Close tool workspace" onClick={() => {
               setToolsOpen(false);
-              toolsToggleRef.current?.focus();
-            }}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-          {assignmentDetails}
-          {optionalTools ? <details className="sd-assignment-math-action-card sd-assignment-tools-card"><summary>Tools <ChevronDown size={16} aria-hidden="true" /></summary><div>{optionalTools}</div></details> : null}
-        </aside>
+              if (draftFocus || window.matchMedia?.("(max-width: 900px)").matches) problemToggleRef.current?.focus();
+              else toolChoiceRefs.current[selectedTool]?.focus();
+            }}><X size={18} aria-hidden="true"/>Close tool</button></header>
+            {optionalTools(selectedTool)}
+          </section> : null}
+        </section>
       </div>
     </div>
   );

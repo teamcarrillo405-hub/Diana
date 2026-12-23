@@ -23,7 +23,7 @@ const qaUser = {
   demo: null as "grayson" | null,
   scenarioId: null as string | null,
   ownerAlias: "qa-primary" as ScreenDesignOwnerAlias,
-  operation: "seed" as "seed" | "reset",
+  operation: "seed" as "seed" | "reset" | "resume",
 };
 
 function qaSignupMetadata(activeQaUser: Pick<typeof qaUser, "displayName">) {
@@ -77,7 +77,7 @@ function resolveQaUser(request: Request) {
       ...account,
       scenarioId: scenario.id,
       ownerAlias,
-      operation: params.get("operation") === "reset" ? "reset" : "seed",
+      operation: params.get("operation") === "resume" ? "resume" : params.get("operation") === "reset" ? "reset" : "seed",
     };
   }
 
@@ -133,6 +133,15 @@ async function handleQaSession(request: Request) {
     );
   }
   const supabase = await createClient();
+  if (activeQaUser.operation === "resume") {
+    // Reauthenticate the original test owner without deleting their assignment and problem IDs.
+    const { error } = await supabase.auth.signInWithPassword({
+      email: activeQaUser.email, password: activeQaUser.password,
+    });
+    return error
+      ? NextResponse.json({ error: "QA sign-in unavailable." }, { status: 403 })
+      : NextResponse.json({ ok: true, resumed: true });
+  }
   const found = await findQaUser(activeQaUser.email);
   if (!found?.admin || found.error) {
     return NextResponse.json(

@@ -2,8 +2,8 @@
   "schema": "learning-current-primary-regression-contract-v1",
   "evidenceScope": "Synthetic source regression snapshot only. Not a provider run, qualification, execution approval, or replacement for the recovered historical contract.",
   "historicalContract": "recovered-primary-contract.json",
-  "purpose": "The Tutoring Academy name and tutor attribution change the current prompt text. This source snapshot does not qualify historical evaluations for the new wording.",
-  "systemPromptSha256": "c81e1487aa05292ba84c0ec30d1b5dded60ccad56c79b793255a3df1eaacaee0",
+  "purpose": "Intentional tutoring policy, versioned teaching demonstrations, consent-aware support, source-trust changes and the Tutoring Academy name alter the current prompt bytes. This synthetic snapshot does not qualify historical evaluations or establish provider performance for the new recipe.",
+  "systemPromptSha256": "0bf7eddba69d62a8f31b5224783ec1a7f321cb52803bdd503925c36a7a033002",
   "prompts": [
     {
       "size": 0,

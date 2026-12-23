@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
   loadKernel: vi.fn(),
@@ -78,7 +80,7 @@ describe("assignment realtime reasoning route", () => {
         ownerId: "student-1",
         assignmentId,
         question: "Why does subtracting five preserve equality?",
-        context: "Grounded assignment context",
+        context: expect.stringContaining("Grounded assignment context"),
         idempotencyKey: "call-1",
       }),
     }));

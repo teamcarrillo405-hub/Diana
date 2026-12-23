@@ -9,11 +9,15 @@ import {
 import type { AssignmentReviewField } from "@/lib/assignment-review";
 import { assertDianaHomeworkAllowed } from "@/lib/ai/diana-trust-rules";
 import { createClient } from "@/lib/supabase/server";
+import { loadTutorConversation } from "@/lib/tutor-conversation-server";
+import { loadVoiceProblemContext, normalizeVoiceConversation, voiceConversationContext, type VoiceConversationTurn } from "../context";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 type ReasonInput = {
   assignmentId: string;
+  problemId: string | null;
+  conversation: VoiceConversationTurn[];
   question: string;
   reason: string;
   fields: AssignmentReviewField[];
@@ -27,6 +31,8 @@ function normalizeInput(value: unknown): ReasonInput | null {
   const assignmentId = typeof row.assignmentId === "string" ? row.assignmentId.trim() : "";
   const question = typeof row.question === "string" ? row.question.trim().slice(0, 1_200) : "";
   if (!UUID_PATTERN.test(assignmentId) || !question) return null;
+  const problemId = typeof row.problemId === "string" && row.problemId.trim() ? row.problemId.trim() : null;
+  if (row.problemId !== undefined && row.problemId !== null && row.problemId !== "" && (!problemId || !UUID_PATTERN.test(problemId))) return null;
   const fields = Array.isArray(row.fields)
     ? row.fields
         .filter((field): field is Record<string, unknown> => Boolean(field) && typeof field === "object" && !Array.isArray(field))
@@ -39,6 +45,8 @@ function normalizeInput(value: unknown): ReasonInput | null {
     : [];
   return {
     assignmentId,
+    problemId,
+    conversation: normalizeVoiceConversation(row.conversation),
     question,
     reason: typeof row.reason === "string" ? row.reason.trim().slice(0, 240) : "",
     fields,
@@ -97,11 +105,16 @@ export async function POST(request: Request) {
   if (!trust.ok) return NextResponse.json({ ok: false, error: trust.error }, { status: 403 });
 
   const visibleWork = input.fields.map((field) => `${field.label}: ${field.value}`).join("\n\n");
-  const context = formatHomeworkKernelForTutor(kernel, { visibleWork, maxChars: 20_000 });
+  const selected = await loadVoiceProblemContext({ supabase, ownerId: user.id, assignmentId: input.assignmentId, problemId: input.problemId });
+  if (!selected.ok) return NextResponse.json({ ok: false, error: selected.error }, { status: selected.status });
+  const history = await loadTutorConversation({ supabase, ownerId: user.id, assignmentId: input.assignmentId, problemId: input.problemId, question: input.question, supplied: input.conversation });
+  const context = [selected.context, formatHomeworkKernelForTutor(kernel, { visibleWork, maxChars: 12_000 }), history.lessonMemory, voiceConversationContext(normalizeVoiceConversation(history.conversation))].filter(Boolean).join("\n\n").slice(0, 40_000);
   const { data, error } = await supabase.functions.invoke("assignment-realtime-reason", {
+    signal: request.signal,
     body: {
       ownerId: user.id,
       assignmentId: input.assignmentId,
+      problemId: input.problemId,
       context,
       question: input.question,
       reason: input.reason,

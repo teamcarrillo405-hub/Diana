@@ -15,6 +15,7 @@ vi.mock('@/lib/ai/openai-homework-adapter', () => ({ runOpenAIHomeworkJson: mock
   selectOpenAIHomeworkQuality: () => 'quality', openAIHomeworkModel: () => 'test-model' }))
 
 import { requestAssignmentReview, requestMathStep, requestWritingAid } from './ai-tools-actions'
+import { resolveHomeworkHelpContract } from '@/lib/assignment-help/methodology'
 
 const ownerId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const assignmentId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -27,7 +28,7 @@ const input = { assignmentId, requestId, template: 'math' as const, focus: 'Chec
 
 function kernel() {
   return { assignment: { id: assignmentId, class_id: null }, sources: [{ id: 'source', title: 'Worksheet', extracted_text: '3x+5=20', source_location: 'Page 1' }],
-    sourcePacket: { citations: ['Page 1'] }, profile: {}, trustDecision: { allowed: true, aiMode: 'green' } }
+    sourcePacket: { citations: ['Page 1'] }, profile: {}, understanding: { helpContract: resolveHomeworkHelpContract({}) }, trustDecision: { allowed: true, aiMode: 'green' } }
 }
 
 describe('assignment action assistance boundary', () => {

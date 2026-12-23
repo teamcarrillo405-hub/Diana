@@ -1,4 +1,5 @@
 /** Exact primary Edge Responses request serialization. No environment or network access. */
+export type StudentOutputSchema = { name: string; schema: Record<string, unknown> };
 export type StudentModelPart =
   | { type: "text"; text: string }
   | { type: "image"; mediaType: string; data: string }
@@ -26,7 +27,8 @@ function toOpenAiResponseParts(parts: StudentModelPart[]) {
     });
 }
 
-export function buildStudentResponseRequest({ model: openAiModel, system, user, maxTokens, quality, json, parts }: { model: string; system: string; user: string; maxTokens: number; quality: "fast" | "quality" | "complex"; json: boolean; parts?: StudentModelPart[] }) {
+export function buildStudentResponseRequest({ model: openAiModel, system, user, maxTokens, quality, json, parts, outputSchema }: { model: string; system: string; user: string; maxTokens: number; quality: "fast" | "quality" | "complex"; json: boolean; parts?: StudentModelPart[]; outputSchema?: StudentOutputSchema }) {
+  const wantsJson = json || Boolean(outputSchema);
   return {
         model: openAiModel,
         instructions: system,
@@ -35,13 +37,15 @@ export function buildStudentResponseRequest({ model: openAiModel, system, user, 
             role: "user",
             content: [
               ...(parts ? toOpenAiResponseParts(parts) : [{ type: "input_text", text: user }]),
-              ...(json ? [{ type: "input_text", text: "Return a valid JSON object matching the requested structure." }] : []),
+              ...(wantsJson ? [{ type: "input_text", text: "Return a valid JSON object matching the requested structure." }] : []),
             ],
           },
         ],
         max_output_tokens: maxTokens,
         reasoning: { effort: OPENAI_REASONING_EFFORT[quality] },
-        ...(json ? { text: { format: { type: "json_object" } } } : {}),
+        ...(outputSchema
+          ? { text: { format: { type: "json_schema", name: outputSchema.name, schema: outputSchema.schema, strict: true } } }
+          : json ? { text: { format: { type: "json_object" } } } : {}),
         store: false,
       };
 }

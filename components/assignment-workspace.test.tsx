@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
+  refresh: vi.fn(),
   getSession: vi.fn(),
   saveHandInPatch: vi.fn(),
   saveProblemWorkPatch: vi.fn(),
@@ -21,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   reviewPanelProps: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={String(href)} {...props}>{children}</a> }));
 vi.mock("@/app/(app)/study/actions", () => ({
   startStudentStudy: mocks.startStudentStudy,
@@ -52,7 +53,7 @@ vi.mock("@/components/assignment-plan-panel", () => ({ AssignmentPlanPanel: () =
 vi.mock("@/components/assignment-review-panel", () => ({
   AssignmentReviewPanel: (props: Record<string, unknown>) => {
     mocks.reviewPanelProps(props);
-    return <aside aria-label="Ask your tutor" id="ask-diana" tabIndex={-1} />;
+    return <aside aria-label="Ask your tutor" id="ask-diana" tabIndex={-1}><textarea id="assignment-diana-question" aria-label="Message your tutor" /></aside>;
   },
 }));
 vi.mock("@/components/screen-design/student-bottom-nav", () => ({ StudentBottomNav: () => null }));
@@ -60,6 +61,7 @@ vi.mock("@/components/screen-design/student-desktop-nav", () => ({ StudentDeskto
 
 import { AssignmentWorkspace } from "./assignment-workspace";
 import { resolveAssignmentProfile } from "@/lib/assignment-profile";
+import type { AssignmentArtifactBlockInput } from "@/lib/assignment-artifact";
 import { buildAssignmentUnderstanding } from "@/lib/assignment-help/methodology";
 
 const assignmentId = "11111111-1111-4111-8111-111111111111";
@@ -120,7 +122,9 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.getByRole("link", { name: "Class materials" })).toHaveAttribute("href", `/classes/${classId}?materials=1&work=${assignmentId}`);
     const paper = screen.getByRole("textbox", { name: "Your draft" });
     expect(paper).toHaveValue("Existing draft");
-    expect(paper.compareDocumentPosition(screen.getByRole("complementary", { name: "Ask your tutor" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const diana = screen.getByRole("complementary", { name: "Ask your tutor" });
+    expect(screen.getByRole("region", { name: "Current section" }).compareDocumentPosition(diana) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(diana.compareDocumentPosition(paper) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.change(paper, { target: { value: "Updated draft" } });
     fireEvent.click(screen.getByRole("button", { name: "Review submission" }));
@@ -131,6 +135,18 @@ describe("AssignmentWorkspace reliability", () => {
     expect(mocks.saveProblemWorkPatch).toHaveBeenCalledWith({ problemId, patch: { work: "Updated draft" } });
     expect(mocks.prepareAssignmentReview).toHaveBeenCalledWith({ assignmentId });
     expect(mocks.saveProblemWorkPatch.mock.invocationCallOrder[0]).toBeLessThan(mocks.prepareAssignmentReview.mock.invocationCallOrder[0]);
+    expect(mocks.reviewPanelProps.mock.calls.at(-1)?.[0]).toMatchObject({ mathReviewSignal: 0 });
+  });
+
+  it("opens the tutor composer before any work is entered and removes the primary equation editor", () => {
+    const profile = resolveAssignmentProfile({ kind: "problem_set", className: "Algebra I", title: "Equations" });
+    render(<AssignmentWorkspace {...baseProps} kind="problem_set" initialMode="math" assignmentProfile={profile} initialProblems={[{
+      id: "22222222-2222-4222-8222-222222222222", problemNumber: 1, problemText: "Solve 3x + 5 = 20.", studentWork: {},
+    }]} />);
+    expect(screen.getByLabelText("Show your work")).toHaveValue("");
+    expect(screen.queryByRole("region", { name: "Primary problem tool" })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Ask your tutor for help" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message your tutor" }));
     expect(mocks.reviewPanelProps.mock.calls.at(-1)?.[0]).toMatchObject({ mathReviewSignal: 0 });
   });
 
@@ -217,7 +233,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.queryByText("Change work format")).toBeNull();
   });
 
-  it("puts assignment details in the math right panel", () => {
+  it("keeps assignment details and tool choices in the shared left workspace panel", () => {
     const profile = resolveAssignmentProfile({ kind: "problem_set", className: "Algebra I", title: "Equations" });
     const sourcePacket = {
       directions: "Complete problems 1 through 3.",
@@ -260,11 +276,14 @@ describe("AssignmentWorkspace reliability", () => {
       }]}
     />);
 
-    const actions = screen.getByLabelText("Assignment actions");
-    const problemsPanel = screen.getByLabelText("Assignment problems");
+    const actions = screen.getByRole("region", { name: "Assignment controls" });
+    const problemsPanel = screen.getByRole("complementary", { name: "Workspace menu" });
     expect(screen.getByLabelText("Focus clock")).toBeTruthy();
     expect(actions.textContent).not.toContain("Start focus");
     expect(actions.textContent).toContain("Assignment details");
+    expect(problemsPanel).toContainElement(actions);
+    expect(actions.textContent).toContain("Tools");
+    expect(document.querySelector(".sd-assignment-math-right")).toBeNull();
     expect(actions.textContent).not.toContain("Previous");
     expect(actions.textContent).not.toContain("Next");
     expect(problemsPanel.textContent).toContain("Problem 1");
@@ -284,7 +303,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.queryByText("Study this assignment")).toBeNull();
   });
 
-  it("shows the active math problem before setup details", () => {
+  it("keeps the current problem at the start of the main workspace", () => {
     render(<AssignmentWorkspace {...baseProps} kind="problem_set" initialMode="math" assignmentProfile={resolveAssignmentProfile({ kind: "problem_set", className: "Algebra I", title: "Equations" })} initialProblems={[{
       id: "22222222-2222-4222-8222-222222222222",
       problemNumber: 1,
@@ -293,9 +312,10 @@ describe("AssignmentWorkspace reliability", () => {
     }]} />);
 
     const problem = screen.getByText("Solve 2x = 10", { selector: ".sd-assignment-problem-text" });
-    const details = screen.getByLabelText("Assignment actions");
+    const workspace = screen.getByRole("region", { name: "Homework workspace" });
 
-    expect(problem.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(workspace.firstElementChild).toContainElement(problem);
+    expect(screen.getByRole("complementary", { name: "Workspace menu" })).not.toContainElement(problem);
     expect(screen.getByText("Problem 1", { selector: ".sd-assignment-problem-card .sd-assignment-mode-title" })).toHaveTextContent("Problem 1 1 of 1");
   });
   it("reviews imported math problems before creating the problem queue", async () => {
@@ -532,7 +552,7 @@ describe("AssignmentWorkspace reliability", () => {
     await act(async () => reviewProps.onMarkDone());
 
     await waitFor(() => expect(mocks.markProblemDone).toHaveBeenCalledWith({ problemId }));
-    expect(screen.getByLabelText("Assignment problems").textContent).toContain("Done");
+    expect(screen.getByLabelText("Workspace menu").textContent).toContain("Done");
     expect(screen.getByRole("button", { name: "Review submission" })).toHaveAttribute("data-primary", "true");
   });
 
@@ -655,9 +675,9 @@ describe("AssignmentWorkspace reliability", () => {
       completedAt: "2026-08-11T12:05:00.000Z",
     }]} />);
 
-    expect(screen.getByLabelText("Assignment problems").textContent).toContain("Done");
+    expect(screen.getByLabelText("Workspace menu").textContent).toContain("Done");
     fireEvent.change(screen.getByLabelText("Show your work"), { target: { value: "x = 5, checked" } });
-    expect(screen.getByLabelText("Assignment problems").textContent).toContain("Current");
+    expect(screen.getByLabelText("Workspace menu").textContent).toContain("Current");
     expect(screen.getByRole("button", { name: "Review with your tutor" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull();
   });
@@ -739,7 +759,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(window.localStorage.getItem(`diana:assignment:${assignmentId}:problem:${secondProblemId}`)).toBeNull();
   });
 
-  it("opens and closes the accessible tools drawer without losing keyboard focus", () => {
+  it("opens one accessible workspace drawer and returns keyboard focus on Escape", () => {
     render(<AssignmentWorkspace {...baseProps} kind="problem_set" initialMode="math" assignmentProfile={resolveAssignmentProfile({ kind: "problem_set", className: "Algebra I", title: "Equations" })} initialProblems={[{
       id: "33333333-3333-4333-8333-333333333333",
       problemNumber: 1,
@@ -747,14 +767,18 @@ describe("AssignmentWorkspace reliability", () => {
       studentWork: {},
     }]} />);
 
-    const tools = screen.getByRole("button", { name: "Assignment details" });
-    fireEvent.click(tools);
-    const close = screen.getAllByRole("button", { name: "Close assignment tools" })
-      .find((button) => button.classList.contains("sd-assignment-tools-close"));
+    const menu = screen.getByRole("button", { name: "Open workspace menu" });
+    fireEvent.click(menu);
+    const drawer = screen.getByRole("dialog", { name: "Workspace menu" });
+    const close = within(drawer).getByRole("button", { name: "Close workspace menu" });
     expect(close).toHaveFocus();
+    expect(drawer).toContainElement(screen.getByRole("region", { name: "Assignment controls" }));
+    expect(drawer.textContent).toContain("Assignment details");
+    expect(drawer.textContent).toContain("Tools");
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(tools).toHaveFocus();
-    expect(tools).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("erases only intersected ink and supports undo and redo without changing typed work", async () => {
@@ -790,4 +814,55 @@ describe("AssignmentWorkspace reliability", () => {
     expect(inkCall?.[0].patch.workInk).toContain("stroke-b");
     expect(screen.getByLabelText("Show your work")).toHaveValue("Subtract 4 from both sides.");
   });
+  it("shows refreshed saved tutor examples only for the active problem and keeps the student's draft", async () => {
+    const firstId="22222222-2222-4222-8222-222222222222";
+    const secondId="33333333-3333-4333-8333-333333333333";
+    const profile=resolveAssignmentProfile({kind:"problem_set",className:"Algebra I",title:"Equations"});
+    const problems=[{id:firstId,problemNumber:1,problemText:"Solve x + 4 = 9",studentWork:{work:"Keep my own working."}},{id:secondId,problemNumber:2,problemText:"Solve 2x = 12",studentWork:{}}];
+    const savedBlock=(problemId:string,title:string):AssignmentArtifactBlockInput=>({key:`diana-example-${problemId}`,type:"data_table",capability:"data_lab",label:`Tutor example: ${title}`,content:{originProblemId:problemId,studentConfirmed:true,tutorExample:true,authoredBy:"Diana",tutorTeachingBlock:{schemaVersion:1,id:`table-${problemId}`,kind:"table",title,description:"Given values for this problem.",columns:["x","y"],rows:[["1","2"]]}}});
+    const first=savedBlock(firstId,"First problem values"), second=savedBlock(secondId,"Second problem values");
+    const malformed={...savedBlock(firstId,"Malformed example"),key:"malformed",content:{...first.content,tutorTeachingBlock:{kind:"table",rows:"malformed"}}};
+    const props={...baseProps,kind:"problem_set" as const,initialMode:"math" as const,assignmentProfile:profile,initialProblems:problems};
+    const {rerender}=render(<AssignmentWorkspace {...props} initialArtifactBlocks={[second,malformed]}/>);
+    expect(screen.queryByRole("region",{name:"Saved tutor examples"})).toBeNull();
+    const callback=mocks.reviewPanelProps.mock.calls.at(-1)?.[0].onExampleSaved as ()=>void;
+    act(()=>callback());
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    rerender(<AssignmentWorkspace {...props} initialArtifactBlocks={[first,second,malformed]}/>);
+    const saved=screen.getByRole("region",{name:"Saved tutor examples"});
+    expect(saved.textContent).toContain("First problem values");
+    expect(saved.textContent).not.toContain("Second problem values");
+    expect(saved.textContent).not.toContain("Malformed example");
+    expect(screen.getByLabelText("Show your work")).toHaveValue("Keep my own working.");
+    fireEvent.click(screen.getByRole("button",{name:/^Problem 2/}));
+    await waitFor(()=>expect(screen.getByRole("region",{name:"Saved tutor examples"}).textContent).toContain("Second problem values"));
+    expect(screen.getByRole("region",{name:"Saved tutor examples"}).textContent).not.toContain("First problem values");
+  });
+
+  it("opens selected tools in the main area and retains editor work when switching or closing",async()=>{
+    const original=resolveAssignmentProfile({kind:"problem_set",className:"Algebra I",title:"Equations"});
+    const profile={...original,capabilities:["equation_editor","graphing","spreadsheet","rich_text"] as typeof original.capabilities};
+    render(<AssignmentWorkspace {...baseProps} kind="problem_set" initialMode="math" assignmentProfile={profile} initialProblems={[{id:"22222222-2222-4222-8222-222222222222",problemNumber:1,problemText:"Compare two functions.",studentWork:{work:"Keep my written explanation."}}]}/>);
+    const rail=screen.getByRole("complementary",{name:"Workspace menu"});
+    const tools=within(rail).getByText("Tools",{selector:"summary span"}).closest("details")!;
+    tools.open=true;
+    const graphs=within(rail).getByRole("button",{name:"Graphs"});
+    fireEvent.click(graphs);
+    const editor=screen.getByRole("region",{name:"Tool workspace"});
+    expect(screen.getByRole("region",{name:"Homework workspace"})).toContainElement(editor);
+    expect(rail).not.toContainElement(editor);
+    expect(editor).toHaveFocus();
+    const expression=await screen.findByLabelText("Curve 1");
+    fireEvent.change(expression,{target:{value:"2*x+1"}});
+    fireEvent.click(within(rail).getByRole("button",{name:"Spreadsheet"}));
+    expect(expression.closest("[data-workspace-tool]")).toHaveAttribute("hidden");
+    fireEvent.click(graphs);
+    expect(expression).toHaveValue("2*x+1");
+    fireEvent.click(screen.getByRole("button",{name:"Close tool workspace"}));
+    expect(editor).toHaveAttribute("hidden");
+    fireEvent.click(graphs);
+    expect(expression).toHaveValue("2*x+1");
+    expect(screen.getByRole("textbox",{name:"Show your work"})).toHaveValue("Keep my written explanation.");
+  });
+
 });

@@ -27,6 +27,8 @@ import type {
   ChatAttachment,
 } from "@/lib/assignment-workspace-contracts";
 
+export const metadata = { title: "Homework workspace" };
+
 export const maxDuration = 300;
 
 type SavedWork = Record<string, unknown>;
