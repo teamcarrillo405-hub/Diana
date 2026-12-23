@@ -173,7 +173,7 @@ export async function generateVisualTool(
 
   const aiMode = resolveDianaHomeworkTrust().aiMode;
   if (aiMode === "red" || aiMode === "yellow") {
-    return { ok: false, error: "Diana visual support is unavailable for this note." };
+    return { ok: false, error: "Tutoring Academy visual support is unavailable for this note." };
   }
 
   const text = [note.body_text, note.transcript_text ?? ""].join("\n").trim();
@@ -254,7 +254,7 @@ export async function annotateDiagram(
 
   const aiMode = resolveDianaHomeworkTrust().aiMode;
   if (aiMode === "red" || aiMode === "yellow") {
-    return { ok: false, error: "Diana visual support is unavailable for this note." };
+    return { ok: false, error: "Tutoring Academy visual support is unavailable for this note." };
   }
 
   const { data, error } = await supabase.functions.invoke("visual-tools", {

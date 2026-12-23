@@ -236,7 +236,7 @@ const clickPrimaryAction = async (
     }
   }
   if (scenario.screenId === "smart-search") {
-    await page.getByRole("textbox", { name: "Search Diana" }).fill("Identity");
+    await page.getByRole("textbox", { name: "Search Tutoring Academy" }).fill("Identity");
   }
 
   const action = primaryActionLocator(page, scenario);

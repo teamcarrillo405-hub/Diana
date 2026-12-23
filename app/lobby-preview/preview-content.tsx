@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusWordmark } from "@/components/student-shell/campus-wordmark";
 import { Plus } from "lucide-react";
 import { LobbyCheckInPreview } from "@/app/(app)/dashboard/lobby-check-in-fields";
 import { CampusLobby } from "@/components/dashboard/today-dashboard";
@@ -52,7 +53,7 @@ export function LobbyPreviewContent() {
     <div className={preview.notice} role="note">Lobby design preview · Sample data · Read-only · Tigard High School</div>
     <CampusLobby data={sampleData} checkIn={<LobbyCheckInPreview />} checkInWeek={sampleCheckInWeek} schoolBranding={tigard} preview={{ logo: tigardLogo }} navigation={
       <header className={navigation.navigation} data-student-navigation>
-        <a className={navigation.brand} aria-label="Diana Lobby"><img src="/screendesign/brand/diana-logo-tight-no-shadow.png" alt="Diana" width="140" height="46" /><span className={navigation.campusWordmark} aria-hidden="true">Diana</span></a>
+        <a className={navigation.brand} aria-label="Tutoring Academy Lobby"><CampusWordmark compact /></a>
         <nav aria-label="Sample navigation">{["Lobby", "Work", "Classes", "Calendar", "More"].map(label => <a key={label} aria-current={label === "Lobby" ? "page" : undefined}>{label}</a>)}</nav>
         <div className={navigation.actions}><a className={navigation.add}><Plus size={18} aria-hidden="true" /><span>Add</span></a><a className={navigation.account} aria-label="Sample student"><span aria-hidden="true">S</span></a></div>
       </header>

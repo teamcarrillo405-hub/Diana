@@ -476,7 +476,7 @@ export function formatHomeworkKernelForTutor(kernel: AssignmentHomeworkKernel, o
     formatMethodologyForTutor(kernel.understanding),
     formatHomeworkMasteryReadiness(kernel.masteryReadiness),
     kernel.contextStatus === "degraded"
-      ? `System context status: degraded. Diana could not load: ${kernel.contextIssues.join(", ")}. Do not treat those records as absent. Ask the student to retry or provide the relevant source.`
+      ? `System context status: degraded. Tutoring Academy could not load: ${kernel.contextIssues.join(", ")}. Do not treat those records as absent. Ask the student to retry or provide the relevant source.`
       : "",
     `Assignment: ${kernel.assignment.title}`,
     `Kind: ${kernel.assignment.kind}`,

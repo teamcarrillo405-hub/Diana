@@ -76,14 +76,14 @@ export async function saveProfileCenter(
     .eq("user_id", user.id)
     .maybeSingle();
   if (currentProfileError || !currentProfile) {
-    return { ok: false, message: "Diana could not verify this profile yet. Try again in a moment." };
+    return { ok: false, message: "Tutoring Academy could not verify this profile yet. Try again in a moment." };
   }
   if (currentProfile.age_bracket === "under_13") {
-    return { ok: false, message: "Diana accounts are not available for students under 13." };
+    return { ok: false, message: "Tutoring Academy accounts are not available for students under 13." };
   }
 
   if (currentProfile.age_bracket !== "adult" && currentProfile.age_bracket !== "13_to_17") {
-    return { ok: false, message: "Diana could not verify your age. Please contact support." };
+    return { ok: false, message: "Tutoring Academy could not verify your age. Please contact support." };
   }
 
   const { guardianPermissionChange, ...values } = parsed.data;
@@ -135,7 +135,7 @@ export async function saveProfileCenter(
     }
     return {
       ok: false,
-      message: "Diana could not save these settings yet. Try again in a moment.",
+      message: "Tutoring Academy could not save these settings yet. Try again in a moment.",
     };
   }
 

@@ -10,9 +10,9 @@ export function AccountAccess({ billingEnabled, profile }: { billingEnabled: boo
   return <StudentShell active="More" scene="services" mode="scenic" profile={profile}>
     <main id="main-content" className={styles.main}>
       <Link href="/more" className={styles.back}><ArrowLeft size={18} aria-hidden="true" />Back to More</Link>
-      <header className={styles.heading}><p>Student services</p><h1>Your Diana access</h1><p>Manage access and keep your learning tools together.</p></header>
+      <header className={styles.heading}><p>Student services</p><h1>Your Tutoring Academy access</h1><p>Manage access and keep your learning tools together.</p></header>
       <div className={styles.layout}>
-        <section className={styles.benefits} aria-label="Diana learning tools">
+        <section className={styles.benefits} aria-label="Tutoring Academy learning tools">
           {DEFAULT_LANDING_PAGE_CONFIG.standard.benefits.map((benefit, index) => {
             const Icon = icons[index] ?? BookOpen;
             return <article key={benefit.id}><Icon size={24} aria-hidden="true" /><div><h2>{benefit.title}</h2><p>{benefit.body}</p></div></article>;

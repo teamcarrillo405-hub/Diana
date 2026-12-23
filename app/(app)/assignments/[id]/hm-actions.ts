@@ -463,7 +463,7 @@ export async function previewProblemsFromAssignmentSources(input: z.infer<typeof
   const context = await loadProblemImportContext(supabase, ownerId, parsed.data.assignmentId);
   if ("error" in context) return { ok: false, error: context.error };
   const problems = previewProblemsFromContext(context, true);
-  if (problems.length === 0) return { ok: false, error: "Diana could not find a numbered problem set yet. Paste or import the worksheet text first." };
+  if (problems.length === 0) return { ok: false, error: "Tutoring Academy could not find a numbered problem set yet. Paste or import the worksheet text first." };
   return {
     ok: true,
     problems,
@@ -497,7 +497,7 @@ export async function importProblemsFromAssignmentSources(input: z.infer<typeof 
   const context = await loadProblemImportContext(supabase, ownerId, parsed.data.assignmentId);
   if ("error" in context) return { ok: false, error: context.error };
   const imported = previewProblemsFromContext(context, false);
-  if (imported.length === 0) return { ok: false, error: "Diana could not find a numbered problem set yet. Paste or import the worksheet text first." };
+  if (imported.length === 0) return { ok: false, error: "Tutoring Academy could not find a numbered problem set yet. Paste or import the worksheet text first." };
   return insertConfirmedProblems(
     supabase,
     ownerId,
@@ -600,7 +600,7 @@ export async function markProblemReviewed(input: z.infer<typeof ProblemReviewInp
   if (canonicalJson(reviewedProblem.student_work ?? {}) !== canonicalJson(parsed.data.reviewedSnapshot)) {
     return {
       ok: false,
-      error: "Your work changed while Diana was reviewing. Review the latest version when you're ready.",
+      error: "Your work changed while your tutor was reviewing. Review the latest version when you're ready.",
     };
   }
 
@@ -617,7 +617,7 @@ export async function markProblemReviewed(input: z.infer<typeof ProblemReviewInp
   if (!data) {
     return {
       ok: false,
-      error: "Your work changed while Diana was reviewing. Review the latest version when you're ready.",
+      error: "Your work changed while your tutor was reviewing. Review the latest version when you're ready.",
     };
   }
 

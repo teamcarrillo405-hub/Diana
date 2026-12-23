@@ -61,7 +61,7 @@ export function personalEventCalendar(event: PersonalEvent, timeZone: string, no
   if (validation) throw new RangeError(validation);
   const occurrenceDays = personalEventOccurrenceDays(event);
   const lastEndDay = personalEventEndDay(event, occurrenceDays[occurrenceDays.length - 1]);
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Diana//Personal Calendar//EN", "CALSCALE:GREGORIAN",
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tutoring Academy//Personal Calendar//EN", "CALSCALE:GREGORIAN",
     ...(event.allDay ? [] : timezoneLines(zone, event.day, lastEndDay))];
   const parameter = /[;:,]/.test(zone) ? `"${zone}"` : zone;
   const localStart = (day: string) => `${date(day)}T${event.time.replace(":", "")}00`;

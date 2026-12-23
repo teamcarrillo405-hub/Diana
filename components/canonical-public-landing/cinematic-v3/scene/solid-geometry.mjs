@@ -7,7 +7,7 @@ export async function createSymbol(name = 'geometry') {
     fetch(asset(`${name}.json`)),
     fetch(asset(`${name}.bin`)),
   ]);
-  if (!manifestResponse.ok || !binaryResponse.ok) throw new Error('The Diana model could not load');
+  if (!manifestResponse.ok || !binaryResponse.ok) throw new Error('The Tutoring Academy model could not load');
   const [manifest, buffer] = await Promise.all([manifestResponse.json(), binaryResponse.arrayBuffer()]);
   const geometry = new THREE.BufferGeometry();
   for (const [attributeName, attribute] of Object.entries(manifest.attributes)) {

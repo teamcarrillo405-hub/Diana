@@ -10,7 +10,7 @@ vi.mock("./diana-idle-character", () => ({ DianaIdleCharacter: vi.fn(() => null)
 beforeEach(() => vi.clearAllMocks());
 
 describe("asset-review configuration", () => {
-  it("uses the Diana environment in both responsive sources without changing character assets", () => {
+  it("uses the Tutoring Academy environment in both responsive sources without changing character assets", () => {
     const review = renderToStaticMarkup(<TodayDesignPreview motionReview compositionReview assetsReview backgroundAssets={signatureBackground} />);
     expect(review).toContain(signatureBackground.src);
     expect(review).toContain(signatureBackground.srcSet);

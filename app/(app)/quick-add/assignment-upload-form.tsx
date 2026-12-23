@@ -81,7 +81,7 @@ export function AssignmentUploadForm({ classes, initialClassId }: {
         router.push(`/assignments/${result.assignmentId}/workspace`);
       } catch {
         setUncertain(true);
-        setError("Diana couldn’t confirm the save. Try again with the same assignment details.");
+        setError("Tutoring Academy couldn’t confirm the save. Try again with the same assignment details.");
       } finally {
         sending.current = false;
       }

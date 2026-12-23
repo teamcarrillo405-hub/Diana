@@ -58,7 +58,7 @@ describe("buildPersonalizationPrompt", () => {
     expect(prompt).toContain("Rubric line 1");
   });
 
-  it("injects Diana's competitive learning loop into every composed prompt", () => {
+  it("injects Tutoring Academy's competitive learning loop into every composed prompt", () => {
     const prompt = composeSystemPrompt("Feature prompt");
 
     expect(prompt).toContain("ask one targeted question");
@@ -67,7 +67,7 @@ describe("buildPersonalizationPrompt", () => {
 });
 
 
-describe("Diana tutoring golden rule", () => {
+describe("Tutoring Academy tutoring golden rule", () => {
   it("keeps Next and Edge teaching policy exactly aligned", () => {
     expect(EDGE_GOLDEN_RULE).toBe(DIANA_TUTOR_GOLDEN_RULE);
     expect(EDGE_TUTOR_LOOP).toBe(TUTOR_LEARNING_LOOP);
@@ -93,7 +93,7 @@ describe("Diana tutoring golden rule", () => {
   it("preserves the restricted default for unrelated features", () => {
     for (const compose of [composeSystemPrompt, composeEdgeSystemPrompt]) {
       expect(compose("An unrelated restricted feature.")).toContain("MUST refuse");
-      expect(compose("An unrelated restricted feature.")).not.toContain("Diana's golden rule");
+      expect(compose("An unrelated restricted feature.")).not.toContain("the tutor’s golden rule");
     }
   });
 });

@@ -16,7 +16,7 @@ export async function CanvaSection() {
         <Palette size={15} className="text-brand" /> Canva design workspace
       </h2>
       <p className="text-sm text-muted">
-        For poster and slide assignments: Diana opens a draft in your Canva account with a brief
+        For poster and slide assignments: Tutoring Academy opens a draft in your Canva account with a brief
         built from your rubric and notes. This is separate from Canvas LMS, where school assignments live.
       </p>
       {!env ? (

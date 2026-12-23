@@ -28,7 +28,7 @@ export const EVENT_ART: Record<EventCategory, { image: string; imageAlt: string;
   Sports: { image: "/assets/calendar-review/basketball-court.jpg", imageAlt: "An indoor basketball court with a wooden floor", color: "#91ddeb" },
   Performance: { image: "/assets/calendar-review/theater.jpg", imageAlt: "A theater stage with red curtains and audience seating", color: "#ffa495" },
   School: { image: "/images/onboarding-study-sunlight.png", imageAlt: "A bright student study environment", color: "#ffcf7c" },
-  Personal: { image: "/assets/today-now/diana-signature-studio-v1-1678.webp", imageAlt: "Diana's signature studio", color: "#b9d6d4" },
+  Personal: { image: "/assets/today-now/diana-signature-studio-v1-1678.webp", imageAlt: "Tutoring Academy's signature studio", color: "#b9d6d4" },
   Study: { image: "/images/onboarding-study-sunlight.png", imageAlt: "A bright student study environment", color: "#92c7ff" },
 };
 
@@ -96,7 +96,7 @@ export function validatePersonalEvent(event: PersonalEvent, timeZone?: string): 
 export function calendarTimeChoiceNotice(event: PersonalEvent, timeZone: string): string | null {
   if (validatePersonalEvent(event, timeZone) || event.allDay) return null;
   const repeats = personalEventOccurrenceDays(event).some(day => calendarTimeChoices(day, event.time, timeZone).length > 1 || calendarTimeChoices(personalEventEndDay(event, day), event.endTime, timeZone).length > 1);
-  return repeats ? "This clock time occurs twice when daylight saving ends. Diana uses the first occurrence." : null;
+  return repeats ? "This clock time occurs twice when daylight saving ends. Tutoring Academy uses the first occurrence." : null;
 }
 
 export function expandPersonalEvents(events: PersonalEvent[], from: string, through: string, displayZone?: string): CalendarItem[] {
@@ -114,7 +114,7 @@ export function expandPersonalEvents(events: PersonalEvent[], from: string, thro
         startsAt, endsAt, endDay: event.allDay ? dayKey(addDays(parseISO(endDay), 1)) : endDay,
         minutes: event.category === "Study" && startsAt && endsAt ? (Date.parse(endsAt) - Date.parse(startsAt)) / 60_000 : undefined,
         ...EVENT_ART[event.category], ...(event.photo ? { image: event.photo, imageAlt: `Your photo for ${event.title}` } : {}),
-        source: "Diana", location: event.location, brief: event.notes, category: event.category,
+        source: "Tutoring Academy", location: event.location, brief: event.notes, category: event.category,
         repeatUntil: event.repeat === "weekly" ? event.repeatUntil : undefined, reminder: event.reminder,
       }, displayZone ?? sourceZone, from, through);
     });

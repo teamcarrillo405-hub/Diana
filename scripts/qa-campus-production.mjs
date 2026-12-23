@@ -49,7 +49,7 @@ async function pin() {
 }
 async function configureAdmin() {
   nextEnv.loadEnvConfig(process.cwd(), false, { info() {}, error() {} });
-  requireThat(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '') === PROJECT && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY), 'Existing local credentials do not identify the fixed Diana backend.');
+  requireThat(process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '') === PROJECT && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY), 'Existing local credentials do not identify the fixed Tutoring Academy backend.');
   admin = createClient(PROJECT, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 async function owner() {

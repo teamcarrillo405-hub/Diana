@@ -562,7 +562,7 @@ export function formatTrustedHomeworkTeachingPolicy(contract: HomeworkHelpContra
 
 export function formatMethodologyForTutor(understanding: AssignmentUnderstanding): string {
   return [
-    "Diana universal homework method:",
+    "Tutoring Academy universal homework method:",
     `Subject: ${understanding.profile.legalCoursework ? "legal studies" : understanding.profile.subjectDomain.replaceAll("_", " ")}`,
     understanding.profile.deliverable ? `Deliverable: ${ASSIGNMENT_DELIVERABLE_LABELS[understanding.profile.deliverable]}` : "",
     `Work unit strategy: ${understanding.methodology.workUnitStrategy}`,
@@ -674,7 +674,7 @@ function shouldBridgePrerequisites(
 }
 
 function boundaryForLevel(level: HomeworkHelpLevel): string {
-  const common = "Diana may give an explained worked answer at tutor discretion. Tutor examples remain attributed; editing, final wording choices and hand-in remain student-owned. Never automatically replace or submit the student's work.";
+  const common = "Tutoring Academy may give an explained worked answer at tutor discretion. Tutor examples remain attributed; editing, final wording choices and hand-in remain student-owned. Never automatically replace or submit the student's work.";
   if (level === 75) return common;
   if (level === 60) return "Prefer a worked example, then invite one manageable next move. " + common;
   if (level === 45) return "Prefer a concrete setup or accessible demonstration. " + common;
@@ -726,7 +726,7 @@ function escalationReasonFor(
   if (readiness?.body === "low" || readiness?.focus === "scattered" || intensity) {
     return "Use the current support plan to choose accessible pacing and the smallest useful teaching action; an explained answer remains available at tutor discretion.";
   }
-  if (attempts.lowConfidenceExtraction) return "Imported source confidence needs student confirmation before Diana relies on it.";
+  if (attempts.lowConfidenceExtraction) return "Imported source confidence needs student confirmation before Tutoring Academy relies on it.";
   return "Start with the lowest useful amount of help.";
 }
 
@@ -736,7 +736,7 @@ function sourceSummaryFor(packet: AssignmentSourcePacket): string {
     packet.rubric ? "rubric" : "",
     packet.materialText ? "source material" : "",
   ].filter(Boolean);
-  return parts.length > 0 ? `Diana has ${parts.join(", ")}.` : "Diana only has the assignment title or manually typed context.";
+  return parts.length > 0 ? `Tutoring Academy has ${parts.join(", ")}.` : "Tutoring Academy only has the assignment title or manually typed context.";
 }
 
 function sourceStateFor(packet: AssignmentSourcePacket, statuses: Array<string | null | undefined>): AssignmentUnderstanding["sourceState"] {

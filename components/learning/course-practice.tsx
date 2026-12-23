@@ -171,7 +171,7 @@ export function CoursePractice({ classId, initialSubject = "english", initialLev
       {courses.length ? <>
         <label className={styles.field}>Practice course<select value={courseId} disabled={busy} onChange={event => { setCourseId(event.target.value); setSelected(data.activities.find(item => item.courseId === event.target.value)?.id ?? ""); }}>{courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
         <div className={styles.courseQuestion}><label className={styles.field}>Question<select value={selected} disabled={busy} onChange={event => setSelected(event.target.value)}>{activities.map(activity => <option key={activity.id} value={activity.id}>{activity.title}</option>)}</select></label><button className={styles.button} disabled={busy || !selected} onClick={() => void run(start)}>Open question</button></div>
-      </> : <p className={styles.notice}>Guided practice for this level is not available yet. Your class materials and Diana chat remain available.</p>}
+      </> : <p className={styles.notice}>Guided practice for this level is not available yet. Your class materials and tutor chat remain available.</p>}
       {active && state && <section className={styles.section} aria-label="Current practice">
         <div><p className={styles.label}>{data.courses.find(item => item.id === active.courseId)?.title}</p><h2 ref={questionHeading} tabIndex={-1} style={{ scrollMarginTop: 24 }}>{active.title}</h2></div>
         {paused && <p className={styles.notice}>This course version is paused for review. You can read and save your existing draft.</p>}<p className={styles.practicePrompt}>{active.prompt}</p>
@@ -201,7 +201,7 @@ export function CoursePractice({ classId, initialSubject = "english", initialLev
           {path && !paused && path.foundations.length > 0 && <ul>{path.foundations.map(foundation => <li key={foundation.skillId}>{foundation.activityId
             ? <button className={styles.button + " " + styles.secondary} disabled={busy} onClick={() => void run(() => followPath(foundation.activityId!))}>Review {foundation.title}</button>
             : <span>{foundation.title}: guided question not available yet.</span>}</li>)}</ul>}
-          <p>{active.limits}</p><p>{active.publication === "published" ? "Original Diana practice. This course version has educator review." : "Original Diana practice. Educator review pending."}</p></details>
+          <p>{active.limits}</p><p>{active.publication === "published" ? "Original tutor practice. This course version has educator review." : "Original tutor practice. Educator review pending."}</p></details>
       </section>}
     </>}
     {busy && <p role="status">Saving your work…</p>}

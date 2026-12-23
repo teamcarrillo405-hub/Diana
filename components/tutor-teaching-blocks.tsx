@@ -111,18 +111,18 @@ function TeachingCard({ block, onSaveToWork, compact = false }: { block: TutorTe
   async function save() {
     if (!onSaveToWork || saving) return;
     setSaving(true);
-    try { await onSaveToWork(block); setNotice("Saved to your work as a Diana example."); }
+    try { await onSaveToWork(block); setNotice("Saved to your work as a tutor example."); }
     catch { setNotice("This example could not be saved yet. It remains in your conversation."); }
     finally { setSaving(false); }
   }
   return <section className={`${styles.card} ${compact ? styles.lessonCard : ""} ${expanded ? styles.expanded : ""}`} aria-labelledby={`${id}-title`} data-teaching-kind={block.kind}>
-    <header className={styles.header}><div><p className={styles.origin}>Diana example</p><Heading id={`${id}-title`}>{block.title}</Heading></div><button type="button" ref={expandButtonRef} onClick={() => setExpanded(true)} aria-expanded={expanded} aria-haspopup="dialog" aria-label="Expand demonstration" aria-controls={`${id}-expanded`}>{compact ? <><Maximize2 size={15} aria-hidden="true"/>Expand</> : "Expand demonstration"}</button></header>
+    <header className={styles.header}><div><p className={styles.origin}>Tutor example</p><Heading id={`${id}-title`}>{block.title}</Heading></div><button type="button" ref={expandButtonRef} onClick={() => setExpanded(true)} aria-expanded={expanded} aria-haspopup="dialog" aria-label="Expand demonstration" aria-controls={`${id}-expanded`}>{compact ? <><Maximize2 size={15} aria-hidden="true"/>Expand</> : "Expand demonstration"}</button></header>
     {!compact ? <p className={styles.description}>{block.description}</p> : null}
     <div id={`${id}-body`} className={styles.body}><TeachingBody block={block} compact={compact} /></div>
-    {onSaveToWork ? <div className={styles.save}><button type="button" disabled={saving} onClick={() => void save()}>{saving ? "Saving example" : "Save example to my work"}</button><span className={styles.note}>{compact ? "Keeps Diana’s attribution." : "This keeps Diana’s attribution. Review it before hand-in."}</span></div> : null}
+    {onSaveToWork ? <div className={styles.save}><button type="button" disabled={saving} onClick={() => void save()}>{saving ? "Saving example" : "Save example to my work"}</button><span className={styles.note}>{compact ? "Keeps Tutoring Academy’s attribution." : "This keeps Tutoring Academy’s attribution. Review it before hand-in."}</span></div> : null}
     {notice ? <p role="status" className={styles.note}>{notice}</p> : null}
     {expanded ? <dialog ref={dialogRef} id={`${id}-expanded`} className={styles.dialog} aria-labelledby={`${id}-expanded-title`} aria-describedby={`${id}-expanded-description`} onCancel={(event) => { event.preventDefault(); setExpanded(false); }} onClose={() => setExpanded(false)}>
-      <header className={styles.header}><div><p className={styles.origin}>Diana example</p><h2 id={`${id}-expanded-title`}>{block.title}</h2></div><button type="button" onClick={() => setExpanded(false)}>Close demonstration</button></header>
+      <header className={styles.header}><div><p className={styles.origin}>Tutor example</p><h2 id={`${id}-expanded-title`}>{block.title}</h2></div><button type="button" onClick={() => setExpanded(false)}>Close demonstration</button></header>
       <p id={`${id}-expanded-description`} className={styles.description}>{block.description}</p>
       <div className={styles.body}><TeachingBody block={block} /></div>
     </dialog> : null}
@@ -134,9 +134,9 @@ export function TutorTeachingBlocks({ blocks, onSaveToWork, presentation = "conv
   const [selectedId, setSelectedId] = useState<string | null>(null);
   if (!safeBlocks.length) return null;
   const selected = safeBlocks.find(block => block.id === selectedId) ?? safeBlocks[0];
-  if (presentation === "lesson") return <div className={styles.root} aria-label="Diana demonstrations">
+  if (presentation === "lesson") return <div className={styles.root} aria-label="Tutor demonstrations">
     {safeBlocks.length > 1 ? <div className={styles.choices} role="group" aria-label="Choose a demonstration">{safeBlocks.map(block => <button key={block.id} type="button" aria-pressed={block.id === selected.id} onClick={() => setSelectedId(block.id)}>{block.title}</button>)}</div> : null}
     <TeachingCard key={selected.id} block={selected} compact onSaveToWork={onSaveToWork} />
   </div>;
-  return <div className={styles.root} aria-label="Diana demonstrations">{safeBlocks.map((block) => <TeachingCard key={block.id} block={block} onSaveToWork={onSaveToWork} />)}</div>;
+  return <div className={styles.root} aria-label="Tutor demonstrations">{safeBlocks.map((block) => <TeachingCard key={block.id} block={block} onSaveToWork={onSaveToWork} />)}</div>;
 }

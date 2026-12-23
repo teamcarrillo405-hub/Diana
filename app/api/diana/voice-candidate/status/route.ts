@@ -36,12 +36,12 @@ export async function GET(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ ok: false, error: "Sign in to ask Diana." }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "Sign in to ask your tutor." }, { status: 401 });
   }
   const accounting = createAiServiceClient();
   if (!accounting) {
     return NextResponse.json(
-      { ok: false, error: "Diana candidate status is unavailable right now." },
+      { ok: false, error: "Tutoring Academy candidate status is unavailable right now." },
       { status: 503 },
     );
   }
@@ -57,14 +57,14 @@ export async function GET(request: Request) {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ ok: false, error: "Diana candidate status is unavailable right now." }, { status: 503 });
+    return NextResponse.json({ ok: false, error: "Tutoring Academy candidate status is unavailable right now." }, { status: 503 });
   }
   if (!data || data.owner_id !== user.id || data.feature !== "diana.voice_candidate"
     || !isAllowedWorkerQueueName(data.queue_name)) {
-    return NextResponse.json({ ok: false, error: "That Diana request is not available for this session." }, { status: 404 });
+    return NextResponse.json({ ok: false, error: "That Tutoring Academy request is not available for this session." }, { status: 404 });
   }
   const scope = voiceJobScope(data.payload);
-  if (!scope.ok) return NextResponse.json({ ok: false, error: "Diana candidate status is unavailable right now." }, { status: 503 });
+  if (!scope.ok) return NextResponse.json({ ok: false, error: "Tutoring Academy candidate status is unavailable right now." }, { status: 503 });
   const assignmentId = scope.assignmentId;
   const eligibility = await studyBuddyEligibility(supabase, { ownerId: user.id, assignmentId, classId: null });
   if (!eligibility.ok) return NextResponse.json({ ok: false, error: eligibility.error }, { status: eligibility.status });
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
     const response = typeof result?.response === "string" ? result.response : "";
     if (!response) {
       return NextResponse.json(
-        { ok: false, error: "Diana candidate status is unavailable right now." },
+        { ok: false, error: "Tutoring Academy candidate status is unavailable right now." },
         { status: 503 },
       );
     }
@@ -93,7 +93,7 @@ export async function GET(request: Request) {
         context: { job: data.payload, result: data.result_payload },
       });
     } catch {
-      return NextResponse.json({ ok: false, error: "Diana needs to save the assistance record before showing that help." },
+      return NextResponse.json({ ok: false, error: "Tutoring Academy needs to save the assistance record before showing that help." },
         { status: 503, headers: { "Cache-Control": "no-store" } });
     }
     const hasLearningEvent = await learningEventExists({
@@ -128,7 +128,7 @@ export async function GET(request: Request) {
   return NextResponse.json({
     ok: false,
     status,
-    error: "Diana could not get a candidate right now.",
+    error: "Tutoring Academy could not get a candidate right now.",
     trace: publicTrace(data.trace_id, data.queue_mode),
   });
 }

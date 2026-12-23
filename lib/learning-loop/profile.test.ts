@@ -122,6 +122,6 @@ describe("learner profile explanations", () => {
     expect(explanation).toContain("worked for you");
     expect(promptLine).toContain("Learned context");
     expect(promptLine).not.toMatch(/\d+\/\d+|0\.\d+/);
-    expect(summary[0]).toContain("Diana reaches for it sooner");
+    expect(summary[0]).toContain("Tutoring Academy reaches for it sooner");
   });
 });

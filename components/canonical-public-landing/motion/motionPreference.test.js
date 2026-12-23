@@ -30,7 +30,7 @@ describe('motion preference helpers', () => {
     expect(resolveReducedMotion(MOTION_OVERRIDE_FULL, true)).toBe(false)
   })
 
-  it('reads and persists the Diana override without leaking storage failures', () => {
+  it('reads and persists the Tutoring Academy override without leaking storage failures', () => {
     const values = new Map([[MOTION_STORAGE_KEY, MOTION_OVERRIDE_REDUCE]])
     const storage = {
       getItem: vi.fn((key) => values.get(key) ?? null),

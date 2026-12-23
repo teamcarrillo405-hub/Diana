@@ -21,9 +21,13 @@ describe('exact primary Edge recipe extraction', () => {
       expect(expected).toBeDefined();
       expect(hash(buildUserPrompt(input))).toBe(expected!.sha256);
     }
-    // Historic examples remain stable; one- and two-step handling below is an
-    // intentional current change, not retroactive qualification of the old recipe.
-    for (const { raw, result } of baseline.parses) expect(parseResult(raw)).toEqual(result);
+    // Preserve the recovered examples verbatim. Only the tutor's fallback attribution changed.
+    for (const { raw, result } of baseline.parses) {
+      const expected = result.usedFallback
+        ? { ...result, response: { ...result.response, anchor: "I'm using your latest message." } }
+        : result;
+      expect(parseResult(raw)).toEqual(expected);
+    }
   });
   it.each([['one'], ['one', 'two'], ['one', 'two', 'three']])(
     'accepts %j concise next moves without padding', (...steps) => {

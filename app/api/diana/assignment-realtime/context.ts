@@ -33,7 +33,7 @@ export async function loadVoiceProblemContext(args: {
   if (result.error || !result.data) return { ok: false, status: 404, error: "This problem is not available in this assignment." };
   const saved = result.data;
   const source = assignmentProblemSourceState(saved.source, saved.unit_type);
-  if (saved.unit_type === "problem" && source.interpretation === "model_extraction") return { ok: false, status: 409, error: "Check the imported problem wording against the source before asking Diana about it." };
+  if (saved.unit_type === "problem" && source.interpretation === "model_extraction") return { ok: false, status: 409, error: "Check the imported problem wording against the source before asking your tutor about it." };
   return { ok: true, context: `Selected work unit from the owned assignment: ${saved.unit_label || `Problem ${saved.problem_number}`}. ${saved.problem_text.slice(0, 4000)}\nSource state: ${source.description}` };
 }
 

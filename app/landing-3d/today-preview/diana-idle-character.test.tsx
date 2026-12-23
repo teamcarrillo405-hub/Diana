@@ -81,7 +81,7 @@ function expectShoeContacts(container: HTMLElement, pose: DianaPose) {
   });
 }
 
-describe("Diana idle review", () => {
+describe("Tutoring Academy idle review", () => {
   it.each(["original", "relit"] as const)("uses the supplied %s motion pose for live, paused, restored, and fallback floor alignment", pose => {
     const assets = { poster: "/matching.png", motion: "/matching.webm", posterPose: pose, motionPose: pose };
     const { container, rerender } = render(<DianaIdleCharacter paused={false} assets={assets} displayGrade="none" />);

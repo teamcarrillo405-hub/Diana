@@ -45,7 +45,7 @@ function calmError(rawMessage: string | undefined): string {
   if (m.includes("quota")) {
     return "You've used your AI quota for today: resets at midnight.";
   }
-  return "Diana's offline for a moment. Try again shortly.";
+  return "Tutoring Academy's offline for a moment. Try again shortly.";
 }
 
 export async function requestAgentCoach(
@@ -75,7 +75,7 @@ export async function requestAgentCoach(
   if (!profile || !evaluateProfileEligibility(profile).allowed) {
     return {
       ok: false,
-      error: "Check AI coaching and permissions in Settings before chatting with Diana.",
+      error: "Check AI coaching and permissions in Settings before chatting with your tutor.",
     };
   }
   const { data: openAssessments } = await (
@@ -89,7 +89,7 @@ export async function requestAgentCoach(
   if ((openAssessments ?? []).length > 0) {
     return {
       ok: false,
-      error: "Diana chat is paused while a formal assessment is open.",
+      error: "Tutor chat is paused while a formal assessment is open.",
     };
   }
 

@@ -125,7 +125,7 @@ it("exports an intentionally adopted tutor graph as actual PDF curves with tutor
   expect(plot?.marks).toHaveLength(2);
   const operators=await visiblePdfOperators([artifact]);
   const texts=pdfText(operators).join("\n");
-  expect(texts).toContain("Diana example");
+  expect(texts).toContain("Tutor example");
   expect(texts).toContain("Two motion models");
   expect(texts).toContain("Time (s)");
   expect(/\bl\s*\n/u.test(operators)).toBe(true);

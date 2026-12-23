@@ -193,7 +193,7 @@ export function CalendarConceptReview({ today }: { today: string }) {
     </dialog>
     <dialog ref={editorDialog} className={`${base.dialog} ${personal.editorDialog}`} aria-labelledby="event-editor-title" onClose={() => { setEditing(null); restoreFocus(); }}>
       <button className={`${base.dialogClose} ${styles.close}`} aria-label="Close event editor" title="Close event editor" onClick={() => editorDialog.current?.close()}><X aria-hidden="true" /></button>
-      <p className={base.eyebrow}>DIANA / PERSONAL CALENDAR</p><h2 id="event-editor-title">{editing?.id ? "Edit event" : "Add event"}</h2>
+      <p className={base.eyebrow}>TUTORING ACADEMY / PERSONAL CALENDAR</p><h2 id="event-editor-title">{editing?.id ? "Edit event" : "Add event"}</h2>
       {editing && <EventEditor key={editing.id || "new"} initial={editing} onSave={saveEvent} onCancel={() => editorDialog.current?.close()} />}
     </dialog>
     <dialog ref={deleteDialog} className={base.dialog} aria-labelledby="delete-event-title" onClose={() => { setDeleting(null); restoreFocus(); }}>

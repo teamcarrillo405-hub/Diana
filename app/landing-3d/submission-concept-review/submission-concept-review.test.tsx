@@ -21,13 +21,13 @@ describe("submission concept review", () => {
     expect(screen.getByRole("tab", { name: /Receipt/ })).toHaveAttribute("aria-disabled", "true");
     checkPreflight();
     fireEvent.click(screen.getByRole("button", { name: "Continue to handoff" }));
-    const confirm = screen.getByRole("button", { name: "Record hand-in in Diana" });
+    const confirm = screen.getByRole("button", { name: "Record hand-in in Tutoring Academy" });
     expect(confirm).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Prepare sample PDF" }));
     expect(confirm).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /I handed in this work/ }));
     fireEvent.click(confirm);
-    expect(screen.getByRole("heading", { name: "Hand-in recorded in Diana" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Hand-in recorded in Tutoring Academy" })).toBeVisible();
     expect(screen.getByText(/has not verified school delivery/)).toBeVisible();
     expect(screen.getByRole("tab", { name: "Receipt" })).toHaveAttribute("aria-selected", "true");
   });

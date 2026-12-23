@@ -92,7 +92,7 @@ export function TeenNativeUxEvidencePanel() {
       </div>
 
       <div className="rounded-xl border border-amber-400/30 bg-amber-300/10 p-3 text-sm text-muted">
-        Market 10/10 remains gated until live high-school testing passes: 4 of 5 students prefer Diana on stuck tasks, 4 of 5 find proof of help, and 0 confuse support with final work.
+        Market 10/10 remains gated until live high-school testing passes: 4 of 5 students prefer Tutoring Academy on stuck tasks, 4 of 5 find proof of help, and 0 confuse support with final work.
       </div>
     </section>
   );

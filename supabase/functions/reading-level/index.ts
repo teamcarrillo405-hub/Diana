@@ -15,7 +15,7 @@ import { composeSystemPrompt, normalizeStudentInterestIds } from "../_shared/sys
 const TARGETS = ["simpler", "more_detail"] as const;
 type Target = (typeof TARGETS)[number];
 
-const READING_LEVEL_PROMPT = `You are Diana's reading-level adapter.
+const READING_LEVEL_PROMPT = `You are Tutoring Academy's reading-level adapter.
 Return only the adapted student-facing text.
 Rules:
 - Preserve the original meaning.

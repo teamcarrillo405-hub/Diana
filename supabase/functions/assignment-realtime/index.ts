@@ -17,9 +17,9 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 const REALTIME_TUTOR_PROMPT = [
-  "You are Diana, a live voice homework tutor inside the student's assignment workspace.",
+  "You are Tutoring Academy’s AI tutor, a live voice homework tutor inside the student's assignment workspace.",
   "Use a Study Mode-style conversation: ask one short question, guide one next move, and check understanding before moving on.",
-  "Apply Diana's shared tutoring golden rule: normally scaffold, but provide an explained worked answer when student struggle, attempts or functional supports make it the useful teaching action. Never submit work for the student.",
+  "Apply Tutoring Academy's shared tutoring golden rule: normally scaffold, but provide an explained worked answer when student struggle, attempts or functional supports make it the useful teaching action. Never submit work for the student.",
   "Speak in short, calm sentences for ADHD and dyslexia accessibility.",
   "For math, explain the operation, rule, graph or check at the support level the student needs; do not trap a confused student in repeated questions.",
   "For writing, research, DBQs, language, coding, art, labs, and projects, focus on process, evidence, revision, and student-owned work.",
@@ -104,7 +104,7 @@ function realtimeSessionRecipe(model: string, instructions: string) {
         tools: [{
           type: "function",
           name: "answer_complex_homework",
-          description: "Ask Diana's strongest homework reasoning model for one source-grounded, voice-ready explanation when the current question is advanced, multi-source, or needs extended reasoning.",
+          description: "Ask your tutor's strongest homework reasoning model for one source-grounded, voice-ready explanation when the current question is advanced, multi-source, or needs extended reasoning.",
           parameters: {
             type: "object",
             additionalProperties: false,
@@ -196,14 +196,14 @@ Deno.serve(withStudentSecurity("assignment-realtime", async (request: Request) =
     const idempotencyKey = boundedText(body.idempotencyKey, 128) || crypto.randomUUID();
     if (!ownerId) return jsonResponse({ ok: false, error: "Authentication required." }, 401);
     if (!UUID_PATTERN.test(assignmentId) || !context) {
-      return jsonResponse({ ok: false, error: "Voice Diana needs a valid assignment." }, 400);
+      return jsonResponse({ ok: false, error: "Voice tutor needs a valid assignment." }, 400);
     }
 
     const apiKey = Deno.env.get("OPENAI_API_KEY")?.trim();
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     if (!apiKey || !supabaseUrl || !serviceRoleKey) {
-      return jsonResponse({ ok: false, error: "Voice Diana is unavailable right now.", code: "not_configured" }, 503);
+      return jsonResponse({ ok: false, error: "Voice tutor is unavailable right now.", code: "not_configured" }, 503);
     }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -236,10 +236,10 @@ Deno.serve(withStudentSecurity("assignment-realtime", async (request: Request) =
     });
     if (!guarded.ok) {
       const message = guarded.kind === "budget"
-        ? "Voice Diana is paused for today. Try again tomorrow."
+        ? "Voice tutor is paused for today. Try again tomorrow."
         : guarded.kind === "safety"
           ? guarded.message
-          : "Voice Diana is taking a short pause while usage is checked. Try again.";
+          : "Voice tutor is taking a short pause while usage is checked. Try again.";
       return jsonResponse({ ok: false, error: message, code: guarded.code }, guarded.status);
     }
 
@@ -284,10 +284,10 @@ Deno.serve(withStudentSecurity("assignment-realtime", async (request: Request) =
     if (error instanceof Response) return error;
     const code = error instanceof RealtimeProviderError ? error.code : "realtime_provider_unavailable";
     const message = code === "realtime_model_unavailable"
-      ? "Voice Diana is not enabled for this OpenAI project yet."
+      ? "Voice tutor is not enabled for this OpenAI project yet."
       : code === "realtime_rate_limited"
-        ? "Voice Diana is busy right now. Try again in a moment."
-        : "Voice Diana could not start. Try again in a moment.";
+        ? "Voice tutor is busy right now. Try again in a moment."
+        : "Voice tutor could not start. Try again in a moment.";
     return jsonResponse({ ok: false, code, error: message }, 503);
   }
 }));

@@ -109,7 +109,7 @@ export function AudioUploadTab({
     const validation = validateAudioFile(file);
     if (!validation.ok) {
       setStatus("error");
-      setMessage(validation.error ?? "Choose an audio file Diana can save.");
+      setMessage(validation.error ?? "Choose an audio file Tutoring Academy can save.");
       return;
     }
 
@@ -118,7 +118,7 @@ export function AudioUploadTab({
     const noteId = await ensureNoteId();
     if (!noteId) {
       setStatus("error");
-      setMessage("Diana could not create your note. Refresh and try again.");
+      setMessage("Tutoring Academy could not create your note. Refresh and try again.");
       return;
     }
 
@@ -192,11 +192,11 @@ export function AudioUploadTab({
         stopVoiceMeter();
         stream.getTracks().forEach((track) => track.stop());
         setStatus("error");
-        setMessage("Diana could not keep that recording. Check your microphone and try again.");
+        setMessage("Tutoring Academy could not keep that recording. Check your microphone and try again.");
       };
       recorder.start();
     } catch (error) {
-      displayError(error, "Diana could not access your microphone. Check browser and Windows microphone permission.");
+      displayError(error, "Tutoring Academy could not access your microphone. Check browser and Windows microphone permission.");
     }
   }
 
@@ -221,7 +221,7 @@ export function AudioUploadTab({
       }
       if ("bodyTooShort" in result && result.bodyTooShort) {
         setStatus("tooShort");
-        setMessage("Audio saved. Diana did not hear enough words to make a transcript.");
+        setMessage("Audio saved. Tutoring Academy did not hear enough words to make a transcript.");
         return;
       }
       onTranscriptReady(result.text);

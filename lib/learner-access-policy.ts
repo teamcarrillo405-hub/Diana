@@ -39,7 +39,7 @@ export function learnerAccessForAgeBracket(bracket: AgeBracket): LearnerAccessDe
       contentCoverage: "supported",
       accountAccess: "requires_verified_guardian_workflow",
       directAiAccess: "requires_verified_guardian_workflow",
-      reason: "Diana does not yet have a verified guardian-consent workflow for students under 13.",
+      reason: "Tutoring Academy does not yet have a verified guardian-consent workflow for students under 13.",
     };
   }
   if (bracket === "13_to_17") {

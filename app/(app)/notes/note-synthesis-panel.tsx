@@ -32,7 +32,7 @@ export function NoteSynthesisPanel({
       setError("Enter a note question.");
       return;
     }
-    const context = turns.slice(-6).map((turn) => `${turn.role === "student" ? "Student" : "Diana"}: ${turn.text}`).join("\n\n");
+    const context = turns.slice(-6).map((turn) => `${turn.role === "student" ? "Student" : "Tutor"}: ${turn.text}`).join("\n\n");
     setTurns((current) => [...current, { role: "student", text: trimmed }]);
     setQuery("");
     startTransition(async () => {
@@ -57,8 +57,8 @@ export function NoteSynthesisPanel({
   return (
     <section className="sd-notes-chat" aria-labelledby="notes-chat-title">
       <div className="sd-notes-chat-head">
-        <h2 id="notes-chat-title"><Sparkles size={18} aria-hidden="true" /> Ask Diana</h2>
-        <p>Diana uses {scopeLabel.toLowerCase()} as context for this conversation.</p>
+        <h2 id="notes-chat-title"><Sparkles size={18} aria-hidden="true" /> Ask your tutor</h2>
+        <p>Tutoring Academy uses {scopeLabel.toLowerCase()} as context for this conversation.</p>
       </div>
       <div className="sd-notes-chat-history" aria-live="polite">
         {turns.map((turn, index) => (
@@ -80,7 +80,7 @@ export function NoteSynthesisPanel({
       </div>
       <div className="sd-notes-chat-composer">
         <label>
-          <span className="sr-only">Message Diana</span>
+          <span className="sr-only">Message your tutor</span>
           <textarea
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -90,11 +90,11 @@ export function NoteSynthesisPanel({
                 runSynthesis();
               }
             }}
-            placeholder="Message Diana about these notes"
+            placeholder="Message your tutor about these notes"
           />
         </label>
         <div className="sd-notes-chat-actions">
-          <button type="button" onClick={runSynthesis} disabled={pending} aria-label="Send message to Diana">
+          <button type="button" onClick={runSynthesis} disabled={pending} aria-label="Send message to your tutor">
             {pending ? "Thinking" : <ArrowUp size={18} aria-hidden="true" />}
           </button>
         </div>

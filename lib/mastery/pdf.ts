@@ -23,7 +23,7 @@ export function buildMasteryReportPdf({
   assignments: MasteryPdfAssignment[];
 }): Uint8Array {
   const lines = [
-    `Diana mastery report: ${className}`,
+    `Tutoring Academy mastery report: ${className}`,
     "",
     "Concept confidence",
     ...concepts.map((concept) => {

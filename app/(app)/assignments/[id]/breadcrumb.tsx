@@ -72,7 +72,7 @@ export function Breadcrumb({
         className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
       />
       <p className="text-xs text-muted">
-        Saved when you click out of the box. Diana will show this back to you next time.
+        Saved when you click out of the box. Tutoring Academy will show this back to you next time.
       </p>
     </section>
   );

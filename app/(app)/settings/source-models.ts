@@ -32,7 +32,7 @@ export interface AiHistoryEntry {
   readonly assignmentId: string | null;
   readonly assignmentTitle: string | null;
   readonly actor: AiHistoryActor;
-  readonly workOwnerLabel: "Student work" | "Diana work" | "System record";
+  readonly workOwnerLabel: "Student work" | "Tutoring Academy work" | "System record";
   readonly model: string | null;
   readonly summary: string | null;
   readonly tokensUsed: number | null;
@@ -70,7 +70,7 @@ const ownerLabel = (
   actor: AiHistoryActor,
 ): AiHistoryEntry["workOwnerLabel"] => {
   if (actor === "student") return "Student work";
-  if (actor === "diana") return "Diana work";
+  if (actor === "diana") return "Tutoring Academy work";
   return "System record";
 };
 
@@ -89,7 +89,7 @@ export function mergeAiHistoryEntries(
           assignmentId: row.assignment_id,
           assignmentTitle: row.assignment_title,
           actor: "diana",
-          workOwnerLabel: "Diana work",
+          workOwnerLabel: "Tutoring Academy work",
           model: row.model,
           summary: row.prompt_summary,
           tokensUsed: row.tokens_used,

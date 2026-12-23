@@ -415,13 +415,13 @@ export async function renderAssignmentSubmissionPdf(preview: AssignmentSubmissio
   });
 
   document.setTitle(preview.assignmentTitle);
-  document.setCreator("Diana");
+  document.setCreator("Tutoring Academy");
   await document.attach(
     canonicalPayloadBytes,
     payload.specialistDelivery.machineReadableArtifact.fileName,
     {
       mimeType: "application/json",
-      description: "Bounded canonical Diana assignment data used for the submission digest; separately referenced source binaries are not embedded",
+      description: "Bounded canonical Tutoring Academy assignment data used for the submission digest; separately referenced source binaries are not embedded",
     },
   );
   const bytes = await document.save();

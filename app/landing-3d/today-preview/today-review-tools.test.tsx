@@ -11,33 +11,33 @@ describe("Motion review controls", () => {
   it("offers a direct recovery action when motion is unavailable", () => {
     const onRestart = vi.fn();
     render(<TodayReviewTools {...motion} status="unavailable" onRestart={onRestart}>Scenario</TodayReviewTools>);
-    fireEvent.click(screen.getByRole("button", { name: "Retry Diana motion" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry Tutoring Academy motion" }));
     expect(onRestart).toHaveBeenCalledOnce();
   });
 
   it("offers the same recovery action after an adaptive performance still", () => {
     const onRestart = vi.fn();
     render(<TodayReviewTools {...motion} status="performance-still" onRestart={onRestart}>Scenario</TodayReviewTools>);
-    fireEvent.click(screen.getByRole("button", { name: "Retry Diana motion" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry Tutoring Academy motion" }));
     expect(onRestart).toHaveBeenCalledOnce();
   });
 
   it("does not offer playback against reduced-motion preference", () => {
     render(<TodayReviewTools {...motion} status="reduced-motion">Scenario</TodayReviewTools>);
-    expect((screen.getByRole("button", { name: "Diana motion off for reduced motion" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Tutoring Academy motion off for reduced motion" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("labels the primary control as off when still mode is selected", () => {
     render(<TodayReviewTools {...motion} enabled={false} status="still">Scenario</TodayReviewTools>);
-    expect((screen.getByRole("button", { name: "Diana motion off" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByRole("button", { name: "Pause Diana motion" })).toBeNull();
+    expect((screen.getByRole("button", { name: "Tutoring Academy motion off" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Pause Tutoring Academy motion" })).toBeNull();
     expect(screen.getAllByRole("status", { hidden: true })).toHaveLength(1);
   });
 
   it.each([
-    ["unavailable", "Motion unavailable. Diana's still image is displayed."],
-    ["performance-still", "Diana's still image is displayed to keep this device smooth."],
-    ["reduced-motion", "Diana's still image is displayed for reduced motion."],
+    ["unavailable", "Motion unavailable. Tutoring Academy's still image is displayed."],
+    ["performance-still", "Tutoring Academy's still image is displayed to keep this device smooth."],
+    ["reduced-motion", "Tutoring Academy's still image is displayed for reduced motion."],
   ] as const)("announces %s with the tray closed and retains one status region when opened", (status, message) => {
     const { rerender } = render(<TodayReviewTools {...motion}>Scenario</TodayReviewTools>);
     const announcement = screen.getByRole("status");
@@ -70,12 +70,12 @@ describe("Motion review controls", () => {
   it("labels loading truthfully and enables the playback control once ready", () => {
     const onPause = vi.fn();
     const { rerender } = render(<TodayReviewTools {...motion} status="loading" onPause={onPause}>Scenario</TodayReviewTools>);
-    const control = screen.getByRole("button", { name: "Loading Diana motion" }) as HTMLButtonElement;
+    const control = screen.getByRole("button", { name: "Loading Tutoring Academy motion" }) as HTMLButtonElement;
     expect(control.disabled).toBe(true);
     fireEvent.click(control);
     expect(onPause).not.toHaveBeenCalled();
     rerender(<TodayReviewTools {...motion} onPause={onPause}>Scenario</TodayReviewTools>);
-    expect(screen.getByRole("button", { name: "Pause Diana motion" })).toBe(control);
+    expect(screen.getByRole("button", { name: "Pause Tutoring Academy motion" })).toBe(control);
     expect(control.disabled).toBe(false);
     fireEvent.click(control);
     expect(onPause).toHaveBeenCalledOnce();

@@ -198,7 +198,7 @@ export function AssignmentWorldGate() {
           ) : null}
 
           <div className={styles.srOnly}>
-            Diana brings Classroom, Canvas, school portals, PDFs, photos, and paper into one organized assignment.
+            Tutoring Academy brings Classroom, Canvas, school portals, PDFs, photos, and paper into one organized assignment.
           </div>
         </div>
       </section>

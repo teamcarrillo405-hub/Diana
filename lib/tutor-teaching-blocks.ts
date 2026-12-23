@@ -29,7 +29,7 @@ export function tutorTeachingGraphContent(block: Extract<TutorTeachingBlock, { k
 export function tutorTeachingBlockToArtifact(value: TutorTeachingBlock): AssignmentArtifactBlockInput | null {
   const block = parseTutorTeachingBlock(value);
   if (!block) return null;
-  const common = { key: `diana-teaching-${block.id}`, label: `Diana example: ${block.title}`, position: 180, plainText: `Diana example (student adopted)\n${tutorTeachingBlockText(block)}` };
+  const common = { key: `diana-teaching-${block.id}`, label: `Tutor example: ${block.title}`, position: 180, plainText: `Tutor example (student adopted)\n${tutorTeachingBlockText(block)}` };
   const origin = { tutorExample: true, authoredBy: "Diana", tutorTeachingBlock: block, studentAdopted: true };
   switch (block.kind) {
     case "function_graph": return { ...common, type: "graph", capability: "graphing", content: { ...tutorTeachingGraphContent(block), ...origin } };

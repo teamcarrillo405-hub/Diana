@@ -30,7 +30,7 @@ const TUTORS: ReadonlyArray<Readonly<{
 }>> = [
   {
     id: "diana",
-    name: "Coach Diana",
+    name: "Your tutor",
     specialty: "All-subject guide",
     description: "Calm, source-first guidance that keeps the work and decisions yours.",
     assetId: "diana-mascot",

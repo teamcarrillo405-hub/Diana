@@ -279,7 +279,7 @@ async function ensureCanonicalAssignmentDeliveryFile(input: { assignmentId: stri
   try {
     bytes = await renderAssignmentSubmissionPdf(bundle.preview);
   } catch {
-    return { ok: false as const, error: "Diana could not prepare this PDF. Review the work and try again." };
+    return { ok: false as const, error: "Tutoring Academy could not prepare this PDF. Review the work and try again." };
   }
   const file = new File([bytesAsArrayBuffer(bytes)], bundle.preview.fileName ?? "assignment.pdf", { type: "application/pdf" });
   const service = createServiceClient();
@@ -323,7 +323,7 @@ export async function prepareCanonicalAssignmentDeliveryDownload(input: { assign
     .from(result.file.storageBucket)
     .createSignedUrl(result.file.storageKey, 300, { download: result.file.filename });
   if (error || !data?.signedUrl) {
-    return { ok: false as const, error: "Diana could not open the prepared PDF." };
+    return { ok: false as const, error: "Tutoring Academy could not open the prepared PDF." };
   }
   return { ok: true as const, file, downloadUrl: data.signedUrl };
 }
@@ -409,7 +409,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
     const destination = provider === "canvas" ? "Canvas" : "Google Classroom";
     return {
       ok: false as const,
-      error: `The Diana PDF contains a canonical summary and attached machine-readable artifact, but not the original CAD or media source file. Open ${destination} and attach the source file there.`,
+      error: `The Tutoring Academy PDF contains a canonical summary and attached machine-readable artifact, but not the original CAD or media source file. Open ${destination} and attach the source file there.`,
     };
   }
 
@@ -516,7 +516,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       submissionFileId: file.id,
     });
   } catch (error) {
-    return { ok: false as const, error: error instanceof Error ? error.message : "Diana could not prepare the submission." };
+    return { ok: false as const, error: error instanceof Error ? error.message : "Tutoring Academy could not prepare the submission." };
   }
   const replay = replayResult(claim);
   if (replay) return replay;
@@ -526,12 +526,12 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
     return {
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
-      error: "Diana cannot safely record a school-system receipt right now. The file was not sent.",
+      error: "Tutoring Academy cannot safely record a school-system receipt right now. The file was not sent.",
     };
   }
   const authoritativeRpcClient = authoritativeClient as any;
 
-  const baselineDetail = "Diana recorded the provider state before delivery. The file has not been submitted yet.";
+  const baselineDetail = "Tutoring Academy recorded the provider state before delivery. The file has not been submitted yet.";
   try {
     const prepared = await reconcileSubmissionReceipt(authoritativeRpcClient, {
       receiptId: claim.receiptId,
@@ -551,14 +551,14 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       return {
         ok: false as const,
         receiptStatus: "confirmation_pending" as const,
-        error: "The submission receipt changed before provider delivery. Diana did not send the file.",
+        error: "The submission receipt changed before provider delivery. Tutoring Academy did not send the file.",
       };
     }
   } catch {
     return {
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
-      error: "Diana could not save the provider baseline, so it did not send the file. Check the school system before trying again.",
+      error: "Tutoring Academy could not save the provider baseline, so it did not send the file. Check the school system before trying again.",
     };
   }
 
@@ -566,7 +566,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
     .from(file.storage_bucket)
     .download(file.storage_key);
   if (downloadError || !blob) {
-    const detail = "Diana could not open the delivery file.";
+    const detail = "Tutoring Academy could not open the delivery file.";
     await updateSubmissionReceiptStatus(rpcClient, { receiptId: claim.receiptId, status: "not_accepted", detail }).catch(() => undefined);
     return { ok: false as const, receiptStatus: "not_accepted" as const, error: detail };
   }
@@ -605,7 +605,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       receiptId: claim.receiptId,
       status: "confirmation_pending",
       providerReceiptId: null,
-      detail: "Diana bound the provider file to this receipt before the final submission step.",
+      detail: "Tutoring Academy bound the provider file to this receipt before the final submission step.",
       providerResponse: {
         ...submissionReconciliationProviderResponse(reconciliationRecord),
         ...providerArtifactRiskResponse({
@@ -625,7 +625,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       receiptId: claim.receiptId,
       status: "confirmation_pending",
       providerReceiptId: null,
-      detail: "Diana locked this receipt before starting provider file creation.",
+      detail: "Tutoring Academy locked this receipt before starting provider file creation.",
       providerResponse: {
         ...submissionReconciliationProviderResponse(reconciliationRecord),
         ...providerArtifactRiskResponse({
@@ -646,14 +646,14 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       return {
         ok: false as const,
         receiptStatus: "confirmation_pending" as const,
-        error: "The submission receipt changed before provider file creation. Diana did not send the file.",
+        error: "The submission receipt changed before provider file creation. Tutoring Academy did not send the file.",
       };
     }
   } catch {
     return {
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
-      error: "Diana could not lock the provider file attempt, so it did not send the file. Check the school system before trying again.",
+      error: "Tutoring Academy could not lock the provider file attempt, so it did not send the file. Check the school system before trying again.",
     };
   }
 
@@ -773,7 +773,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       throw new Error("The connected provider could not be inspected.");
     }
   } catch {
-    const detail = "The school system received the request, but Diana could not verify the exact file and submission state. Check the school system before trying again.";
+    const detail = "The school system received the request, but Tutoring Academy could not verify the exact file and submission state. Check the school system before trying again.";
     await updateSubmissionReceiptStatus(rpcClient, {
       receiptId: claim.receiptId,
       status: "confirmation_pending",
@@ -787,7 +787,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       receiptId: claim.receiptId,
       status: "submitted",
       providerReceiptId,
-      detail: "Diana verified the exact file and provider submission after student confirmation.",
+      detail: "Tutoring Academy verified the exact file and provider submission after student confirmation.",
       providerResponse: {
         ...providerResponse,
         ...providerSubmissionObservationResponse(currentObservation),
@@ -801,7 +801,7 @@ export async function submitFileToConnectedProvider(input: z.infer<typeof Submit
       };
     }
   } catch {
-    const detail = "The school system received the request, but Diana could not record verified provider proof. Check the school system before trying again.";
+    const detail = "The school system received the request, but Tutoring Academy could not record verified provider proof. Check the school system before trying again.";
     await updateSubmissionReceiptStatus(rpcClient, {
       receiptId: claim.receiptId,
       status: "confirmation_pending",

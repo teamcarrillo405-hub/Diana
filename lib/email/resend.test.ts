@@ -5,7 +5,7 @@ import { isSafeEmailRecipient, sendEmail } from "./resend";
 describe("Resend email delivery", () => {
   beforeEach(() => {
     process.env.RESEND_API_KEY = "resend-secret";
-    process.env.RESEND_FROM = "Diana <notes@diana.test>";
+    process.env.RESEND_FROM = "Tutoring Academy <notes@diana.test>";
   });
 
   afterEach(() => {

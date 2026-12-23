@@ -35,7 +35,7 @@ export function CourseMaterialUpload({
         setMessage(result.error);
         return;
       }
-      setMessage(result.readByDiana ? `${result.fileName} is attached and ready for Diana.` : `${result.fileName} is attached.`);
+      setMessage(result.readByDiana ? `${result.fileName} is attached and ready for Tutoring Academy.` : `${result.fileName} is attached.`);
       router.refresh();
     });
   }

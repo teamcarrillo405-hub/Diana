@@ -21,7 +21,7 @@ describe("tutor demonstrations", () => {
     const table = screen.getByRole("table", { name: "Sampled curve values" });
     expect(within(table).getByRole("columnheader", { name: "Time (s)" })).toBeTruthy();
     expect(within(table).getAllByRole("row")).toHaveLength(10);
-    expect(screen.getByText("Diana example")).toBeTruthy();
+    expect(screen.getByText("Tutor example")).toBeTruthy();
   });
 
   it("demonstrates the actual supplied fraction and geometry instead of fixed icons", () => {

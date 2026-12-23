@@ -121,7 +121,7 @@ describe("submissionCapabilities", () => {
     })).toMatchObject({ status: "not_accepted" });
   });
 
-  it("does not allow Google direct submission when the assignment is not associated with Diana", () => {
+  it("does not allow Google direct submission when the assignment is not associated with Tutoring Academy", () => {
     const capabilities = submissionCapabilities("google_classroom", {
       provider: "google_classroom",
       data: {
@@ -552,7 +552,7 @@ describe("Google Classroom file submission", () => {
     expect(resolveProviderSubmissionStatus(result).status).toBe("confirmation_pending");
   });
 
-  it("stops before uploading or turning in when Diana cannot modify the assignment", async () => {
+  it("stops before uploading or turning in when your tutor cannot modify the assignment", async () => {
     const fetchMock = vi.fn().mockResolvedValue(response({
       studentSubmissions: [{
         id: "submission-1",
@@ -573,7 +573,7 @@ describe("Google Classroom file submission", () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain("studentSubmissions");
   });
 
-  it("attaches the uploaded Diana file before calling turnIn", async () => {
+  it("attaches the uploaded Tutoring Academy file before calling turnIn", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(response({
         studentSubmissions: [{

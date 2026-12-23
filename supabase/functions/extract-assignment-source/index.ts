@@ -356,7 +356,7 @@ Deno.serve(withStudentSecurity("extract-assignment-source", async (req) => {
     if (serviceClient && sourceForFailure) {
       await serviceClient.from("assignment_sources").update({
         import_status: "failed",
-        error_message: "Diana could not read this file.",
+        error_message: "Tutoring Academy could not read this file.",
         updated_at: new Date().toISOString(),
       }).eq("id", sourceForFailure.id).eq(
         "owner_id",
@@ -370,7 +370,7 @@ Deno.serve(withStudentSecurity("extract-assignment-source", async (req) => {
     }
     return json({
       error:
-        "Diana could not read that file yet. Try a clearer image or a smaller PDF.",
+        "Tutoring Academy could not read that file yet. Try a clearer image or a smaller PDF.",
     }, 422);
   }
 }));

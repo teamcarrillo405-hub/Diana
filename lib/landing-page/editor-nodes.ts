@@ -32,7 +32,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
     movable: false,
     resizable: false,
   }),
-  node({ id: "hero.logo", label: "Diana logo", section: "Welcome", fields: [] }),
+  node({ id: "hero.logo", label: "Tutoring Academy logo", section: "Welcome", fields: [] }),
   node({
     id: "hero.title",
     label: "Hero title",
@@ -63,7 +63,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
     section: "Welcome",
     fields: [{ label: "Label", path: ["onboarding", "hero", "cta"] }],
   }),
-  node({ id: "education.logo", label: "Diana logo", section: "Education", fields: [] }),
+  node({ id: "education.logo", label: "Tutoring Academy logo", section: "Education", fields: [] }),
   node({
     id: "education.heading",
     label: "Education heading",
@@ -142,7 +142,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
     section: "Education",
     fields: [{ label: "Label", path: ["onboarding", "education", "cta"] }],
   }),
-  node({ id: "challenge.logo", label: "Diana logo", section: "Challenge", fields: [] }),
+  node({ id: "challenge.logo", label: "Tutoring Academy logo", section: "Challenge", fields: [] }),
   node({
     id: "challenge.heading",
     label: "Challenge heading",
@@ -186,7 +186,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
     section: "Challenge",
     fields: [{ label: "Label", path: ["onboarding", "challenge", "cta"] }],
   }),
-  node({ id: "schedule.logo", label: "Diana logo", section: "Schedule", fields: [] }),
+  node({ id: "schedule.logo", label: "Tutoring Academy logo", section: "Schedule", fields: [] }),
   node({
     id: "schedule.heading",
     label: "Schedule heading",
@@ -229,7 +229,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
     section: "Schedule",
     fields: [{ label: "Label", path: ["onboarding", "schedule", "cta"] }],
   }),
-  node({ id: "community.logo", label: "Diana logo", section: "Community", fields: [] }),
+  node({ id: "community.logo", label: "Tutoring Academy logo", section: "Community", fields: [] }),
   node({
     id: "community.heading",
     label: "Community heading",
@@ -304,7 +304,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
       },
     ],
   }),
-  node({ id: "standard.logo", label: "Diana logo", section: "Account", fields: [] }),
+  node({ id: "standard.logo", label: "Tutoring Academy logo", section: "Account", fields: [] }),
   node({
     id: "standard.heading",
     label: "Account heading",
@@ -338,7 +338,7 @@ export const LANDING_EDITOR_NODES: readonly LandingEditorNodeDefinition[] = [
   ),
   node({
     id: "standard.access",
-    label: "Diana access option",
+    label: "Tutoring Academy access option",
     section: "Account",
     fields: [
       { label: "Title", path: ["standard", "accessTitle"] },

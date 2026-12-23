@@ -18,7 +18,7 @@ Deno.test("production CORS fails closed without configured origins", async () =>
   assert(response.headers.get("Vary") === "Origin", "Vary: Origin missing");
 });
 
-Deno.test("configured CORS reflects only an allowlisted Diana origin", async () => {
+Deno.test("configured CORS reflects only an allowlisted Tutoring Academy origin", async () => {
   const env = (name: string) => name === "DIANA_ALLOWED_ORIGINS"
     ? "https://diana.example,https://app.diana.example"
     : name === "DIANA_ENV" ? "production" : undefined;
@@ -46,7 +46,7 @@ Deno.test("optional preview suffix allows only HTTPS diana Vercel preview hosts"
     configuredDianaPreviewHostSuffix(env) === "-teamcarrillo405-hubs-projects.vercel.app",
     "preview suffix was not configured",
   );
-  assert(isAllowedDianaOrigin(allowedOrigin, env), "Diana preview was blocked");
+  assert(isAllowedDianaOrigin(allowedOrigin, env), "Tutoring Academy preview was blocked");
 
   for (const origin of [
     "http://diana-canary-git-main-teamcarrillo405-hubs-projects.vercel.app",
@@ -65,10 +65,10 @@ Deno.test("optional preview suffix allows only HTTPS diana Vercel preview hosts"
     method: "POST",
     headers: { Origin: allowedOrigin },
   }));
-  assert(allowed.status === 200, "valid Diana preview request was blocked");
+  assert(allowed.status === 200, "valid Tutoring Academy preview request was blocked");
   assert(
     allowed.headers.get("Access-Control-Allow-Origin") === allowedOrigin,
-    "valid Diana preview origin was not reflected",
+    "valid Tutoring Academy preview origin was not reflected",
   );
 });
 

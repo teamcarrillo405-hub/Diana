@@ -268,7 +268,7 @@ export function ReviewSession({
       <footer className="sd-flashcard-review-footer">
         <div className="sd-flashcard-tip">
           <div>
-            <strong>Diana tip</strong>
+            <strong>Tutor tip</strong>
             <p>{flipped ? "Choose the rating that matches your recall." : "Answer once before you reveal the back."}</p>
           </div>
           <DianaMascotMark decorative />

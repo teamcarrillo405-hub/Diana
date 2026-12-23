@@ -250,7 +250,7 @@ export function LmsConnections({
               <article className="sd-lms-course" key={course.id} style={{ "--course-color": course.color ?? (index % 2 ? "#ff79da" : "#74c0ff") } as CSSProperties}>
                 <CourseIcon index={index} />
                 <h3>{course.name}</h3>
-                <p>Saved in Diana</p>
+                <p>Saved in Tutoring Academy</p>
               </article>
             ))}
           </div>

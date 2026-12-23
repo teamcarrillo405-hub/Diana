@@ -50,10 +50,10 @@ export async function POST(request: Request) {
 
         if (!bufferedResponse.ok || !completeEnvelope) {
           const error = providerState?.visible
-            ? providerState.message ?? "Diana was interrupted before the reply finished."
+            ? providerState.message ?? "Tutoring Academy was interrupted before the reply finished."
             : !payload.ok
               ? payload.error
-              : "Diana could not verify the tutor response envelope. Please try again.";
+              : "Tutoring Academy could not verify the tutor response envelope. Please try again.";
           if (
             bufferedResponse.status === 429 ||
             bufferedResponse.status >= 500 ||
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
         if(abort.signal.aborted) return;
         controller.enqueue(encodeEvent({
           type: "retryable_error",
-          error: "Diana was interrupted before the reply finished. Your message is still here.",
+          error: "Tutoring Academy was interrupted before the reply finished. Your message is still here.",
         }));
       } finally {
         request.signal.removeEventListener("abort",onAbort);

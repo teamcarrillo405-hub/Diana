@@ -59,12 +59,12 @@ describe("submitted work viewer", () => {
     const receipt = screen.getByRole("link", { name: "Back to submission" });
     expect(new URL(receipt.getAttribute("href")!, "https://diana.test").searchParams.get("calendarReturn")).toBe(calendarReturn);
   });
-  it("shows a pre-hand-in Diana copy with a read-only download", async () => {
+  it("shows a pre-hand-in Tutoring Academy copy with a read-only download", async () => {
     await renderWork({
       copy: { kind: "file", id: fileId, filename: "identity-quote-response.pdf", mimeType: "application/pdf", source: "diana" },
     });
-    expect(screen.getByRole("heading", { name: "Diana’s saved copy" })).toBeTruthy();
-    expect(screen.getByText("Diana saved this copy before you recorded the hand-in.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Tutoring Academy’s saved copy" })).toBeTruthy();
+    expect(screen.getByText("Tutoring Academy saved this copy before you recorded the hand-in.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Download PDF" })).toHaveAttribute("href", `/api/assignments/${assignmentId}/submitted-file/${fileId}`);
     expect(screen.getByLabelText("Saved PDF")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Back to submission" })).toHaveAttribute("href", `/assignments/${assignmentId}/submit`);
@@ -73,7 +73,7 @@ describe("submitted work viewer", () => {
 
   it("offers the school destination when older work has no verified copy", async () => {
     await renderWork({ provider: "Canvas" });
-    expect(screen.getByText("Diana has no saved copy for this hand-in.")).toBeTruthy();
+    expect(screen.getByText("Tutoring Academy has no saved copy for this hand-in.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open school assignment" })).toHaveAttribute("href", "https://class.example/assignment");
     expect(screen.queryByRole("link", { name: "Download PDF" })).toBeNull();
   });

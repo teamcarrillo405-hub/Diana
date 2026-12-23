@@ -55,7 +55,7 @@ export function resolveDianaHomeworkTrust(input: {
       schoolPolicyDormant: productTier === "direct_to_student",
       allowed: false,
       rules: TRUST_RULES,
-      reason: "The student has not enabled Diana AI help.",
+      reason: "The student has not enabled Tutoring Academy AI help.",
     };
   }
 
@@ -79,7 +79,7 @@ export function resolveDianaHomeworkTrust(input: {
     schoolPolicyDormant: true,
     allowed: true,
     rules: TRUST_RULES,
-    reason: "Direct-to-student homework uses Diana Trust Rules instead of school AI policy gates.",
+    reason: "Direct-to-student homework uses Tutoring Academy Trust Rules instead of school AI policy gates.",
   };
 }
 

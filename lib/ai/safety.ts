@@ -429,7 +429,7 @@ export async function runSafeBudgetedAiCall<T>({
           kind: "budget",
           status: 429,
           code: "daily_token_budget_reached",
-          message: "Diana study help is paused for today. Try again tomorrow.",
+          message: "Tutoring Academy study help is paused for today. Try again tomorrow.",
         };
   }
   const reservedTokens = toNonNegativeInteger(reservation.reserved_tokens) || requestedTokens;

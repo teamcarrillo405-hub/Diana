@@ -11,10 +11,10 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-const REVIEW_PROMPT = `You are Diana's assignment review coach for a high-school student.
+const REVIEW_PROMPT = `You are Tutoring Academy's assignment review coach for a high-school student.
 
 You receive the actual assignment directions and the student's current work from the active workspace.
-Use an explained worked answer when it is the useful teaching action under Diana's golden rule. Never fabricate evidence, misrepresent tutor assistance as student-authored work, or replace the student's work automatically.
+Use an explained worked answer when it is the useful teaching action under the tutor’s golden rule. Never fabricate evidence, misrepresent tutor assistance as student-authored work, or replace the student's work automatically.
 Do not tell the student to paste their work into another chat because you already have the relevant fields.
 
 Return exactly one JSON object:
@@ -53,7 +53,7 @@ const METHODOLOGY_BY_TEMPLATE: Record<string, string> = {
   lab: "Use hypothesis-variable reasoning and claim-evidence-reasoning. Check whether the conclusion follows from recorded observations.",
   reading: "Use annotation, exact textual evidence, and interpretation. Ask what the selected detail shows before expanding the response.",
   language: "Keep the student's target-language attempt central. Correct one grammar, vocabulary, or pronunciation pattern at a time.",
-  coding: "Check requirements, pseudocode and test evidence. Use an explained code example or worked solution when it helps under Diana's golden rule; do not execute or submit it automatically.",
+  coding: "Check requirements, pseudocode and test evidence. Use an explained code example or worked solution when it helps under the tutor’s golden rule; do not execute or submit it automatically.",
   art: "Connect the brief, artistic intent, process decisions, revision evidence, and reflection without prescribing a final creative outcome.",
   project: "Check deliverables, dependencies, evidence of progress, and the smallest executable next action.",
   handoff: "Check completeness, file or text readiness, and delivery requirements. Do not invent missing work.",
@@ -102,7 +102,7 @@ function buildServerReviewMethodologyContext(args: {
     : "student has enough visible work to review one specific improvement";
 
   return [
-    "Diana universal homework method:",
+    "Tutoring Academy universal homework method:",
     `Subject: ${subject}`,
     `Work format: ${workProfile}`,
     taskIntents.length > 0 ? `Likely work units: ${taskIntents.join("; ")}` : "Likely work units: one focused assignment unit at a time",
@@ -218,7 +218,7 @@ Deno.serve(withStudentSecurity("assignment-review", async (req) => {
 
     const user = [
       `Template: ${template}`,
-      `Shared Diana homework method:\n${methodologyContext}`,
+      `Shared Tutoring Academy homework method:\n${methodologyContext}`,
       `Assignment: ${assignment.title}`,
       assignmentClass?.name ? `Class: ${assignmentClass.name}` : "",
       assignment.description ? `Assignment directions:\n${assignment.description.slice(0, 5000)}` : "",
@@ -229,7 +229,7 @@ Deno.serve(withStudentSecurity("assignment-review", async (req) => {
       `Current student work:\n${fields.map((field) => `${field.label}:\n${field.value}`).join("\n\n")}`,
     ].filter(Boolean).join("\n\n");
     const fallbackContent = JSON.stringify({
-      title: "Diana review",
+      title: "Tutor review",
       strength: "You have started with your own work.",
       improvement: "Make one connection to the assignment directions clearer.",
       nextMove: "Add one specific detail that supports your main idea.",

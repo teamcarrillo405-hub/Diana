@@ -16,7 +16,7 @@ test("desktop landing delivers the cinematic proof within the approved pacing bu
   await page.mouse.move(24, 24);
   await expect.poll(() => page.evaluate(() => Boolean(window.__dianaComposition?.ready))).toBe(true);
 
-  await expect(page.getByRole("link", { name: "Diana, home" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Tutoring Academy, home" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Join Waitlist" })).toBeVisible();
   await expect(page.getByText("See what needs your attention.", { exact: false })).toBeVisible();

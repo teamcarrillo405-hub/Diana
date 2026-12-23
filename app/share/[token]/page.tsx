@@ -81,7 +81,7 @@ export default async function SharePage({
 }
 
 function NotActive() {
-  return <DianaRecoveryScreen eyebrow="Private report" title="Link unavailable" message="This link may have expired or been turned off. Ask the student for a new link." backHref="/" backLabel="Diana home" />;
+  return <DianaRecoveryScreen eyebrow="Private report" title="Link unavailable" message="This link may have expired or been turned off. Ask the student for a new link." backHref="/" backLabel="Tutoring Academy home" />;
 }
 
 async function buildParentSummary(

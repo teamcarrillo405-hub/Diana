@@ -84,13 +84,13 @@ function realtimeFailureMessage(error: unknown): string {
     return "Microphone permission was not allowed. Check browser and Windows microphone permissions, then retry.";
   }
   const message = error instanceof Error ? error.message : "";
-  if (message === "realtime_model_unavailable") return "Voice Diana is not enabled for this OpenAI project yet. Your typed chat is still ready.";
-  if (message === "realtime_rate_limited") return "Voice Diana is busy right now. Wait a moment, then retry.";
-  if (message === "realtime_provider_unavailable") return "Voice Diana is temporarily unavailable. Your typed chat is still ready.";
-  if (message === "realtime_offer_rejected") return "Voice Diana could not finish the live connection. Retry once, or use dictation instead.";
+  if (message === "realtime_model_unavailable") return "Voice tutor is not enabled for this OpenAI project yet. Your typed chat is still ready.";
+  if (message === "realtime_rate_limited") return "Voice tutor is busy right now. Wait a moment, then retry.";
+  if (message === "realtime_provider_unavailable") return "Voice tutor is temporarily unavailable. Your typed chat is still ready.";
+  if (message === "realtime_offer_rejected") return "Voice tutor could not finish the live connection. Retry once, or use dictation instead.";
   if (message === "microphone_permission_pending") return "Microphone permission is still waiting. Choose Allow in your browser, then retry.";
-  if (message.startsWith("Voice Diana") || message.startsWith("Sign in") || message.startsWith("Assignment not found")) return message;
-  return "Live voice could not reach Diana right now. Retry once, or keep working in typed chat.";
+  if (message.startsWith("Voice tutor") || message.startsWith("Sign in") || message.startsWith("Assignment not found")) return message;
+  return "Live voice could not reach Tutoring Academy right now. Retry once, or keep working in typed chat.";
 }
 
 function iceGatheringComplete(connection: RTCPeerConnection): Promise<void> {
@@ -198,14 +198,14 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
     const controller = new AbortController();
     toolControllersRef.current.add(controller);
     setPhase("thinking");
-    setStatus(event.name === "show_homework_demo" ? "Diana is preparing a demonstration in your conversation." : "Diana is working through that question.");
+    setStatus(event.name === "show_homework_demo" ? "Tutoring Academy is preparing a demonstration in your conversation." : "Your tutor is working through that question.");
 
     let output: string;
     try {
       const parsed = JSON.parse(event.arguments || "{}") as Record<string, unknown>;
       const question = typeof parsed.question === "string" ? parsed.question.trim().slice(0, 1000) : "";
       const reason = typeof parsed.reason === "string" ? parsed.reason.trim().slice(0, 240) : "";
-      if (!question) throw new Error("Diana did not receive the full question.");
+      if (!question) throw new Error("Tutoring Academy did not receive the full question.");
       const current = propsRef.current;
       const isDemonstration = event.name === "show_homework_demo";
       if (isDemonstration && !session.onTeachingResponse) throw new Error("Open the assignment conversation to view a demonstration.");
@@ -225,19 +225,19 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
       if (isDemonstration) {
         const payload = await response.json().catch(() => null) as StudyBuddyRouteSuccess | { ok?: false; error?: string } | null;
         if (!response.ok || !payload?.ok || !payload.response || !parseTutorResponseEvidence(payload.evidence) || !parseVisibleTutorProviderState(payload.providerState)) {
-          throw new Error(payload && "error" in payload && payload.error || "Diana could not prepare the demonstration.");
+          throw new Error(payload && "error" in payload && payload.error || "Tutoring Academy could not prepare the demonstration.");
         }
         if (controller.signal.aborted || channel !== dataChannelRef.current) return;
         session.onTeachingResponse?.({ ...payload, turnId: `voice:${session.id}:demo:${callId}`, sessionId: session.id, sequence: itemSequence(session, `demo:${callId}`), sessionStartedAt: session.startedAt });
         output = JSON.stringify({ ok: true, displayedInConversation: true, explanation: payload.response.main, steps: payload.response.steps, nextStudentPrompt: payload.response.nextStudentPrompt, teachingBlocks: payload.response.teachingBlocks });
       } else {
         const payload = await response.json().catch(() => ({} as RealtimeReasonResponse)) as RealtimeReasonResponse;
-        if (!response.ok || !payload.ok || !payload.answer) throw new Error(payload.error || "Diana could not complete the deeper explanation.");
+        if (!response.ok || !payload.ok || !payload.answer) throw new Error(payload.error || "Tutoring Academy could not complete the deeper explanation.");
         output = JSON.stringify({ ok: true, answer: payload.answer });
       }
     } catch (error) {
       if (controller.signal.aborted) return;
-      output = JSON.stringify({ ok: false, error: error instanceof Error ? error.message : "Diana could not complete the explanation." });
+      output = JSON.stringify({ ok: false, error: error instanceof Error ? error.message : "Tutoring Academy could not complete the explanation." });
     } finally {
       toolControllersRef.current.delete(controller);
     }
@@ -282,8 +282,8 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
       setStatus("Listening.");
       return;
     }
-    if (event.type === "response.created") { setPhase("thinking"); setStatus("Diana is thinking."); return; }
-    if (event.type === "response.output_audio.delta" || event.type === "response.audio.delta") { setPhase("speaking"); setStatus("Diana is speaking."); return; }
+    if (event.type === "response.created") { setPhase("thinking"); setStatus("Your tutor is thinking."); return; }
+    if (event.type === "response.output_audio.delta" || event.type === "response.audio.delta") { setPhase("speaking"); setStatus("Your tutor is speaking."); return; }
     if (event.type === "response.done") {
       if (event.response?.status === "cancelled" || event.response?.status === "incomplete") flushInterrupted();
       setPhase("listening");
@@ -313,7 +313,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
   const startVoice = useCallback(async (reconnecting = false) => {
     if (disabled && !reconnecting) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") { setPhase("retry"); setStatus("Live voice is not available in this browser."); return; }
-    if (!window.isSecureContext) { setPhase("retry"); setStatus("Live voice needs a secure app connection. Refresh Diana, then try again."); return; }
+    if (!window.isSecureContext) { setPhase("retry"); setStatus("Live voice needs a secure app connection. Refresh Tutoring Academy, then try again."); return; }
     const generation = ++generationRef.current;
     intentionalStopRef.current = false;
     flushInterrupted();

@@ -18,7 +18,7 @@ export function DianaDevice({
   return (
     <div className={`diana-device ${compact ? "diana-device-compact" : ""} ${className}`} data-signal-device>
       <div className="diana-device-topbar">
-        <span>Diana Signal</span>
+        <span>Tutoring Academy Signal</span>
         <span>student controlled</span>
       </div>
 

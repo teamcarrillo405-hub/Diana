@@ -258,7 +258,7 @@ export async function emailAiHistoryExport(): Promise<AiHistoryEmailResult> {
   const endDate = new Date().toISOString().slice(0, 10);
   const email = await sendEmail({
     to: user.email,
-    subject: "Your Diana AI activity export",
+    subject: "Your Tutoring Academy AI activity export",
     html: `<p>Your AI activity from the last ${AI_HISTORY_EXPORT_DAYS} days is attached.</p>`,
     text: `Your AI activity from the last ${AI_HISTORY_EXPORT_DAYS} days is attached.`,
     attachments: [{

@@ -39,7 +39,7 @@ export type OpenAIHomeworkResult<T> =
   | { ok: true; value: T; model: string; tokens: number; rawContent: string }
   | { ok: false; error: string; guard?: AiGuardFailure };
 
-const UNVERIFIED_PROVIDER_OUTPUT = "Diana could not verify the AI response. Try again.";
+const UNVERIFIED_PROVIDER_OUTPUT = "Tutoring Academy could not verify the AI response. Try again.";
 
 export function selectOpenAIHomeworkQuality(input: {
   task: OpenAIHomeworkTask;

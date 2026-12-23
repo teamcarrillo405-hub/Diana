@@ -280,7 +280,7 @@ describe("server assignment homework kernel", () => {
       visibleWork: "Thesis draft: Nixon changed public trust in government.",
       maxChars: 20_000,
     });
-    expect(context).toContain("Diana universal homework method");
+    expect(context).toContain("Tutoring Academy universal homework method");
     expect(context).toContain("Subject profile: social studies");
     expect(context).toContain("Nixon source packet, page 2");
     expect(context).toContain("Course rubric: History essay rubric");

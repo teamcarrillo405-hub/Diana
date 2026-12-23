@@ -87,7 +87,7 @@ describe("signed assignment media upload authorization", () => {
   it("retains a failed extraction source and retries that same source without another upload", async () => {
     const sourceId = "88888888-8888-4888-8888-888888888888";
     const invoke = vi.fn()
-      .mockResolvedValueOnce({ data: { error: "Diana could not read that file yet." }, error: null })
+      .mockResolvedValueOnce({ data: { error: "Tutoring Academy could not read that file yet." }, error: null })
       .mockResolvedValueOnce({ data: { ok: true, status: "partial" }, error: null });
     const clients = attachmentSourceClient({ sourceId, invoke });
     const formData = new FormData();
@@ -99,7 +99,7 @@ describe("signed assignment media upload authorization", () => {
 
     expect(added).toEqual({
       ok: false,
-      error: "Diana could not read that file yet.",
+      error: "Tutoring Academy could not read that file yet.",
       source: { id: sourceId, title: "worksheet.pdf", mimeType: "application/pdf" },
       extractionStatus: "failed",
     });
@@ -272,7 +272,7 @@ describe("signed assignment media upload authorization", () => {
 
     const result = await initiateAssignmentMediaUpload(input);
 
-    expect(result).toEqual({ ok: false, error: "Diana could not prepare this private upload. Try again." });
+    expect(result).toEqual({ ok: false, error: "Tutoring Academy could not prepare this private upload. Try again." });
     expect(result).not.toHaveProperty("token");
     expect(rpc).toHaveBeenCalledWith("discard_assignment_media_upload", expect.objectContaining({
       p_assignment_id: ASSIGNMENT_ID,

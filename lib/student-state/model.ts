@@ -176,10 +176,10 @@ export function buildHelpOwnershipMeter(input: {
     aiContribution,
     studentActionRequired,
     finalWorkProtection: input.aiPolicy === "green"
-      ? "Diana can guide, quiz, and organize, but final wording and final answers stay student-made."
+      ? "Tutoring Academy can guide, quiz, and organize, but final wording and final answers stay student-made."
       : input.aiPolicy === "yellow"
-        ? "This class allows scaffolding only, so Diana keeps work as prompts, checks, and organization."
-        : "Diana is staying with organization, reading access, and student-authored work.",
+        ? "This class allows scaffolding only, so your tutor keeps work as prompts, checks, and organization."
+        : "Tutoring Academy is staying with organization, reading access, and student-authored work.",
   };
 }
 
@@ -236,9 +236,9 @@ function studentActionFor(intensity: SupportIntensity, recall: RecallSummary | n
     return "Try one source-anchored recall item before opening another explanation.";
   }
   if (intensity === "one_move" || intensity === "recovery") return "Complete one visible academic move, then choose whether to ask for the next step.";
-  if (intensity === "scaffolded") return "Write the next line, claim, marked sentence, or known value before Diana adds more help.";
-  if (intensity === "guided") return "Answer Diana's first question or edit the suggested card before continuing.";
-  return "Use Diana to organize the work, then keep the final response in your own words.";
+  if (intensity === "scaffolded") return "Write the next line, claim, marked sentence, or known value before Tutoring Academy adds more help.";
+  if (intensity === "guided") return "Answer Tutoring Academy's first question or edit the suggested card before continuing.";
+  return "Use Tutoring Academy to organize the work, then keep the final response in your own words.";
 }
 
 function rulePathFor(input: {

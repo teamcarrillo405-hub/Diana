@@ -43,7 +43,7 @@ export function buildAuthorshipReceipt(input: {
     studentActionRequired: studentActions[0] ?? "Keep final assignment work student-made.",
     shareSummary: [
       sourceAnchors.length > 0 ? `${sourceAnchors.length} source anchors` : "Source requested before more help",
-      `${dianaActions.length} Diana support actions`,
+      `${dianaActions.length} Tutoring Academy support actions`,
       `${studentActions.length} student-owned actions`,
       "readiness private",
     ].join(" | "),
@@ -75,5 +75,5 @@ function teacherSafeSummaryFor(
   const sourcePart = sourceAnchors.length > 0
     ? `${sourceAnchors.length} source-backed study items`
     : "source-backed support requested";
-  return `${sourcePart}; ${dianaActions.length} Diana support moves; ${studentActions.length} student-owned moves; readiness details withheld.`;
+  return `${sourcePart}; ${dianaActions.length} Tutoring Academy support moves; ${studentActions.length} student-owned moves; readiness details withheld.`;
 }

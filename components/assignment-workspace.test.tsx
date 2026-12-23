@@ -53,7 +53,7 @@ vi.mock("@/components/assignment-plan-panel", () => ({ AssignmentPlanPanel: () =
 vi.mock("@/components/assignment-review-panel", () => ({
   AssignmentReviewPanel: (props: Record<string, unknown>) => {
     mocks.reviewPanelProps(props);
-    return <aside aria-label="Ask Diana" id="ask-diana" tabIndex={-1}><textarea id="assignment-diana-question" aria-label="Message Diana" /></aside>;
+    return <aside aria-label="Ask your tutor" id="ask-diana" tabIndex={-1}><textarea id="assignment-diana-question" aria-label="Message your tutor" /></aside>;
   },
 }));
 vi.mock("@/components/screen-design/student-bottom-nav", () => ({ StudentBottomNav: () => null }));
@@ -122,7 +122,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.getByRole("link", { name: "Class materials" })).toHaveAttribute("href", `/classes/${classId}?materials=1&work=${assignmentId}`);
     const paper = screen.getByRole("textbox", { name: "Your draft" });
     expect(paper).toHaveValue("Existing draft");
-    const diana = screen.getByRole("complementary", { name: "Ask Diana" });
+    const diana = screen.getByRole("complementary", { name: "Ask your tutor" });
     expect(screen.getByRole("region", { name: "Current section" }).compareDocumentPosition(diana) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(diana.compareDocumentPosition(paper) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
@@ -145,8 +145,8 @@ describe("AssignmentWorkspace reliability", () => {
     }]} />);
     expect(screen.getByLabelText("Show your work")).toHaveValue("");
     expect(screen.queryByRole("region", { name: "Primary problem tool" })).toBeNull();
-    fireEvent.click(screen.getByRole("link", { name: "Ask Diana for help" }));
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message Diana" }));
+    fireEvent.click(screen.getByRole("link", { name: "Ask your tutor for help" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message your tutor" }));
     expect(mocks.reviewPanelProps.mock.calls.at(-1)?.[0]).toMatchObject({ mathReviewSignal: 0 });
   });
 
@@ -192,7 +192,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(mocks.prepareAssignmentReview).not.toHaveBeenCalled();
   });
 
-  it("uses the Algebra shell and the persistent Diana thread for a writing unit", () => {
+  it("uses the Algebra shell and the persistent Tutoring Academy thread for a writing unit", () => {
     render(<AssignmentWorkspace {...baseProps} initialProblems={[{
       id: "99999999-9999-4999-8999-999999999999",
       problemNumber: 1,
@@ -227,7 +227,7 @@ describe("AssignmentWorkspace reliability", () => {
   it("keeps method, optional plan, and study controls out from below work", () => {
     render(<AssignmentWorkspace {...baseProps} />);
 
-    expect(screen.queryByText("Diana picked this format")).toBeNull();
+    expect(screen.queryByText("Tutoring Academy picked this format")).toBeNull();
     expect(screen.queryByText("Optional plan")).toBeNull();
     expect(screen.queryByText("Study this assignment")).toBeNull();
     expect(screen.queryByText("Change work format")).toBeNull();
@@ -299,7 +299,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(details?.hasAttribute("open")).toBe(false);
     details?.setAttribute("open", "");
     expect(screen.getByRole("link", { name: "Open source: Algebra worksheet" })).toHaveAttribute("href", `/api/materials/source?assignmentId=${assignmentId}&sourceId=66666666-6666-4666-8666-666666666666`);
-    expect(screen.queryByText("Diana picked this format")).toBeNull();
+    expect(screen.queryByText("Tutoring Academy picked this format")).toBeNull();
     expect(screen.queryByText("Study this assignment")).toBeNull();
   });
 
@@ -678,7 +678,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.getByLabelText("Workspace menu").textContent).toContain("Done");
     fireEvent.change(screen.getByLabelText("Show your work"), { target: { value: "x = 5, checked" } });
     expect(screen.getByLabelText("Workspace menu").textContent).toContain("Current");
-    expect(screen.getByRole("button", { name: "Review with Diana" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Review with your tutor" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull();
   });
 
@@ -814,29 +814,29 @@ describe("AssignmentWorkspace reliability", () => {
     expect(inkCall?.[0].patch.workInk).toContain("stroke-b");
     expect(screen.getByLabelText("Show your work")).toHaveValue("Subtract 4 from both sides.");
   });
-  it("shows refreshed saved Diana examples only for the active problem and keeps the student's draft", async () => {
+  it("shows refreshed saved tutor examples only for the active problem and keeps the student's draft", async () => {
     const firstId="22222222-2222-4222-8222-222222222222";
     const secondId="33333333-3333-4333-8333-333333333333";
     const profile=resolveAssignmentProfile({kind:"problem_set",className:"Algebra I",title:"Equations"});
     const problems=[{id:firstId,problemNumber:1,problemText:"Solve x + 4 = 9",studentWork:{work:"Keep my own working."}},{id:secondId,problemNumber:2,problemText:"Solve 2x = 12",studentWork:{}}];
-    const savedBlock=(problemId:string,title:string):AssignmentArtifactBlockInput=>({key:`diana-example-${problemId}`,type:"data_table",capability:"data_lab",label:`Diana example: ${title}`,content:{originProblemId:problemId,studentConfirmed:true,tutorExample:true,authoredBy:"Diana",tutorTeachingBlock:{schemaVersion:1,id:`table-${problemId}`,kind:"table",title,description:"Given values for this problem.",columns:["x","y"],rows:[["1","2"]]}}});
+    const savedBlock=(problemId:string,title:string):AssignmentArtifactBlockInput=>({key:`diana-example-${problemId}`,type:"data_table",capability:"data_lab",label:`Tutor example: ${title}`,content:{originProblemId:problemId,studentConfirmed:true,tutorExample:true,authoredBy:"Diana",tutorTeachingBlock:{schemaVersion:1,id:`table-${problemId}`,kind:"table",title,description:"Given values for this problem.",columns:["x","y"],rows:[["1","2"]]}}});
     const first=savedBlock(firstId,"First problem values"), second=savedBlock(secondId,"Second problem values");
     const malformed={...savedBlock(firstId,"Malformed example"),key:"malformed",content:{...first.content,tutorTeachingBlock:{kind:"table",rows:"malformed"}}};
     const props={...baseProps,kind:"problem_set" as const,initialMode:"math" as const,assignmentProfile:profile,initialProblems:problems};
     const {rerender}=render(<AssignmentWorkspace {...props} initialArtifactBlocks={[second,malformed]}/>);
-    expect(screen.queryByRole("region",{name:"Saved Diana examples"})).toBeNull();
+    expect(screen.queryByRole("region",{name:"Saved tutor examples"})).toBeNull();
     const callback=mocks.reviewPanelProps.mock.calls.at(-1)?.[0].onExampleSaved as ()=>void;
     act(()=>callback());
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
     rerender(<AssignmentWorkspace {...props} initialArtifactBlocks={[first,second,malformed]}/>);
-    const saved=screen.getByRole("region",{name:"Saved Diana examples"});
+    const saved=screen.getByRole("region",{name:"Saved tutor examples"});
     expect(saved.textContent).toContain("First problem values");
     expect(saved.textContent).not.toContain("Second problem values");
     expect(saved.textContent).not.toContain("Malformed example");
     expect(screen.getByLabelText("Show your work")).toHaveValue("Keep my own working.");
     fireEvent.click(screen.getByRole("button",{name:/^Problem 2/}));
-    await waitFor(()=>expect(screen.getByRole("region",{name:"Saved Diana examples"}).textContent).toContain("Second problem values"));
-    expect(screen.getByRole("region",{name:"Saved Diana examples"}).textContent).not.toContain("First problem values");
+    await waitFor(()=>expect(screen.getByRole("region",{name:"Saved tutor examples"}).textContent).toContain("Second problem values"));
+    expect(screen.getByRole("region",{name:"Saved tutor examples"}).textContent).not.toContain("First problem values");
   });
 
   it("opens selected tools in the main area and retains editor work when switching or closing",async()=>{

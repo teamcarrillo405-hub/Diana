@@ -158,7 +158,7 @@ function buildStudyArtifactFallback({
     ],
     nextSteps: ["Choose one source detail.", "Write one short recall response.", "Check your response against the source."],
     trustNote: "This scaffold stays anchored to the material you provided.",
-    authorshipReceipt: "Diana organized a review scaffold. The student supplies and checks the learning responses.",
+    authorshipReceipt: "Tutoring Academy organized a review scaffold. The student supplies and checks the learning responses.",
     practiceSettings: {
       questionCount: safeQuestionCount,
       difficulty: "standard",
@@ -221,7 +221,7 @@ function buildStudyArtifactFallback({
       finalWorkProtected: true,
       refusalRedirectLogged: false,
       sensitiveDataExcluded: true,
-      teacherSafeSummary: "Diana organized source-based review prompts without creating final assignment work.",
+      teacherSafeSummary: "Tutoring Academy organized source-based review prompts without creating final assignment work.",
       studentActionRequired: "The student writes and checks every learning response.",
       shareSummary: "Source-based study scaffold created. Student responses remain student-authored.",
     },
@@ -300,7 +300,7 @@ Deno.serve(withStudentSecurity("study-artifacts", async (req: Request) => {
       `Source type: ${sourceType}`,
       `Source title: ${sourceTitle}`,
       requestedQuestionCount ? `Requested quiz length: exactly ${requestedQuestionCount} questions.` : "",
-      homeworkContext ? `Diana assignment understanding:\n${homeworkContext}` : "",
+      homeworkContext ? `Tutoring Academy assignment understanding:\n${homeworkContext}` : "",
       classContext ? `Class context:\n${classContext}` : "",
       `Source material:\n${sourceText}`,
     ].filter(Boolean).join("\n\n");

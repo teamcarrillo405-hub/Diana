@@ -177,13 +177,13 @@ function reasonFor(
   mode: StudyHelperMode,
 ): string {
   if (input.classAiMode === "red") {
-    return "Diana is keeping support to reading, organization, and student-authored work.";
+    return "Tutoring Academy is keeping support to reading, organization, and student-authored work.";
   }
   if (input.focusNextStep || input.supportIntensity === "one_move" || input.supportIntensity === "recovery") {
-    return "Diana is keeping one academic move visible before adding more options.";
+    return "Tutoring Academy is keeping one academic move visible before adding more options.";
   }
   if (input.learnedPreference && mode === input.learnedPreference) {
-    return "This shape has worked for you before, so Diana starts here.";
+    return "This shape has worked for you before, so Tutoring Academy starts here.";
   }
   if (mode === "visual_breakdown") return "This assignment benefits from seeing the pieces before writing or solving.";
   if (mode === "retrieval_quiz") return "This is stronger as active recall than as rereading.";
@@ -222,21 +222,21 @@ function escapeValveFor(mode: StudyHelperMode): string {
 }
 
 function aiPolicyLabel(mode: StudyHelperAiMode): string {
-  if (mode === "red") return "Diana Trust: source-only";
-  if (mode === "yellow") return "Diana Trust: guided support";
-  return "Diana Trust: full study support";
+  if (mode === "red") return "Tutoring Academy Trust: source-only";
+  if (mode === "yellow") return "Tutoring Academy Trust: guided support";
+  return "Tutoring Academy Trust: full study support";
 }
 
 function trustNoteFor(mode: StudyHelperAiMode): string {
-  if (mode === "red") return "Diana will not generate assignment content in this class.";
-  if (mode === "yellow") return "Diana can guide, validate, and organize, but not write final work.";
-  return "Diana can brainstorm and quiz, while authorship stays visible.";
+  if (mode === "red") return "Tutoring Academy will not generate assignment content in this class.";
+  if (mode === "yellow") return "Tutoring Academy can guide, validate, and organize, but not write final work.";
+  return "Tutoring Academy can brainstorm and quiz, while authorship stays visible.";
 }
 
 function adaptNoteFor(intensity?: SupportIntensity | null, focusNextStep?: boolean): string {
   if (focusNextStep || intensity === "one_move" || intensity === "recovery") return "Adapt bar is active: fewer choices and one move at a time.";
-  if (intensity === "scaffolded") return "Adapt bar is active: Diana should add more structure.";
-  if (intensity === "guided") return "Adapt bar is active: Diana should start with a guided first move.";
+  if (intensity === "scaffolded") return "Adapt bar is active: Tutoring Academy should add more structure.";
+  if (intensity === "guided") return "Adapt bar is active: Tutoring Academy should start with a guided first move.";
   return "Adapt bar is ready: body/focus and task signals can change the support level.";
 }
 

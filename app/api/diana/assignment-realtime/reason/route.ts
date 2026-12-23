@@ -81,18 +81,18 @@ async function edgeFailure(error: unknown, data: unknown): Promise<{ status: num
     : {};
   const message = typeof candidate.error === "string" && candidate.error.trim()
     ? candidate.error.trim()
-    : "Diana's deeper explanation is unavailable right now.";
+    : "Tutoring Academy's deeper explanation is unavailable right now.";
   return { status: [400, 401, 403, 422, 429].includes(status) ? status : 503, error: message };
 }
 
 export async function POST(request: Request) {
   const input = normalizeInput(await request.json().catch(() => null));
   if (!input) {
-    return NextResponse.json({ ok: false, error: "Diana needs the active assignment and question." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Tutoring Academy needs the active assignment and question." }, { status: 400 });
   }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ ok: false, error: "Sign in to use Voice Diana." }, { status: 401 });
+  if (!user) return NextResponse.json({ ok: false, error: "Sign in to use Voice tutor." }, { status: 401 });
 
   const kernel = await loadAssignmentHomeworkKernel({
     supabase,

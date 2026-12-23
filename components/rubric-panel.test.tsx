@@ -55,7 +55,7 @@ describe("Rubric Scout", () => {
       "href",
       "/assignments/assignment-one",
     );
-    expect(screen.getByRole("link", { name: "Work on Quantitative precision with Diana" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Work on Quantitative precision with Tutoring Academy" })).toHaveAttribute(
       "href",
       "/study",
     );
@@ -82,7 +82,7 @@ describe("Rubric Scout", () => {
       />,
     );
 
-    expect(screen.queryByRole("link", { name: /with Diana/iu })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /with Tutoring Academy/iu })).not.toBeInTheDocument();
     expect(screen.getByText("Rubric edit form")).toBeInTheDocument();
     expect(screen.getByText("Syllabus edit form")).toBeInTheDocument();
     expect(screen.getByText(/AI help follows this class's yellow policy/iu)).toBeInTheDocument();

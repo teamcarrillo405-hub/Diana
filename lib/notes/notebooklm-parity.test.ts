@@ -5,7 +5,7 @@ import {
 } from "./notebooklm-parity";
 
 describe("NotebookLM parity scoring", () => {
-  it("scores Diana's native notes stack against the NotebookLM-style target", () => {
+  it("scores Tutoring Academy's native notes stack against the NotebookLM-style target", () => {
     const result = scoreNotebookLmParity(dianaCurrentNotebookLmParityEvidence);
 
     expect(result.possible).toBe(100);

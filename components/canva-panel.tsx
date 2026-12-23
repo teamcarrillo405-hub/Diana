@@ -44,7 +44,7 @@ export function CanvaPanel({
         <div>
           <h2 className="text-sm font-semibold">This looks like a design project</h2>
           <p className="text-xs text-muted">
-            Diana can open a draft in your Canva account with a brief built from your rubric and notes:
+            Tutoring Academy can open a draft in your Canva account with a brief built from your rubric and notes:
             you fill it with your own work.
           </p>
         </div>

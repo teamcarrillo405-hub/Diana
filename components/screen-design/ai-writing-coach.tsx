@@ -50,7 +50,7 @@ export function AiWritingCoach({
 
   function requestGuidance() {
     if (!writingAvailable) return;
-    setMessage("Coach Diana is reading your draft...");
+    setMessage("Your tutor is reading your draft...");
     startTransition(async () => {
       const response = await requestWritingCoauthor({
         assignmentId,
@@ -119,7 +119,7 @@ export function AiWritingCoach({
           />
           {suggestion ? (
             <article className="sd-writing-inline-suggestion">
-              <div><Sparkles size={14} aria-hidden="true" /> Diana suggestion</div>
+              <div><Sparkles size={14} aria-hidden="true" /> Tutor suggestion</div>
               <p>{suggestion.text}</p>
               <small>{suggestion.rationale}</small>
               <div className="sd-writing-suggestion-actions">
@@ -138,7 +138,7 @@ export function AiWritingCoach({
           <div className="sd-writing-feedback-title">
             <DianaMascotMark decorative />
             <div>
-              <span>Coach Diana</span>
+              <span>Your tutor</span>
               <h2>Tutor insights</h2>
             </div>
           </div>

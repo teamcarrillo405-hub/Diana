@@ -10,6 +10,6 @@ describe("buildMasteryReportPdf", () => {
     });
     const text = new TextDecoder().decode(pdf);
     expect(text.startsWith("%PDF-1.4")).toBe(true);
-    expect(text).toContain("Diana mastery report");
+    expect(text).toContain("Tutoring Academy mastery report");
   });
 });

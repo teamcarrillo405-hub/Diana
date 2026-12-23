@@ -213,7 +213,7 @@ export function PrivacyDashboard({
             </span>
             <span className="sd-privacy-export-copy">
               <h2>JSON file</h2>
-              <p>Portable copy of your Diana records.</p>
+              <p>Portable copy of your Tutoring Academy records.</p>
             </span>
             <button
               type="button"

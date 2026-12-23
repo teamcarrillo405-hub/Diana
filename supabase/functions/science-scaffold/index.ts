@@ -17,7 +17,7 @@ import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 
 const MODES = new Set(["hypothesis", "lab_report", "method", "formula", "chemistry_balance", "diagram", "frq"]);
 
-const SCIENCE_PROMPT = `You are Diana's science scaffold engine for a high-school student.
+const SCIENCE_PROMPT = `You are Tutoring Academy's science scaffold engine for a high-school student.
 
 Methodology:
 - Hypothesis first. Ask what the student predicts before explaining.

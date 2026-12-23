@@ -285,7 +285,7 @@ export function AssignmentWorkspace({
         {needsSourceConfirmation ? (
           <div className="sd-assignment-source-confirmation" role="status">
             <strong>Confirm source</strong>
-            <p>Diana found imported material that still needs a quick check before Diana relies on it.</p>
+            <p>Your tutor found imported material that still needs a quick check before Tutoring Academy relies on it.</p>
           </div>
         ) : null}
         <AssignmentSourceImporter assignmentId={assignmentId} />
@@ -310,7 +310,7 @@ export function AssignmentWorkspace({
         <a href="#current-problem">Assignment prompt</a>
         {workspaceProblems.length > 0 && <>
           <a href="#assignment-work">Your work</a>
-          <a href="#ask-diana">Ask Diana</a>
+          <a href="#ask-diana">Ask your tutor</a>
         </>}
       </nav>
       <main id="main-content" tabIndex={-1} className="sd-assignment-workspace-main">
@@ -399,8 +399,8 @@ function SavedDianaExamples({ blocks, problemId }: { blocks: readonly Assignment
     return teaching ? [{ key: artifact.key || artifact.id || `saved-example-${index}`, teaching }] : [];
   }), [blocks, problemId]);
   if (!examples.length) return null;
-  return <section className={styles.savedDianaExamples} aria-label="Saved Diana examples">
-    <header><h2>Saved Diana examples</h2><span>{examples.length} saved</span></header>
+  return <section className={styles.savedDianaExamples} aria-label="Saved tutor examples">
+    <header><h2>Saved tutor examples</h2><span>{examples.length} saved</span></header>
     <p>Saved with this part of your work. Check before hand-in.</p>
     {examples.map(({ key, teaching }) => <details key={key} className={styles.savedDianaExample}>
       <summary><span>{teaching.title}</span><ChevronDown size={17} aria-hidden="true" /></summary>
@@ -947,7 +947,7 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
             <section className="sd-assignment-problem-preview" aria-label="Confirm imported problems">
               <div>
                 <strong>Confirm {unitNounPlural}</strong>
-                <p>{previewRequiresConfirmation ? `Check these extracted ${unitNounPlural} before Diana uses them.` : `Review the source ${unitNounPlural} before adding them.`}</p>
+                <p>{previewRequiresConfirmation ? `Check these extracted ${unitNounPlural} before your tutor uses them.` : `Review the source ${unitNounPlural} before adding them.`}</p>
               </div>
               {previewDrafts.map((problem, index) => (
                 <label key={problem.draftId} className="sd-assignment-preview-problem">
@@ -981,12 +981,12 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
               <section id="current-problem" className="sd-assignment-problem-card" aria-label={`Current ${unitNoun}`} tabIndex={-1}>
                 <div className={styles.promptHeader}>
                   <h2 className={`sd-assignment-mode-title ${styles.promptLabel}`} data-compact-duplicate={unitLabel(active) === `${unitNoun[0]?.toUpperCase() ?? "W"}${unitNoun.slice(1)} ${activeIndex + 1}` || undefined}>{unitLabel(active)} <span className={styles.problemPosition}>{activeIndex + 1} of {totalProblems}</span></h2>
-                  <a href="#ask-diana" className={styles.helpLink} aria-label="Ask Diana for help" onClick={(event) => {
+                  <a href="#ask-diana" className={styles.helpLink} aria-label="Ask your tutor for help" onClick={(event) => {
                     event.preventDefault();
                     const target = document.getElementById("assignment-diana-question") ?? document.getElementById("ask-diana");
                     target?.focus();
                     target?.scrollIntoView?.({ block: "center" });
-                  }}><MessageCircle size={18} aria-hidden="true" /> Ask Diana</a>
+                  }}><MessageCircle size={18} aria-hidden="true" /> Ask your tutor</a>
                 </div>
                 <p className="sd-assignment-problem-text">{(needsFirstProblem || (hasTeacherPrompt && !collapseDirections)) && assignmentDirections ? assignmentDirections : active.problemText}</p>
                 {hasTeacherPrompt && !collapseDirections ? <p className={styles.unitCue}>{active.problemText}</p> : null}
@@ -1002,7 +1002,7 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
                   <button type="button" className={styles.promptAction} onClick={openAddProblem}>Add or import {unitNoun}</button>
                 ) : active.unitType === "problem" && (active.source === "assignment_source" || active.source === "photo_scan") ? (
                   <div className="sd-assignment-source-confirmation">
-                    <span>Check this wording against the assignment before Diana treats it as a confirmed source.</span>
+                    <span>Check this wording against the assignment before your tutor treats it as a confirmed source.</span>
                     <button type="button" disabled={problemPending} onClick={confirmActiveProblemText}>I checked the wording</button>
                   </div>
                 ) : null}
@@ -1034,7 +1034,7 @@ function AssignmentWorkspaceShell({ assignmentId, learningSubject, initialProble
               {fullDraft && fullDraftOpen ? (
                 <section id="assignment-work" className={styles.draftOverview} aria-label="Full draft" tabIndex={-1}>
                   <header><h2>Full draft</h2><span role="status">{assignmentDraftLabel(draftState) || (problems.some((problem) => visibleMathWork(problem.studentWork)) ? "Saved draft" : "")}</span></header>
-                  <button type="button" className="sd-assignment-review-action" onClick={reviewCurrentWork} disabled={!work.trim() && !workInk}>Review this {unitNoun} with Diana</button>
+                  <button type="button" className="sd-assignment-review-action" onClick={reviewCurrentWork} disabled={!work.trim() && !workInk}>Review this {unitNoun} with Tutoring Academy</button>
                   {draftState === "retryable_error" ? <div role="alert"><span>{draftError}</span> <button type="button" onClick={() => void flushAllProblems()}>Retry save</button></div> : null}
                   {problems.map((problem, index) => (
                     <label key={problem.id}><span>{unitLabel(problem)}</span>

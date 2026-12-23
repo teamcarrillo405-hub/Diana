@@ -560,10 +560,10 @@ export function RubricPanel({
                       <Link
                         href="/study"
                         className="sd-rubric-help"
-                        aria-label={`Work on ${criterion.title} with Diana`}
+                        aria-label={`Work on ${criterion.title} with Tutoring Academy`}
                       >
                         <MessageCircle size={13} aria-hidden="true" />
-                        Check this with Diana
+                        Check this with your tutor
                       </Link>
                     )}
                   </div>

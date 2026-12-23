@@ -40,7 +40,7 @@ const makeRow = (id: string, index: number): ReviewGalleryRow => ({
     goldenPath: `tests/__screenshots__/screendesign-visual.spec.ts/screendesign-mobile/${id}.png`,
     goldenBlobHash: `${(index % 9) + 1}`.repeat(40),
     reviewCommit: `${((index + 4) % 9) + 1}`.repeat(40),
-    reviewerName: "Diana Review",
+    reviewerName: "Tutoring Academy Review",
     owningPlan: "36-05",
     fixtureScenario: `${id}:default`,
     declaredTolerance: { maxDiffPixelRatio: 0.005, masks: [] },

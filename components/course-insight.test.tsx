@@ -53,7 +53,7 @@ describe("CourseInsight", () => {
     expect(screen.getByRole("link", { name: "View submission Motion worksheet" })).toHaveAttribute("href", "/assignments/motion/submit");
   });
 
-  it("keeps school quizzes and Diana practice separate while preserving class scope", () => {
+  it("keeps school quizzes and tutor practice separate while preserving class scope", () => {
     renderClass({
       initialSection: "quiz",
       teacherQuizzes: [{ id: "school-quiz", title: "Forces quiz", href: "/course-mode/assessments/school-quiz?classId=physics" }],
@@ -62,7 +62,7 @@ describe("CourseInsight", () => {
     });
     const panel = screen.getByRole("tabpanel", { name: "Quizzes & Practice" });
     const school = within(within(panel).getByRole("heading", { name: "School quizzes" }).closest("section")!);
-    const practice = within(within(panel).getByRole("heading", { name: "Diana practice" }).closest("section")!);
+    const practice = within(within(panel).getByRole("heading", { name: "Tutor practice" }).closest("section")!);
     expect(school.getByRole("link", { name: "Forces quiz" })).toHaveAttribute("href", "/course-mode/assessments/school-quiz?classId=physics");
     expect(school.queryByRole("link", { name: /Pendulum quiz/ })).not.toBeInTheDocument();
     expect(practice.getByRole("link", { name: /Pendulum quiz/ })).toHaveAttribute("href", "/study-artifacts/practice?classId=physics");

@@ -3,8 +3,8 @@ import { formatCampusName, normalizeSchoolName } from "./school-branding";
 
 describe("student campus naming", () => {
   it.each([
-    [null, "Diana Campus"],
-    ["   ", "Diana Campus"],
+    [null, "Academy Campus"],
+    ["   ", "Academy Campus"],
     ["Tigard High School", "Tigard Campus"],
     ["  Arizona   State University ", "Arizona State Campus"],
     ["Rosewood Campus", "Rosewood Campus"],

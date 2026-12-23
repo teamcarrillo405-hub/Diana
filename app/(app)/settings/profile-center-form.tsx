@@ -116,7 +116,7 @@ export function ProfileCenterForm({
                 if (!event.target.checked) setConsentEdit(false);
               }}
             />
-            <span>I have parent or guardian permission to use Diana’s AI tutor.</span>
+            <span>I have parent or guardian permission to use Tutoring Academy’s AI tutor.</span>
           </label>
         )}
         <label className="sd-profile-check">

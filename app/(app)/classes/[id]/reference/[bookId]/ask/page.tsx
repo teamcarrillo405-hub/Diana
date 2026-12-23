@@ -24,8 +24,8 @@ export default async function ReferenceTutorPage({params,searchParams}:{params:P
   return <StudentShell active="Classes" campus profile={{displayName:profile?.display_name,photoUrl:profile?.photo_url}}>
     <main id="main-content" className={styles.main}>
       <Link className={styles.back} href={`/classes/${classId.data}?materials=1`}>{course.data.name} / Materials</Link>
-      <header className={styles.heading}><h1>Ask Diana</h1></header>
-      <StudyBuddyClient layout="class" classId={classId.data} initialReferenceBook={{bookId:PRECALCULUS_BOOK.id,...(chapter===undefined?{}:{chapter})}} initialQuestion="" tutorName="Diana" tutorStyle={profile?.tutor_style} complexity={profile?.tutor_complexity}/>
+      <header className={styles.heading}><h1>Ask your tutor</h1></header>
+      <StudyBuddyClient layout="class" classId={classId.data} initialReferenceBook={{bookId:PRECALCULUS_BOOK.id,...(chapter===undefined?{}:{chapter})}} initialQuestion="" tutorName="Tutoring Academy" tutorStyle={profile?.tutor_style} complexity={profile?.tutor_complexity}/>
     </main>
   </StudentShell>;
 }

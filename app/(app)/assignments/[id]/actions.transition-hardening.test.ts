@@ -60,7 +60,7 @@ describe("assignment provider transition hardening", () => {
       });
 
       expect(result).toEqual({
-        error: "Use the school-system submission review so Diana can verify the provider receipt.",
+        error: "Use the school-system submission review so your tutor can verify the provider receipt.",
       });
       expect(builder.update).not.toHaveBeenCalled();
       expect(mocks.recordStudentStateSnapshot).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe("assignment provider transition hardening", () => {
       });
 
       expect(result).toEqual({
-        error: "Check the school-system submission status so Diana can verify the receipt.",
+        error: "Check the school-system submission status so your tutor can verify the receipt.",
       });
       expect(builder.update).not.toHaveBeenCalled();
     },

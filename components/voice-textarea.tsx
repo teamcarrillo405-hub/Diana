@@ -211,9 +211,9 @@ export function VoiceTextarea(
       await delay(4000);
       const peakLevel = peakInputLevelRef.current;
       if (peakLevel >= MIN_USABLE_INPUT_LEVEL) {
-        setStatus(`Diana heard ${trackLabel}. Press Start recording, speak, then press Stop and transcribe.`);
+        setStatus(`Your tutor heard ${trackLabel}. Press Start recording, speak, then press Stop and transcribe.`);
       } else {
-        setStatus(`Diana opened ${trackLabel}, but did not hear a usable signal. Check the Windows input level, camera mic mute, or choose another input.`);
+        setStatus(`Your tutor opened ${trackLabel}, but did not hear a usable signal. Check the Windows input level, camera mic mute, or choose another input.`);
       }
     } catch (error) {
       console.error("Selected microphone check failed:", error);
@@ -240,7 +240,7 @@ export function VoiceTextarea(
 
     if (!window.isSecureContext) {
       setPermissionState("blocked");
-      setStatus("Voice recording needs a secure app connection. Refresh Diana, then try again.");
+      setStatus("Voice recording needs a secure app connection. Refresh Tutoring Academy, then try again.");
       return;
     }
     if (typeof MediaRecorder === "undefined") {
@@ -274,7 +274,7 @@ export function VoiceTextarea(
         stopInputMeter();
         mediaRecorderRef.current = null;
         setRecording(false);
-        setStatus("Recording stopped before Diana could transcribe it. Check the microphone, then try again.");
+        setStatus("Recording stopped before your tutor could transcribe it. Check the microphone, then try again.");
       };
 
       mediaRecorder.onstop = async () => {
@@ -291,7 +291,7 @@ export function VoiceTextarea(
 
         if (blob.size < MIN_RECORDED_AUDIO_BYTES || peakLevel < MIN_USABLE_INPUT_LEVEL) {
           setStatus(
-            `Recording stopped, but Diana did not hear enough from ${recordingMicLabelRef.current}. Run Check mic, raise the Windows input level, or choose another mic.`,
+            `Recording stopped, but Tutoring Academy did not hear enough from ${recordingMicLabelRef.current}. Run Check mic, raise the Windows input level, or choose another mic.`,
           );
           chunksRef.current = [];
           return;
@@ -315,7 +315,7 @@ export function VoiceTextarea(
           }
         } catch (err) {
           console.error("Voice transcription could not finish:", err);
-          const message = "Diana could not transcribe that recording right now. Try again or type your message.";
+          const message = "Tutoring Academy could not transcribe that recording right now. Try again or type your message.";
           setVoiceError(message);
           setStatus(message);
         } finally {
@@ -353,7 +353,7 @@ export function VoiceTextarea(
     if (!recorder || recorder.state === "inactive") return;
     recorder.stop();
     setRecording(false);
-    setStatus(`Stopping ${recordingMicLabelRef.current}. Diana will transcribe next.`);
+    setStatus(`Stopping ${recordingMicLabelRef.current}. Tutoring Academy will transcribe next.`);
   }
 
   async function toggleBrowser() {
@@ -516,9 +516,9 @@ export function VoiceTextarea(
             </div>
             <p className="mt-1 text-xs text-muted">
               {recording
-                ? `Diana is recording ${recordingMicLabel}.`
+                ? `Your tutor is recording ${recordingMicLabel}.`
                 : transcribing
-                ? "Diana is turning the recording into text."
+                ? "Your tutor is turning the recording into text."
                 : `Use ${dictationLabel} for notes, or Check mic to test input.`}
             </p>
           </div>
@@ -539,14 +539,14 @@ export function VoiceTextarea(
           </div>
           <p className="mt-2 text-xs text-muted">
             {checkingMic
-              ? "Speak while this test is running. The bar should move if Diana can hear that input."
+              ? "Speak while this test is running. The bar should move if your tutor can hear that input."
               : provider === "browser"
               ? "Browser dictation uses the system default microphone. Change the default input in Windows settings if needed."
               : "Recorded transcription uses the selected microphone when access is allowed."}
           </p>
           {permissionState === "blocked" && (
             <p className="mt-2 rounded-xl border border-danger/30 bg-danger/10 p-2 text-xs text-danger">
-              Diana needs microphone permission from Windows or Electron before it can hear you.
+              Tutoring Academy needs microphone permission from Windows or Electron before it can hear you.
             </p>
           )}
         </div>

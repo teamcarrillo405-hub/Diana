@@ -13,7 +13,7 @@ export function ProofReceiptVisual({
 }) {
   const rows = [
     { label: "Student ideas", body: "Voice, notes, rough starts", icon: AudioLines },
-    { label: "Diana help", body: "Structure and questions", icon: FileText },
+    { label: "Tutor help", body: "Structure and questions", icon: FileText },
     { label: "Source checks", body: "Rubrics and anchors", icon: BookOpenCheck },
     { label: "Student choice", body: "Final wording stays owned", icon: LockKeyhole },
   ];
@@ -25,7 +25,7 @@ export function ProofReceiptVisual({
           <ShieldCheck size={17} />
           Authorship receipt
         </span>
-        <strong>Diana</strong>
+        <strong>Tutoring Academy</strong>
       </div>
 
       <div className="proof-receipt-paper">

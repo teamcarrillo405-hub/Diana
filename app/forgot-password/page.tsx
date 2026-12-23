@@ -3,7 +3,7 @@ import { EntryFrame } from "@/app/(auth)/entry-frame";
 import { safeAuthDestination } from "@/lib/auth/entry";
 import { ForgotPasswordForm } from "./form";
 export const metadata: Metadata = {
-  title: "Reset password | Diana",
+  title: "Reset password | Tutoring Academy",
   robots: {
     index: false,
     follow: false

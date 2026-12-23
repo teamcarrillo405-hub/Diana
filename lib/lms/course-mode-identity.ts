@@ -61,7 +61,7 @@ export async function readCanvasCourseModeProviderIdentity(input: {
   if (response.status === 401 || response.status === 403) {
     throw new LmsReconnectRequiredError(
       "canvas",
-      "Reconnect Canvas before Diana verifies the provider student identity.",
+      "Reconnect Canvas before Tutoring Academy verifies the provider student identity.",
     );
   }
   if (!response.ok) {
@@ -89,7 +89,7 @@ export async function readGoogleCourseModeProviderIdentity(input: {
   if (response.status === 401 || response.status === 403) {
     throw new LmsReconnectRequiredError(
       "google_classroom",
-      "Reconnect Google Classroom before Diana verifies the provider student identity.",
+      "Reconnect Google Classroom before Tutoring Academy verifies the provider student identity.",
     );
   }
   if (!response.ok) {

@@ -36,7 +36,7 @@ describe("Personal calendar preview events", () => {
   });
   it("carries event ownership, category, reminder, notes, and optional photo without an assignment status", () => {
     const item = expandPersonalEvents([{ ...event, category: "Performance", location: "Auditorium", notes: "Doors at six.", reminder: "60", photo: "data:image/png;base64,example" }], event.day, event.day)[0];
-    expect(item).toMatchObject({ source: "Diana", category: "Performance", location: "Auditorium", brief: "Doors at six.", reminder: "60", image: "data:image/png;base64,example" });
+    expect(item).toMatchObject({ source: "Tutoring Academy", category: "Performance", location: "Auditorium", brief: "Doors at six.", reminder: "60", image: "data:image/png;base64,example" });
     expect(item.status).toBeUndefined();
   });
 });

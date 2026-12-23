@@ -13,12 +13,12 @@ const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 const qaEmail = "diana-ai-helper-smoke@local.test";
-const qaPassword = `Diana-AI-Smoke-${new Date().getUTCFullYear()}!`;
+const qaPassword = `Tutoring Academy-AI-Smoke-${new Date().getUTCFullYear()}!`;
 const cleanup = { noteId: null, inboxIds: [], outsiderUserId: null };
 
 try {
-  const qaUser = await ensureUser(qaEmail, qaPassword, "Diana AI Helper Smoke");
-  await ensureProfile(qaUser.id, "Diana AI Helper Smoke");
+  const qaUser = await ensureUser(qaEmail, qaPassword, "Tutoring Academy AI Helper Smoke");
+  await ensureProfile(qaUser.id, "Tutoring Academy AI Helper Smoke");
   const accessToken = await signIn(qaEmail, qaPassword);
 
   const { data: note, error: noteError } = await admin
@@ -46,7 +46,7 @@ try {
   cleanup.inboxIds.push(inboxItem.id);
 
   const outsiderEmail = `diana-ai-outsider-${crypto.randomUUID()}@local.test`;
-  const outsider = await ensureUser(outsiderEmail, qaPassword, "Diana AI Outsider");
+  const outsider = await ensureUser(outsiderEmail, qaPassword, "Tutoring Academy AI Outsider");
   cleanup.outsiderUserId = outsider.id;
   const { data: outsiderItem, error: outsiderItemError } = await admin
     .from("inbox_items")

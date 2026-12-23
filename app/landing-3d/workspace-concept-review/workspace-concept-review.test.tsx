@@ -25,12 +25,12 @@ describe("active work local interactions", () => {
     render(<WorkspaceConceptReview />);
     const panel = screen.getByRole("tabpanel", { name: /Problem 01/ });
     const problem = within(panel).getByRole("heading", { name: "3x + 5 = 20" });
-    const chat = within(panel).getByRole("region", { name: "Ask Diana" });
-    const composer = within(panel).getByRole("textbox", { name: "Message Diana" });
+    const chat = within(panel).getByRole("region", { name: "Ask your tutor" });
+    const composer = within(panel).getByRole("textbox", { name: "Message your tutor" });
     expect(problem.compareDocumentPosition(chat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(composer.compareDocumentPosition(editor()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const name of ["Live voice", "Voice to text", "Send message", "Review"]) expect(within(panel).getByRole("button", { name })).toBeVisible();
-    expect(screen.queryByRole("tab", { name: "Diana" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Tutoring Academy" })).not.toBeInTheDocument();
   });
   it("preserves real textarea drafts across unit and assignment switches with independent undo", () => {
     render(<WorkspaceConceptReview />);
@@ -127,7 +127,7 @@ describe("active work local interactions", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("keeps source and rubric secondary while Diana remains in the center", () => {
+  it("keeps source and rubric secondary while Tutoring Academy remains in the center", () => {
     render(<WorkspaceConceptReview />);
     const sourceTab = screen.getByRole("tab", { name: "Source" });
     sourceTab.focus();
@@ -137,7 +137,7 @@ describe("active work local interactions", () => {
     expect(screen.getByText("Show the operation on both sides.")).toBeVisible();
     fireEvent.keyDown(rubricTab, { key: "Home" });
     expect(sourceTab).toHaveFocus();
-    expect(screen.getByRole("textbox", { name: "Message Diana" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Message your tutor" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Live voice" })).toBeVisible();
     fireEvent.click(screen.getByRole("tab", { name: /Problem 02/ }));
     expect(screen.getByText(FIXTURES.algebra.units[1].cue)).toBeVisible();

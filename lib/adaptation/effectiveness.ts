@@ -113,9 +113,9 @@ export function adaptationSummary(effectiveness: HelperEffectiveness[]): string[
   const lines: string[] = [];
   for (const e of effectiveness) {
     if (e.stance === "lean_in") {
-      lines.push(`${humanFeature(e.feature)} has been working for you: Diana reaches for it sooner.`);
+      lines.push(`${humanFeature(e.feature)} has been working for you: Tutoring Academy reaches for it sooner.`);
     } else if (e.stance === "ease_off") {
-      lines.push(`${humanFeature(e.feature)} hasn't been clicking: Diana tries other shapes first.`);
+      lines.push(`${humanFeature(e.feature)} hasn't been clicking: Tutoring Academy tries other shapes first.`);
     }
   }
   return lines.slice(0, 6);

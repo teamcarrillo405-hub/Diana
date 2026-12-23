@@ -122,7 +122,7 @@ export function NeonAction(props: NeonActionProps) {
 
 export function DianaWordmark({
   className,
-  alt = "Diana",
+  alt = "Tutoring Academy",
   tight = false,
   tone = "light",
 }: {
@@ -131,7 +131,7 @@ export function DianaWordmark({
   tight?: boolean;
   tone?: "light" | "dark";
 }) {
-  return <span role="img" aria-label={alt}><CampusWordmark className={className} compact={tight} light={tone === "light"} /></span>;
+  return <CampusWordmark label={alt} className={className} compact={tight} light={tone === "light"} />;
 }
 
 export function DianaMascotMark({
@@ -151,6 +151,6 @@ export function DianaMascotMark({
   return decorative ? (
     <SourceMedia {...shared} decorative />
   ) : (
-    <SourceMedia {...shared} alt="Diana assistant" />
+    <SourceMedia {...shared} alt="AI tutor" />
   );
 }

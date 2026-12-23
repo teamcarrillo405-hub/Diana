@@ -12,7 +12,7 @@ describe("RootNotFound", () => {
   it.each([
     { label: "root", Page: RootNotFound },
     { label: "public rewrite", Page: PublicNotFoundPage },
-  ])("keeps the $label 404 inside Diana's current recovery design", ({ Page }) => {
+  ])("keeps the $label 404 inside Tutoring Academy's current recovery design", ({ Page }) => {
     const { container } = render(<Page />);
 
     expect(screen.getByRole("heading", { name: "This page is not here anymore." })).toBeVisible();

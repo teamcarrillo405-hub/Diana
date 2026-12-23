@@ -25,7 +25,7 @@ async function setTheme(page: Page, theme: "light" | "dark") {
 }
 
 async function expectNoBlockingViolations(page: Page, label: string) {
-  await expect(page).toHaveTitle(/Diana/);
+  await expect(page).toHaveTitle(/Tutoring Academy/);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
@@ -67,7 +67,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page).toHaveURL(/\/assignments\/[0-9a-f-]+\/workspace$/u, { timeout: 30_000 });
 
     await expect(page.getByRole("region", { name: "Student work" })).toBeVisible();
-    await expect(page).toHaveTitle("Homework workspace | Diana");
+    await expect(page).toHaveTitle("Homework workspace | Tutoring Academy");
     await expectNoBlockingViolations(page, `${theme} assignment workspace`);
   });
 
@@ -80,7 +80,7 @@ for (const theme of ["light", "dark"] as const) {
       .getByRole("link", { name: "Open quiz" }).click();
     await expect(page).toHaveURL(/\/study-artifacts\/[0-9a-f-]+$/u);
 
-    await expect(page).toHaveTitle("Saved practice | Diana");
+    await expect(page).toHaveTitle("Saved practice | Tutoring Academy");
     await expectNoBlockingViolations(page, `${theme} practice test session`);
   });
 }

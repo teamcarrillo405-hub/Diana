@@ -48,7 +48,7 @@ describe("student adoption of a saved tutor demonstration", () => {
     expect(turn.eq.mock.calls).toEqual([["owner_id", "student-1"], ["assignment_id", assignmentId], ["problem_id", problemId], ["role", "assistant"], ["client_turn_id", validInput.clientTurnId]]);
     const saved = mocks.saveArtifact.mock.calls[0][0];
     expect(saved).toMatchObject({ assignmentId, artifactType: "problem_set", block: { type: "graph", capability: "graphing", content: { tutorTeachingBlock: block, authoredBy: "Diana", studentConfirmed: true, studentAdopted: true, originProblemId: problemId, originTurnId: validInput.clientTurnId } } });
-    expect(saved.block.label).toBe("Diana example: Two functions");
+    expect(saved.block.label).toBe("Tutor example: Two functions");
     expect(saved.block.plainText).toContain("selected by the student");
     await saveTutorExampleToWork(validInput);
     expect(mocks.saveArtifact.mock.calls[1][0].block.key).toBe(saved.block.key);

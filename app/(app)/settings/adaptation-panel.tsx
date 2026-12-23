@@ -30,11 +30,11 @@ export async function AdaptationPanel() {
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h2 className="flex items-center gap-2 text-sm font-semibold">
-        <Sparkles size={15} className="text-brand" /> How Diana is adapting to you
+        <Sparkles size={15} className="text-brand" /> How your tutor is adapting to you
       </h2>
       {paused ? (
         <p className="text-sm text-muted">
-          Personalization is paused. Diana will use default support until you resume it.
+          Personalization is paused. Tutoring Academy will use default support until you resume it.
         </p>
       ) : learned.length > 0 ? (
         <ul className="space-y-1.5 text-sm">
@@ -44,7 +44,7 @@ export async function AdaptationPanel() {
         </ul>
       ) : (
         <p className="text-sm text-muted">
-          Tap &quot;Helped&quot; or &quot;Not really&quot; under any helper and Diana learns which kinds
+          Tap &quot;Helped&quot; or &quot;Not really&quot; under any helper and your tutor learns which kinds
           of help work for you - then reaches for those first.
         </p>
       )}
@@ -62,7 +62,7 @@ export async function AdaptationPanel() {
         </form>
         <form action={resetLearningLoopAction}>
           <button className="rounded-md border border-border px-3 py-2 text-xs font-medium" type="submit">
-            Reset what Diana learned
+            Reset what Tutoring Academy learned
           </button>
         </form>
       </div>

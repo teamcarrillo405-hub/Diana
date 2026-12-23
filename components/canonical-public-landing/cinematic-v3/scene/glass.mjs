@@ -52,13 +52,19 @@ export async function makeGlass() {
 }
 
 export function makeWordmark() {
-  const plate = document.createElement('canvas'); plate.width = 4096; plate.height = 1024;
-  const ctx = plate.getContext('2d'); ctx.font = '600 900px Outfit'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const size = 900 * 3900 / ctx.measureText('DIANA').width;
-  ctx.font = `600 ${size}px Outfit`;
-  const bounds = ctx.measureText('DIANA');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText('DIANA', 2048, (1024 + bounds.actualBoundingBoxAscent - bounds.actualBoundingBoxDescent) / 2);
+  const plate = document.createElement('canvas'); plate.width = 2048; plate.height = 1024;
+  const ctx = plate.getContext('2d');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffffff';
+  const lines = ['TUTORING', 'ACADEMY'];
+  ctx.font = '800 400px Outfit';
+  const size = 400 * (plate.width - 90) / Math.max(...lines.map(line => ctx.measureText(line).width));
+  ctx.font = '800 ' + size + 'px Outfit';
+  const lineHeight = size * .86;
+  for (const [row, line] of lines.entries()) {
+    const bounds = ctx.measureText(line);
+    const midline = plate.height / 2 + (row - .5) * lineHeight;
+    ctx.fillText(line, plate.width / 2, midline + (bounds.actualBoundingBoxAscent - bounds.actualBoundingBoxDescent) / 2);
+  }
   const texture = new THREE.CanvasTexture(plate); texture.colorSpace = THREE.SRGBColorSpace;
   // Opaque alpha-test lettering participates in Three.js's physical transmission pass.
   return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: texture, alphaTest: .025, toneMapped: false, side: THREE.DoubleSide}));

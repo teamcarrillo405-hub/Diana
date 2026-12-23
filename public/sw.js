@@ -1,7 +1,7 @@
-const CACHE_NAME = "diana-pwa-v36";
+const CACHE_NAME = "diana-pwa-v37";
 // Only public fallback HTML is cacheable. Signed-in navigation and RSC responses
 // must never survive an account change in a shared browser.
-const CORE_ROUTES = ["/offline", "/icons/diana-icon.svg"];
+const CORE_ROUTES = ["/offline", "/icons/academy.svg"];
 const SYNC_TAG = "diana-offline-sync";
 
 self.addEventListener("install", (event) => {
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
 // A new worker waits for existing pages to close, preserving unsaved work.
 // Only immutable, repository-owned presentation assets enter the shared cache.
 function isPublicStaticAsset(path) {
-  return /^\/assets\/(?:campus|work|classes|calendar|fonts)\/[a-z0-9._-]+\.(?:webp|woff2)$/.test(path) || /^\/assets\/today-now\/(?:diana-campus-with-guide-(?:4k|mobile)|selection-brush-v1)\.webp$/.test(path) || path === "/icons/diana-icon.svg";
+  return /^\/assets\/(?:campus|work|classes|calendar|fonts)\/[a-z0-9._-]+\.(?:webp|woff2)$/.test(path) || /^\/assets\/today-now\/(?:academy-guide-(?:4k|mobile)|selection-brush-v1)\.webp$/.test(path) || path === "/icons/academy.svg";
 }
 
 self.addEventListener("sync", (event) => {
@@ -62,10 +62,10 @@ self.addEventListener("sync", (event) => {
 self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(data.title || "Diana", {
+    self.registration.showNotification(data.title || "Tutoring Academy", {
       body: data.body || "A study reminder is ready.",
-      icon: "/icons/diana-icon.svg",
-      badge: "/icons/diana-icon.svg",
+      icon: "/icons/academy.svg",
+      badge: "/icons/academy.svg",
       tag: "diana-reminder",
     }),
   );
@@ -81,7 +81,7 @@ async function networkFirst(request, fallbackPath) {
   try {
     return await fetch(request);
   } catch {
-    return (await cache.match(fallbackPath)) || new Response("Reconnect to open Diana.", {
+    return (await cache.match(fallbackPath)) || new Response("Reconnect to open Tutoring Academy.", {
       status: 503, headers: { "Content-Type": "text/plain" },
     });
   }

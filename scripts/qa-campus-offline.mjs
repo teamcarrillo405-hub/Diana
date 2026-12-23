@@ -136,7 +136,7 @@ try {
     await page.waitForFunction(() => document.querySelector('textarea')?.value === 'Plants use chlorophyll to capture light.', null, { timeout: 10000 });
     note("offline draft survives reload", await page.getByLabel("Your response").inputValue() === "Plants use chlorophyll to capture light.");
   }
-  const desktop = await page.evaluate(() => ({ title: document.querySelector("h1")?.innerText, wordmark: document.querySelector('[data-student-navigation]')?.innerText.includes('DIANA'), scene: getComputedStyle(document.querySelector('[data-campus-family]')).getPropertyValue('--campus-scene-image'), body: getComputedStyle(document.body).backgroundColor, scroll: document.documentElement.scrollWidth, width: innerWidth, text: document.body.innerText }));
+  const desktop = await page.evaluate(() => ({ title: document.querySelector("h1")?.innerText, wordmark: document.querySelector('[data-student-navigation]')?.innerText.includes('TUTORING ACADEMY'), scene: getComputedStyle(document.querySelector('[data-campus-family]')).getPropertyValue('--campus-scene-image'), body: getComputedStyle(document.body).backgroundColor, scroll: document.documentElement.scrollWidth, width: innerWidth, text: document.body.innerText }));
   note("offline page uses campus shell and wordmark", desktop.wordmark && desktop.scene.includes("/assets/work/"), JSON.stringify({ wordmark: desktop.wordmark, scene: desktop.scene, body: desktop.body }));
   note("no fabricated percentage on offline page", !/\b\d+\s*%/.test(desktop.text));
   await page.screenshot({ path: `${output}/offline-desktop.png`, fullPage: true });

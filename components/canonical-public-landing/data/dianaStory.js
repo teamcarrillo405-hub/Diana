@@ -6,16 +6,16 @@ const verified = (evidence) => ({
 const illustrative = (label) => ({
   truth: 'illustrative',
   label,
-  disclosure: 'A fictional, student-safe example of verified Diana behavior.',
+  disclosure: 'A fictional, student-safe example of verified Tutoring Academy behavior.',
 })
 
 export const navigation = {
   id: 'navigation',
-  brand: 'DIANA',
+  brand: 'TUTORING ACADEMY',
   links: [
     { id: 'nav-how-it-works', label: 'How It Works', href: '#how-it-works' },
     { id: 'nav-meet-diana', label: 'Not a Chatbot', href: '#meet-diana' },
-    { id: 'nav-what-diana-does', label: 'How Diana Helps', href: '#how-diana-helps' },
+    { id: 'nav-what-diana-does', label: 'How Tutoring Academy Helps', href: '#how-diana-helps' },
     { id: 'nav-your-control', label: 'Your Control', href: '#your-control' },
   ],
   cta: {
@@ -30,7 +30,7 @@ export const hero = {
   id: 'top',
   eyebrow: 'YOUR AI TUTOR',
   headline: 'Stuck On Homework?',
-  body: 'Diana shows you where to start, then helps you work through it.',
+  body: 'Tutoring Academy shows you where to start, then helps you work through it.',
   storyBeats: [
     {
       id: 'hero-night',
@@ -54,7 +54,7 @@ export const hero = {
       id: 'hero-start',
       eyebrow: 'YOUR WORK',
       headline: 'Stay in control',
-      body: 'Diana gives the next step',
+      body: 'Your tutor gives the next step',
       cta: true,
       trustLine: 'You do the work',
     },
@@ -107,7 +107,7 @@ export const coachStory = {
   body: '',
   closingPhrases: ["It's About Help", 'Progress', 'Getting Unstuck'],
   dashboard: {
-    alt: 'Two students working at one table with the Diana Today homework workspace visible on the central computer screen.',
+    alt: 'Two students working at one table with the Tutoring Academy Today homework workspace visible on the central computer screen.',
     height: 941,
     src: '/assets/dashboard/diana-students-today-monitor-cutout.png',
     width: 1672,
@@ -122,7 +122,7 @@ export const coachStory = {
     },
     {
       id: 'check-in',
-      body: 'Optional check-ins can help Diana suggest a manageable next step.',
+      body: 'Optional check-ins can help your tutor suggest a manageable next step.',
       label: 'Health check-in',
       x: 42.3,
       y: 57.8,
@@ -130,7 +130,7 @@ export const coachStory = {
     {
       id: 'live-diana',
       body: 'Live help is built into the workspace, so students can ask while they work.',
-      label: 'Live Diana',
+      label: 'Live Tutoring Academy',
       x: 51.5,
       y: 43.8,
     },
@@ -167,16 +167,16 @@ export const tonightScenario = {
   headline: 'Your Homework Workspace',
   intro: 'Open the assignment, see what is next, and work through it without losing your place.',
   dashboard: {
-    caption: "ONE STUDENT'S DIANA",
+    caption: "ONE STUDENT'S TUTORING ACADEMY",
     desktop: {
-      alt: 'Diana Today dashboard showing a high school student, the next English task, check-in, and assignments needing attention.',
+      alt: 'Tutoring Academy Today dashboard showing a high school student, the next English task, check-in, and assignments needing attention.',
       height: 778,
       src: '/assets/dashboard/diana-dashboard-school-1472x778.webp',
       width: 1472,
     },
     mobile: [
       {
-        alt: 'Diana Today dashboard showing English 9 as the next move with an estimated 35 minutes.',
+        alt: 'Tutoring Academy Today dashboard showing English 9 as the next move with an estimated 35 minutes.',
         height: 778,
         id: 'dashboard-next-move',
         label: 'NEXT MOVE',
@@ -185,7 +185,7 @@ export const tonightScenario = {
         width: 1472,
       },
       {
-        alt: 'Diana Today dashboard showing a student and their high school campus.',
+        alt: 'Tutoring Academy Today dashboard showing a student and their high school campus.',
         height: 778,
         id: 'school-day',
         label: 'YOUR DAY',
@@ -194,7 +194,7 @@ export const tonightScenario = {
         width: 1472,
       },
       {
-        alt: 'Diana Today dashboard showing assignments that need attention.',
+        alt: 'Tutoring Academy Today dashboard showing assignments that need attention.',
         height: 778,
         id: 'needs-attention',
         label: 'NEEDS ATTENTION',
@@ -307,15 +307,15 @@ export const transformations = {
 export const systemProof = {
   id: 'your-control',
   headline: 'Your Work Stays Yours',
-  body: 'Diana guides. You write. You decide when it is ready.',
+  body: 'Your tutor guides. You write. You decide when it is ready.',
   visual: {
     desktopSrc: '/assets/video/diana-work-stays-yours-overlay-desktop-v15.webm',
     mobileSrc: '/assets/video/diana-work-stays-yours-overlay-mobile-v15.webm',
     poster: '/assets/video/diana-work-stays-yours-overlay-poster-desktop-v15.webp',
     mobilePoster: '/assets/video/diana-work-stays-yours-overlay-poster-mobile-v15.webp',
     endAt: 20.2,
-    alt: 'Two real student writing moments lead into separate Diana guidance and student work areas, a visible student revision, and a student-controlled Turn In decision.',
-    description: 'A 21-second film moves through four clear statements: Diana Guides, You Write, You Decide, and Yours. Diana asks a guiding question, students do the writing and revision, and only the student chooses when to turn in the finished work.',
+    alt: 'Two real student writing moments lead into separate Tutoring Academy guidance and student work areas, a visible student revision, and a student-controlled Turn In decision.',
+    description: 'A 21-second film moves through four clear statements: Tutoring Academy Guides, You Write, You Decide, and Yours. Your tutor asks a guiding question, students do the writing and revision, and only the student chooses when to turn in the finished work.',
   },
   beats: [
     {
@@ -326,7 +326,7 @@ export const systemProof = {
     {
       id: 'control-own',
       label: 'Your Answer',
-      body: 'Diana keeps its coaching separate from what you write.',
+      body: 'Tutoring Academy keeps its coaching separate from what you write.',
     },
     {
       id: 'control-confirm',
@@ -338,10 +338,10 @@ export const systemProof = {
     {
       id: 'proof-ownership',
       title: 'Help, not ghostwriting',
-      body: 'Diana coaches the step you are on. The answer stays yours.',
+      body: 'Tutoring Academy coaches the step you are on. The answer stays yours.',
       image: {
         src: '/assets/homework/diana-homework-workspace-demo-poster.jpg',
-        alt: 'Diana homework workspace on a phone held by a student.',
+        alt: 'Tutoring Academy homework workspace on a phone held by a student.',
       },
       proof: ['Final answer stays yours'],
       meta: verified(['Final-answer and ghostwriting safeguards']),

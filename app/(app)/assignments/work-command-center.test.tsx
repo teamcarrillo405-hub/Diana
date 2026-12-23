@@ -84,7 +84,7 @@ describe("connected Work collection", () => {
 
   it("preserves the default campus name and ignores an invalid logo URL", () => {
     const { container } = renderWork([item("a")], { schoolLogoUrl: "https://example.com/logo.svg" });
-    expect(screen.getByText("Diana Campus")).toBeVisible();
+    expect(screen.getByText("Academy Campus")).toBeVisible();
     expect(container.querySelector("[data-work-campus-banner]")).toBeNull();
   });
 });

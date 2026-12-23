@@ -120,7 +120,7 @@ export async function uploadCourseMaterial(formData: FormData) {
   const { extension, mimeType } = validation.value;
   if (file.size > mediaReadLimit(extension)) {
     const limit = extension === "pdf" ? "8 MB" : ["jpg", "jpeg", "png", "webp", "gif"].includes(extension) ? "10 MB" : "20 MB";
-    return { ok: false as const, error: `Choose a ${extension === "pdf" ? "PDF" : "file"} smaller than ${limit} so Diana can read it.` };
+    return { ok: false as const, error: `Choose a ${extension === "pdf" ? "PDF" : "file"} smaller than ${limit} so your tutor can read it.` };
   }
   const storageKey = ownerStorageKey(
     user.id,
@@ -176,7 +176,7 @@ export async function uploadCourseMaterial(formData: FormData) {
     });
     const extracted = parseExtraction((data ?? null) as CourseMaterialExtraction | null);
     if (error || !extracted.read) {
-      const message = typeof data?.error === "string" ? data.error : "Diana could not read that file yet.";
+      const message = typeof data?.error === "string" ? data.error : "Tutoring Academy could not read that file yet.";
       if (kind.data === "rubric") {
         await supabase.from("rubrics").update({ parse_status: "failed", parse_error: message }).eq("id", savedMaterial.id).eq("owner_id", user.id);
       }
@@ -230,7 +230,7 @@ export async function removeCourseMaterial(input: z.infer<typeof RemoveCourseMat
 
   if (material.storage_key) {
     if (!hasOwnerStoragePrefix(user.id, material.storage_key)) {
-      return { ok: false as const, error: "Diana could not verify that file path." };
+      return { ok: false as const, error: "Tutoring Academy could not verify that file path." };
     }
     const removed = await removeAndConfirmStorageObjectAbsent(
       supabase.storage.from("note-docs"),

@@ -48,7 +48,7 @@ describe("authored Today sequence", () => {
     expect(result.current.phase).toBe("character");
   });
 
-  it("launch supersedes selection and keeps Diana quiet through the session", () => {
+  it("launch supersedes selection and keeps Tutoring Academy quiet through the session", () => {
     const play = vi.fn();
     const { result } = renderHook(() => useTodaySequence(true, play));
     act(() => result.current.select());

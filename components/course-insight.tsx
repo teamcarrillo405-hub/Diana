@@ -217,11 +217,11 @@ export function CourseInsight({
             <ResourceRow key={quiz.id} href={quiz.href} title={quiz.title} icon={<FileText size={17} aria-hidden="true" />} />
           ))}</ul>
         ) : null}
-        {quizAssignments.length > 0 ? workRows(quizAssignments, "No school quizzes have been shared with Diana for this class.", "quiz") : null}
-        {!teacherQuizzesUnavailable && !teacherQuizzes.length && !quizAssignments.length ? <p className={shell.muted}>No school quizzes have been shared with Diana for this class.</p> : null}
+        {quizAssignments.length > 0 ? workRows(quizAssignments, "No school quizzes have been shared with Tutoring Academy for this class.", "quiz") : null}
+        {!teacherQuizzesUnavailable && !teacherQuizzes.length && !quizAssignments.length ? <p className={shell.muted}>No school quizzes have been shared with Tutoring Academy for this class.</p> : null}
       </section>
       <section className={styles.panel}>
-        <div className={styles.sectionHeading}><h2>Diana practice</h2></div>
+        <div className={styles.sectionHeading}><h2>Tutor practice</h2></div>
         <div className={styles.practiceActions}>
           <Link href={`/study?classId=${classId}`} className={shell.primary}>Make a practice quiz <ArrowRight size={17} aria-hidden="true" /></Link>
           {practiceEnabled ? <Link href={`${classPath}/practice`} className={shell.secondary}>Guided practice <ArrowRight size={17} aria-hidden="true" /></Link> : null}
@@ -260,7 +260,7 @@ export function CourseInsight({
             </li>
           );
         })}</ul>
-      ) : !feedbackUnavailable ? <p className={shell.muted}>No assignment grades or teacher feedback have been shared with Diana yet.</p> : null}
+      ) : !feedbackUnavailable ? <p className={shell.muted}>No assignment grades or teacher feedback have been shared with Tutoring Academy yet.</p> : null}
     </section>
   );
 

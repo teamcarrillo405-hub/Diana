@@ -3,7 +3,7 @@ import { LobbyPreviewContent } from "./preview-content";
 
 export const metadata: Metadata = {
   title: "Lobby design preview",
-  description: "A read-only preview of the Diana Lobby using sample data.",
+  description: "A read-only preview of the Tutoring Academy Lobby using sample data.",
   robots: { index: false, follow: false },
 };
 

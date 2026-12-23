@@ -15,7 +15,7 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 });
 
 const qaEmail = "diana-notebook-notes-smoke@local.test";
-const qaPassword = `Diana-Notebook-Smoke-${new Date().getUTCFullYear()}!`;
+const qaPassword = `Tutoring Academy-Notebook-Smoke-${new Date().getUTCFullYear()}!`;
 const ownerId = await ensureQaUser();
 await ensureQaProfile(ownerId);
 
@@ -113,7 +113,7 @@ async function ensureQaUser() {
     password: qaPassword,
     email_confirm: true,
     user_metadata: {
-      display_name: "Diana Notebook Notes Smoke",
+      display_name: "Tutoring Academy Notebook Notes Smoke",
       date_of_birth: "2010-09-01",
       timezone: "America/Los_Angeles",
     },
@@ -136,7 +136,7 @@ async function findUserByEmail(email) {
 async function ensureQaProfile(userId) {
   const { error } = await supabase.from("profiles").upsert({
     user_id: userId,
-    display_name: "Diana Notebook Notes Smoke",
+    display_name: "Tutoring Academy Notebook Notes Smoke",
     date_of_birth: "2010-09-01",
     age_bracket: "13_to_17",
     timezone: "America/Los_Angeles",

@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/components/screen-design/student-desktop-nav", () => ({StudentDesktopNav:()=>null}));
 
 vi.mock("@/components/screen-design/primitives", () => ({
-  DianaWordmark: () => <span>Diana</span>,
+  DianaWordmark: () => <span>Tutoring Academy</span>,
 }));
 
 vi.mock("@/components/screen-design/screen-design-viewport", () => ({
@@ -109,11 +109,11 @@ describe("PracticeTestSession journey continuity", () => {
       "/study?view=saved",
     );
     expect(screen.getByRole("complementary", { name: "Quiz questions" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Ask Diana about this quiz")).toBeInTheDocument();
+    expect(screen.getByLabelText("Ask your tutor about this quiz")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Pause" })).not.toBeInTheDocument();
   });
 
-  it("offers Diana chat after a below-passing quiz result", () => {
+  it("offers tutor chat after a below-passing quiz result", () => {
     render(
       <PracticeTestSession
         artifactId="22222222-2222-4222-8222-222222222222"
@@ -143,7 +143,7 @@ describe("PracticeTestSession journey continuity", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Ask Diana about this quiz")).toBeInTheDocument();
-    expect(screen.getByLabelText("Message Diana about this quiz")).toBeInTheDocument();
+    expect(screen.getByLabelText("Ask your tutor about this quiz")).toBeInTheDocument();
+    expect(screen.getByLabelText("Message your tutor about this quiz")).toBeInTheDocument();
   });
 });

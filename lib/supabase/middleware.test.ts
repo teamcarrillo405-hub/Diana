@@ -128,7 +128,7 @@ describe("Supabase middleware", () => {
     },
   );
 
-  it("lets the Diana voice status route return its own JSON auth response", async () => {
+  it("lets the Tutoring Academy voice status route return its own JSON auth response", async () => {
     const response = await updateSession(requestFor("/api/diana/voice-candidate/status?traceId=preflight"));
 
     expect(response.status).toBe(200);

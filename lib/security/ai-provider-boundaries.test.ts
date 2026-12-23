@@ -88,7 +88,7 @@ describe("AI provider and logging boundaries", () => {
     expect(studyActions).toContain("homeworkAuthorshipMetadata(kernel, { route: \"study-artifacts\" })");
     expect(studyArtifacts).toContain("homework?: unknown");
     expect(studyArtifacts).toContain("safeHomeworkContext(body.homework)");
-    expect(studyArtifacts).toContain("Diana assignment understanding");
+    expect(studyArtifacts).toContain("Tutoring Academy assignment understanding");
     expect(studyArtifacts).toContain("subjectDomain");
     expect(studyArtifacts).toContain("sourceState");
   });

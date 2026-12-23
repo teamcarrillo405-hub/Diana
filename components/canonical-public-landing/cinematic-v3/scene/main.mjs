@@ -249,7 +249,7 @@ async function initialize() {
     const progressPercent = Math.round(visibleProgress * 100);
     storyProgress.style.setProperty('--story-progress', String(visibleProgress));
     storyProgress.setAttribute('aria-valuenow', String(progressPercent));
-    const progressLabel = motion.control > .4 ? 'Your control' : motion.day > .2 ? 'Your day' : motion.vision > .1 ? 'Why Diana' : motion.stage > .2 ? 'Diana workspace' : 'Introduction';
+    const progressLabel = motion.control > .4 ? 'Your control' : motion.day > .2 ? 'Your day' : motion.vision > .1 ? 'Why Tutoring Academy' : motion.stage > .2 ? 'Tutoring Academy workspace' : 'Introduction';
     storyProgress.setAttribute('aria-valuetext', progressLabel);
     jewel.update(motion.vision, state.time);
     finale.update(motion.vision, state.time);
@@ -444,9 +444,9 @@ async function initialize() {
     symbolBaseY = (.5 - focalCenter / height) * visibleHeight;
     symbol.scale.setScalar(scale);
     symbol.position.y = symbolBaseY;
-    const maxTextWidth = availableHeight / height * visibleHeight * 4;
-    const textWidth = Math.min(visibleWidth * (mobile ? .95 : .895), maxTextWidth) * (10.8 + 1.8) / 10.8 * .9;
-    wordmark.scale.set(textWidth, textWidth / 4, 1);
+    const maxTextWidth = availableHeight / height * visibleHeight * 2;
+    const textWidth = Math.min(visibleWidth * (mobile ? .87 : .63), maxTextWidth) * (10.8 + 1.8) / 10.8 * .9;
+    wordmark.scale.set(textWidth, textWidth / 2, 1);
     wordmark.position.set(0, symbol.position.y * (10.8 + 1.8) / 10.8, -1.8);
     // Match the approved wall's projection behind the refracting foreground.
     const portrait = width < height;

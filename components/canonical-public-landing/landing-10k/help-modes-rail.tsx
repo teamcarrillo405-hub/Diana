@@ -22,9 +22,9 @@ function useMediaQuery(query: string) {
 
 function EditorialCover() {
   return (
-    <span className="dpl-help10-cover" role="img" aria-label="Diana Student Edition 01, Homework That Fits Your Life">
+    <span className="dpl-help10-cover" role="img" aria-label="Tutoring Academy Student Edition 01, Homework That Fits Your Life">
       <span className="dpl-help10-cover__masthead">
-        <strong>Diana</strong>
+        <strong>Tutoring Academy</strong>
         <small>Student Edition 01</small>
       </span>
       <span className="dpl-help10-cover__cast" aria-hidden="true">

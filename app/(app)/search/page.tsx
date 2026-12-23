@@ -153,7 +153,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     <main id="main-content" className={styles.main}>
       <header className={styles.heading}><h1>Search</h1><Link href="/more?section=study">Back to More</Link></header>
       <form className={`${support.search} ${searchStyles.search}`} action="/search">
-        <input name="q" defaultValue={query} placeholder="Class, assignment, note, or tool" aria-label="Search Diana" autoFocus />
+        <input name="q" defaultValue={query} placeholder="Class, assignment, note, or tool" aria-label="Search Tutoring Academy" autoFocus />
         {selectedKind !== "all" ? <input type="hidden" name="type" value={selectedKind} /> : null}
         <button type="submit">Search</button>
       </form>

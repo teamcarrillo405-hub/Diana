@@ -98,7 +98,7 @@ export function PwaSettings() {
           className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50"
         >
           <Download size={16} />
-          Install Diana
+          Install Tutoring Academy
         </button>
         <button
           type="button"

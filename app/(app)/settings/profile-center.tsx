@@ -91,11 +91,11 @@ const SETTINGS_RAIL = [
     ],
   },
   {
-    title: "Diana",
+    title: "Tutoring Academy",
     items: [
       { section: "goals", label: "Goals", href: "/settings?section=goals" },
       { section: "learning", label: "Learning supports", href: "/settings?section=learning" },
-      { section: "tutor", label: "Diana coaching", href: "/settings?section=tutor" },
+      { section: "tutor", label: "AI coaching", href: "/settings?section=tutor" },
       
       { section: "ai", label: "AI & integrity", href: "/settings?section=ai" },
     ],
@@ -227,7 +227,7 @@ function SettingsShell({
           </SettingsPanel>
         ) : null}
 
-        {activeSection === "tutor" ? <SettingsPanel title="Diana coaching"><TutorPreferences initial={{persona:profile.tutor_persona,style:profile.tutor_style,complexity:profile.tutor_complexity}} initialView="personalization" /></SettingsPanel> : null}
+        {activeSection === "tutor" ? <SettingsPanel title="AI coaching"><TutorPreferences initial={{persona:profile.tutor_persona,style:profile.tutor_style,complexity:profile.tutor_complexity}} initialView="personalization" /></SettingsPanel> : null}
 
         {activeSection === "goals" ? (
           <SettingsPanel title="Goals">
@@ -252,7 +252,7 @@ function SettingsShell({
                 return <div className="sd-settings-connection-row" key={connection.id}>
                   <div>
                     <strong>{connection.calendarOnly ? "Google Calendar" : SETTINGS_PROVIDER_LABEL[connection.provider]}</strong>
-                    <p>{connection.message ?? (connection.schoolManaged ? "Managed by your school." : "Connected to Diana.")}</p>
+                    <p>{connection.message ?? (connection.schoolManaged ? "Managed by your school." : "Connected to Tutoring Academy.")}</p>
                     <span className="sd-settings-connection-status" data-state={connection.state}>
                       {connection.state === "synced" ? "Connected and synced" : connection.state === "attention" ? "Needs attention" : "Connection set up"}
                     </span>
@@ -266,7 +266,7 @@ function SettingsShell({
                 </div>;
               })}
               {editable && connectionOptions.length ? <div className="sd-settings-connect-options"><h3>Add a connection</h3><ConnectionChoices options={connectionOptions} /><p>Google Calendar reads your schedule. Classroom and Canvas bring in school work when available.</p></div> : null}
-              {!connections.length && !connectionOptions.length ? <p>School connections are not available right now. You can still add work and calendar events in Diana.</p> : null}
+              {!connections.length && !connectionOptions.length ? <p>School connections are not available right now. You can still add work and calendar events in Tutoring Academy.</p> : null}
               </div>
             </section>
             {editable ? (

@@ -137,7 +137,7 @@ function ApprovedProcedureTool({ assignmentId, artifactType, initial, practicalG
     });
   };
   return (
-    <ToolFrame title="Approved procedure" description="Diana displays the published steps exactly as approved and cannot rewrite hazardous instructions." status={status}>
+    <ToolFrame title="Approved procedure" description="Tutoring Academy displays the published steps exactly as approved and cannot rewrite hazardous instructions." status={status}>
       {!protocol ? (
         <div className="border border-amber-500 bg-amber-50 p-3 text-sm font-bold text-amber-950">
           Practical work is locked. Theory, planning, design, and data preparation remain available.

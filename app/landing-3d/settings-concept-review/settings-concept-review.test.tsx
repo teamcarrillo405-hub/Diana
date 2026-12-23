@@ -158,12 +158,12 @@ describe("Settings options preview", () => {
 
   it("confines accent color to a functional applied swatch", () => {
     render(<SettingsConceptReview initialSection="appearance" />);
-    const radio = screen.getByRole("radio", { name: "Diana pink" });
+    const radio = screen.getByRole("radio", { name: "Tutoring Academy pink" });
     fireEvent.focus(radio);
     fireEvent.click(radio);
-    expect(screen.getByLabelText("Applied accent")).toHaveTextContent("Diana purple");
+    expect(screen.getByLabelText("Applied accent")).toHaveTextContent("Tutoring Academy purple");
     apply();
-    expect(screen.getByLabelText("Applied accent")).toHaveTextContent("Diana pink");
+    expect(screen.getByLabelText("Applied accent")).toHaveTextContent("Tutoring Academy pink");
     open("Profile");
     expect(screen.queryByLabelText("Applied accent")).not.toBeInTheDocument();
     expect(screen.getByText("Applied reading sample").parentElement?.style.getPropertyValue("--sample-accent")).toBe("");

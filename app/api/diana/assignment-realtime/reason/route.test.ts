@@ -94,8 +94,8 @@ describe("assignment realtime reasoning route", () => {
     expect(mocks.invoke).not.toHaveBeenCalled();
   });
 
-  it("does not run reasoning when Diana trust rules deny the request", async () => {
-    mocks.assertAllowed.mockReturnValue({ ok: false, error: "Diana cannot help with that request." });
+  it("does not run reasoning when Tutoring Academy trust rules deny the request", async () => {
+    mocks.assertAllowed.mockReturnValue({ ok: false, error: "Tutoring Academy cannot help with that request." });
 
     const response = await POST(request());
 

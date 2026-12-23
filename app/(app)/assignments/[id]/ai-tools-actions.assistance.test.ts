@@ -64,7 +64,7 @@ describe('assignment action assistance boundary', () => {
 
   it('withholds deterministic output when the receipt cannot commit', async () => {
     mocks.receipt.mockRejectedValue(new Error('private database details'))
-    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Diana help is unavailable right now. Try again in a moment.' })
+    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Tutor help is unavailable right now. Try again in a moment.' })
     expect(mocks.provider).not.toHaveBeenCalled()
   })
 
@@ -154,8 +154,8 @@ describe('assignment action assistance boundary', () => {
     mocks.local.mockReturnValue(null)
     mocks.invoke.mockResolvedValueOnce({ data: null, error: new Error('Private provider details') })
     mocks.invoke.mockResolvedValueOnce({ data: { content: '{"title":"Review"}' }, error: null })
-    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Diana review is unavailable right now. Try again in a moment.' })
-    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Diana could not verify the review response. Try again.' })
+    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Tutor review is unavailable right now. Try again in a moment.' })
+    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Tutoring Academy could not verify the review response. Try again.' })
     expect(mocks.provider).not.toHaveBeenCalled()
   })
 
@@ -173,11 +173,11 @@ describe('assignment action assistance boundary', () => {
     vi.stubEnv('DIANA_DURABLE_TASK_ASSISTANCE_ENABLED', '')
     mocks.local.mockReturnValue(null)
     mocks.invoke.mockResolvedValueOnce({ data: { content: JSON.stringify({ ...localResult,
-      title: 'Diana review', strength: 'You have started with your own work.',
+      title: 'Tutor review', strength: 'You have started with your own work.',
       improvement: 'Make one connection to the assignment directions clearer.',
       nextMove: 'Add one specific detail that supports your main idea.', question: 'Which detail best supports your next move?',
     }) }, error: null })
-    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Diana review is unavailable right now. Try again in a moment.' })
+    expect(await requestAssignmentReview(input)).toEqual({ ok: false, error: 'Tutor review is unavailable right now. Try again in a moment.' })
     expect(mocks.provider).not.toHaveBeenCalled()
   })
 

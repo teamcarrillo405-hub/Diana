@@ -158,10 +158,10 @@ export function SettingsConceptReview({ initialSection = "profile" }: { initialS
 
   function learningBody(id: SectionId) {
     return <>
-      <p className={styles.sectionNote}>How Diana is adapting to you</p>
+      <p className={styles.sectionNote}>How your tutor is adapting to you</p>
       <div className={styles.observation}><span>Sample learning summary</span><p>{preferences.learning_loop_paused ? "Personalization is paused in this draft." : "Shorter work sessions and a clear first step have been useful in this sample."}</p></div>
       {fieldRows([{ key: "learning_loop_paused", label: "Pause personalization", kind: "toggle", help: "Do the work and Learning loop share this setting. Changing one updates the other; no learner profile is modified." }], id)}
-      {reviewRow(`${id}-reset`, "Reset what Diana learned", "Preview review only", "The real control resets learned personalization. This preview has no learner history to reset and does not perform that action.")}
+      {reviewRow(`${id}-reset`, "Reset what Tutoring Academy learned", "Preview review only", "The real control resets learned personalization. This preview has no learner history to reset and does not perform that action.")}
     </>;
   }
 

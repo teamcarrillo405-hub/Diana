@@ -120,7 +120,7 @@ describe("AssignmentRealtimeTutor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
 
     expect(await screen.findByRole("button", { name: "Stop live voice" })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: /Diana Live/iu })).toBeNull();
+    expect(screen.queryByRole("region", { name: /Live tutoring/iu })).toBeNull();
     expect(document.querySelector(".sd-assignment-live-voice-overlay")).toBeNull();
     expect(screen.getByText("Listening")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Stop live voice" }));
@@ -183,7 +183,7 @@ describe("AssignmentRealtimeTutor", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
       ok: false,
       code: "realtime_model_unavailable",
-      error: "Voice Diana is not enabled for this OpenAI project yet.",
+      error: "Voice tutor is not enabled for this OpenAI project yet.",
     }), { status: 503, headers: { "Content-Type": "application/json" } })));
     render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[{ label: "Problem", value: "2x = 10" }]} />);
 
@@ -301,7 +301,7 @@ describe("AssignmentRealtimeTutor", () => {
     expect(typeof turns[0].sessionStartedAt).toBe("number");
   });
 
-  it("retains an interrupted caption when the student stops or speaks over Diana", async () => {
+  it("retains an interrupted caption when the student stops or speaks over Tutoring Academy", async () => {
     const onTranscript = vi.fn();
     render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[]} onTranscript={onTranscript} />);
     fireEvent.click(screen.getByRole("button", { name: "Live voice" }));

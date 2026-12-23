@@ -126,6 +126,6 @@ describe("guardian foundation migration", () => {
     expect(minorInvariant).toContain("age_bracket <> 'under_13' or consent_ai = false");
     expect(signupPage).toContain('learnerAccessForAgeBracket(validatedDob.bracket).accountAccess !== "allowed"');
     expect(studentAuth).toContain('eligibility.code === "under_13"');
-    expect(studentAuth).toContain("Diana AI is not available for under-13 accounts.");
+    expect(studentAuth).toContain("Tutoring Academy AI is not available for under-13 accounts.");
   });
 });

@@ -12,7 +12,7 @@ import {
 import { runAssignmentScopedHomeworkAdapter } from "../_shared/learning/assignment-help-boundary.ts";
 import { composeSystemPrompt } from "../_shared/system-prompts.ts";
 
-const VOCAB_PROMPT = `You are Diana's vocabulary scaffold for a high-school student.
+const VOCAB_PROMPT = `You are Tutoring Academy's vocabulary scaffold for a high-school student.
 Return ONLY JSON:
 {
   "definition": "1-2 short plain-language sentences",

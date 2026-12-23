@@ -79,7 +79,7 @@ export function submissionCapabilities(
       provider,
       capabilities,
       note: capabilities.length > 1
-        ? "Diana will use only the submission options enabled for this Canvas assignment."
+        ? "Tutoring Academy will use only the submission options enabled for this Canvas assignment."
         : "This Canvas assignment needs to be completed in Canvas.",
       allowedExtensions: data.allowedExtensions ?? [],
       providerSubmissionId: data.submissionId ?? null,
@@ -94,7 +94,7 @@ export function submissionCapabilities(
       return {
         provider,
         capabilities: ["open_external"],
-        note: "Checking whether this Google Classroom assignment accepts a Diana file.",
+        note: "Checking whether this Google Classroom assignment accepts a Tutoring Academy file.",
         allowedExtensions: [],
         providerSubmissionId: null,
         providerState: null,
@@ -111,7 +111,7 @@ export function submissionCapabilities(
       provider,
       capabilities: canSubmitFile ? ["open_external", "upload_file"] : ["open_external"],
       note: canSubmitFile
-        ? "Diana can attach a finished file, then turn in this Google Classroom assignment."
+        ? "Tutoring Academy can attach a finished file, then turn in this Google Classroom assignment."
         : data.submissionState === "TURNED_IN"
           ? "Google Classroom already shows this assignment as turned in."
           : "This assignment needs to be submitted in Google Classroom.",
@@ -192,7 +192,7 @@ export function resolveProviderSubmissionStatus(
     }
     return {
       status: "not_accepted",
-      detail: "Google Classroom does not show a submission Diana can confirm. Review the assignment before choosing whether to submit again.",
+      detail: "Google Classroom does not show a submission Tutoring Academy can confirm. Review the assignment before choosing whether to submit again.",
       providerReceiptId: inspection.providerSubmissionId,
       providerResponse,
     };
@@ -200,7 +200,7 @@ export function resolveProviderSubmissionStatus(
 
   return {
     status: "not_accepted",
-    detail: "This school system does not provide submission status checks in Diana.",
+    detail: "This school system does not provide submission status checks in Tutoring Academy.",
     providerReceiptId: null,
     providerResponse,
   };

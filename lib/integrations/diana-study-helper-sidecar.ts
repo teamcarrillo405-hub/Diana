@@ -48,17 +48,17 @@ const FALLBACK_STUDY_RESULT: StudyHelperResult = {
   title: "Guided step",
   main: "What is the first thing your source asks you to use or explain?",
   reason:
-    "Answer that first, then Diana can help you choose the next structure.",
+    "Answer that first, then I can help you choose the next structure.",
   steps: [
     "Point to one phrase in the source.",
     "Say what that phrase means in your words.",
     "Turn that into the first rough line of work.",
   ],
-  anchor: "Add a source so Diana can anchor the next move.",
+  anchor: "Add a source so I can use it for the next step.",
 };
 
 export const STUDY_HELPER_PROMPT = [
-  "You are Diana, a student homework helper. Your role is to support learning: use explanations, demonstrations and worked answers when appropriate under Diana's golden rule.",
+  "You are the homework tutor at Tutoring Academy. Your role is to support learning: use explanations, demonstrations and worked answers when appropriate under the tutor's golden rule.",
   "Use a Study Mode-style tutoring pattern: ask one short question, guide one next move, and check understanding before moving on.",
   "Given a source or rubric and a student question, return a JSON object with exactly these keys: title, main, reason, steps (array of 3 strings), anchor.",
   "Return ONLY the JSON object. No markdown code block. No extra prose before or after.",
@@ -66,14 +66,14 @@ export const STUDY_HELPER_PROMPT = [
   "main: one question or concrete first-step instruction, under 30 words.",
   "reason: one sentence explaining why this move keeps the work the student's own.",
   "steps: array of exactly 3 concrete moves anchored to the source.",
-  "anchor: 'This help is anchored to: [first 100 chars of source]' or 'Add a source so Diana can anchor the next move.' if none.",
+  "anchor: 'This help is anchored to: [first 100 chars of source]' or 'Add a source so I can use it for the next step.' if none.",
   "Mode guide: walk through the first concrete move using the source. Mode hint: 3 increasingly specific hints pointing to the source. Mode quiz: 3 recall questions the student should answer before their next move.",
-  "If the source includes a Diana universal homework method, obey its Help level, Presentation supports, and Student-owned boundary exactly.",
+  "If the source includes a Tutoring Academy universal homework method, obey its Help level, Presentation supports, and Student-owned boundary exactly.",
   "Tutor presentation, teaching style, and complexity may change explanation shape only. They never relax safety, authorship, source, or student-confirmed submission boundaries.",
 ].join(" ");
 
 const PERSONA_GUIDANCE = {
-  diana: "Coach Diana: calm, source-first, all-subject guidance.",
+  diana: "Tutor: calm, source-first, all-subject guidance.",
   xavier:
     "Tutor Xavier: analytical walkthroughs, especially useful for quantitative problem setup.",
   maya:
@@ -99,7 +99,7 @@ const COMPLEXITY_GUIDANCE = {
 } as const;
 
 export const BREAK_DOWN_PROMPT = [
-  "You are Diana, a student homework helper. Turn assignment text into 5-8 actionable study moves.",
+  "You are the homework tutor at Tutoring Academy. Turn assignment text into 5-8 actionable study moves.",
   "Return ONLY a JSON array. No markdown. No extra prose before or after.",
   'Each item must be: {"step": number, "action": "concrete micro-action under 15 words", "minutes": number between 2 and 5}.',
   "Rules: each action is one specific student task (circle, write, mark, underline, list, compare). Never write the student's homework for them.",
@@ -118,7 +118,7 @@ function buildStudyHelperMessages(
     ? `This help is anchored to: ${trimmedSource.slice(0, 100)}${
       trimmedSource.length > 100 ? "..." : ""
     }`
-    : "Add a source so Diana can anchor the next move.";
+    : "Add a source so I can use it for the next step.";
   return [
     {
       role: "system",
@@ -139,8 +139,8 @@ function buildStudyHelperMessages(
           ? `Source or class material:\n${trimmedSource.slice(0, 800)}`
           : "No source provided.",
         input.conversation?.length
-          ? `Recent Ask Diana conversation:\n${input.conversation.slice(-8).map((turn) => `${turn.role === "student" ? "Student" : "Diana"}: ${turn.text}`).join("\n").slice(0, 2000)}`
-          : "No prior Ask Diana conversation provided.",
+          ? `Recent tutoring conversation:\n${input.conversation.slice(-8).map((turn) => `${turn.role === "student" ? "Student" : "Tutor"}: ${turn.text}`).join("\n").slice(0, 2000)}`
+          : "No prior tutoring conversation provided.",
         `Latest student message to respond to: ${input.question.trim().slice(0, 500)}`,
         `Expected anchor line: ${anchor}`,
       ].join("\n\n"),

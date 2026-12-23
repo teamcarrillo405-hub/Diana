@@ -49,7 +49,7 @@ export function LobbyDashboard({
       />
 
       <header className="sd-lobby-mobile-header">
-        <Link href="/dashboard" aria-label="Diana home" className="sd-lobby-mobile-brand">
+        <Link href="/dashboard" aria-label="Tutoring Academy home" className="sd-lobby-mobile-brand">
           <DianaWordmark tight tone="light" />
         </Link>
         <div className="sd-lobby-mobile-actions">

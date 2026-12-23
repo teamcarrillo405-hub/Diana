@@ -44,7 +44,7 @@ describe("ScreenDesign settings source models", () => {
     expect(rows[1]).toMatchObject({
       kind: "interaction",
       actor: "diana",
-      workOwnerLabel: "Diana work",
+      workOwnerLabel: "Tutoring Academy work",
     });
     expect(JSON.stringify(rows)).not.toContain("payload");
   });

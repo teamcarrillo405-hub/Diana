@@ -25,7 +25,7 @@ const MIME_BY_EXT: Record<string, string> = {
   gif: "image/gif",
 };
 
-const HISTORY_PROMPT = `You are Diana's history and social studies scaffold engine for a high-school student.
+const HISTORY_PROMPT = `You are Tutoring Academy's history and social studies scaffold engine for a high-school student.
 
 Methodology:
 - Evidence first. Ask the student to observe source details before interpretation.

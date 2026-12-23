@@ -224,7 +224,7 @@ function pending(detail: string): BoundSubmissionReconciliation {
   return { status: "confirmation_pending", verified: false, detail };
 }
 
-const UNBOUND_DETAIL = "Diana cannot match the provider's current submission to this exact file and attempt yet. Check the school system; Diana will not send the file again.";
+const UNBOUND_DETAIL = "Tutoring Academy cannot match the provider's current submission to this exact file and attempt yet. Check the school system; Tutoring Academy will not send the file again.";
 
 export function reconcileBoundProviderSubmission(input: {
   record: SubmissionReconciliationRecord | null;
@@ -251,7 +251,7 @@ export function reconcileBoundProviderSubmission(input: {
     return {
       status: "submitted",
       verified: true,
-      detail: "Canvas confirms the text submission attempt created after Diana's baseline check.",
+      detail: "Canvas confirms the text submission attempt created after Tutoring Academy's baseline check.",
     };
   }
   if (
@@ -279,7 +279,7 @@ export function reconcileBoundProviderSubmission(input: {
     return {
       status: "submitted",
       verified: true,
-      detail: "Canvas confirms the exact file on the submission attempt created after Diana's baseline check.",
+      detail: "Canvas confirms the exact file on the submission attempt created after Tutoring Academy's baseline check.",
     };
   }
 
@@ -287,7 +287,7 @@ export function reconcileBoundProviderSubmission(input: {
     const baseline = record.baseline;
     const state = current.state?.toUpperCase() ?? null;
     if (state === "RETURNED") {
-      return pending("Google Classroom shows this work as returned, not turned in. Diana will not send the file again.");
+      return pending("Google Classroom shows this work as returned, not turned in. Tutoring Academy will not send the file again.");
     }
     if (
       state !== "TURNED_IN"
@@ -300,7 +300,7 @@ export function reconcileBoundProviderSubmission(input: {
     return {
       status: "submitted",
       verified: true,
-      detail: "Google Classroom confirms the exact Diana file is attached and currently turned in.",
+      detail: "Google Classroom confirms the exact Tutoring Academy file is attached and currently turned in.",
     };
   }
 

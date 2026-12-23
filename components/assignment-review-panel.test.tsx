@@ -129,7 +129,7 @@ describe("AssignmentReviewPanel math chat", () => {
       ok: true,
       sourceAnchors: [],
       result: {
-        title: "Diana review",
+        title: "Tutor review",
         strength: "You identified the equation.",
         improvement: "Choose one operation and show it on both sides.",
         nextMove: "Try subtracting the same value from both sides.",
@@ -156,7 +156,7 @@ describe("AssignmentReviewPanel math chat", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Message Diana")).toBeTruthy();
+    expect(screen.getByLabelText("Message your tutor")).toBeTruthy();
     expect(screen.getByLabelText("Upload images or PDFs")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Live voice" })).toBeTruthy();
   });
@@ -171,12 +171,12 @@ describe("AssignmentReviewPanel math chat", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Ask Diana")).toBeTruthy();
+    expect(screen.getByLabelText("Ask your tutor")).toBeTruthy();
     expect(screen.queryByText("I can work this with you. Try a step in the work box, then ask me to check it or tell me where you are stuck.")).toBeNull();
     expect(screen.getByLabelText("Upload images or PDFs")).toBeTruthy();
     expect(screen.getByLabelText("Live voice")).toBeTruthy();
 
-    const composer = screen.getByRole("textbox", { name: "Message Diana" });
+    const composer = screen.getByRole("textbox", { name: "Message your tutor" });
     fireEvent.change(composer, { target: { value: "Am I doing this right?" } });
     fireEvent.keyDown(composer, { key: "Enter" });
 
@@ -195,7 +195,7 @@ describe("AssignmentReviewPanel math chat", () => {
       expect.objectContaining({ role: "student", text: "Am I doing this right?" }),
     ]);
     expect(await screen.findByText(/What should happen to the \+4/)).toBeTruthy();
-    expect(screen.getByLabelText("Diana math steps")).toBeTruthy();
+    expect(screen.getByLabelText("Tutor math steps")).toBeTruthy();
     expect(screen.getAllByText("3x").length).toBeGreaterThan(0);
     expect(screen.getByText("+ 5")).toBeTruthy();
     expect(screen.getAllByText("-5")).toHaveLength(2);
@@ -203,7 +203,7 @@ describe("AssignmentReviewPanel math chat", () => {
     expect(screen.queryByText(/Why this helps/)).toBeNull();
   });
 
-  it("sends the selected problem to Ask Diana", async () => {
+  it("sends the selected problem to Ask your tutor", async () => {
     render(<AssignmentReviewPanel
       assignmentId="11111111-1111-4111-8111-111111111111"
       problemId="22222222-2222-4222-8222-222222222222"
@@ -211,7 +211,7 @@ describe("AssignmentReviewPanel math chat", () => {
       aiMode="green"
       fields={fields}
     />);
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Check this step" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Check this step" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/diana/study-buddy/stream", expect.objectContaining({ method: "POST" })));
     const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find((entry) => entry[0] === "/api/diana/study-buddy/stream");
@@ -241,7 +241,7 @@ describe("AssignmentReviewPanel math chat", () => {
           availability: "degraded",
           visible: true,
           title: "Verification is limited right now",
-          message: "Diana can still use exact source passages or offer clearly labeled guidance, but tool checking is temporarily unavailable.",
+          message: "Tutoring Academy can still use exact source passages or offer clearly labeled guidance, but tool checking is temporarily unavailable.",
           reasonCode: "timeout",
           retryable: true,
           verificationLevelCap: "source_checked",
@@ -252,7 +252,7 @@ describe("AssignmentReviewPanel math chat", () => {
     ])));
     render(<AssignmentReviewPanel assignmentId="11111111-1111-4111-8111-111111111111" problemId="problem-1" template="math" aiMode="green" fields={fields} />);
 
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Can you check this?" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Can you check this?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(await screen.findByText("Use the assignment sentence before choosing the next operation.")).toBeTruthy();
@@ -325,7 +325,7 @@ describe("AssignmentReviewPanel math chat", () => {
     const { rerender } = render(
       <AssignmentReviewPanel assignmentId="11111111-1111-4111-8111-111111111111" problemId="problem-1" template="math" aiMode="green" fields={fields} />,
     );
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Help with problem one" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Help with problem one" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     expect(await screen.findByText("Help with problem one")).toBeTruthy();
 
@@ -333,7 +333,7 @@ describe("AssignmentReviewPanel math chat", () => {
     expect(screen.queryByText("Help with problem one")).toBeNull();
     expect(screen.queryByText(/I can work this with you/)).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Help with problem two" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Help with problem two" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     expect(await screen.findByText("Help with problem two")).toBeTruthy();
 
@@ -352,7 +352,7 @@ describe("AssignmentReviewPanel math chat", () => {
     }));
     render(<AssignmentReviewPanel assignmentId="11111111-1111-4111-8111-111111111111" problemId="problem-1" template="math" aiMode="green" fields={fields} />);
 
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "I am confused" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "I am confused" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     fireEvent.click(await screen.findByRole("button", { name: "Retry reply" }));
 
@@ -373,7 +373,7 @@ describe("AssignmentReviewPanel math chat", () => {
     fireEvent.change(input, { target: { files: [file] } });
     expect(screen.getByText("Uploading")).toBeTruthy();
     expect(await screen.findByText("Ready")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Can you check this photo?" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Can you check this photo?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(await screen.findByText("Can you check this photo?")).toBeTruthy();
@@ -434,10 +434,10 @@ describe("AssignmentReviewPanel math chat", () => {
     }));
     render(<AssignmentReviewPanel assignmentId="11111111-1111-4111-8111-111111111111" problemId="problem-1" template="math" aiMode="green" fields={fields} />);
 
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Can you check this?" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Can you check this?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
-    expect(await screen.findByText("Diana received an unreadable reply. Your message is still here.")).toBeTruthy();
+    expect(await screen.findByText("Tutoring Academy received an unreadable reply. Your message is still here.")).toBeTruthy();
     expect(screen.getByText("Can you check this?")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry reply" })).toBeTruthy();
   });
@@ -449,13 +449,13 @@ describe("AssignmentReviewPanel math chat", () => {
     )));
     render(<AssignmentReviewPanel assignmentId="11111111-1111-4111-8111-111111111111" problemId="22222222-2222-4222-8222-222222222222" template="math" aiMode="green" fields={fields} />);
 
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "What comes next?" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "What comes next?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(await screen.findByText("Try the inverse operation first.")).toBeTruthy();
-    expect(screen.getByText("Diana was interrupted before the reply finished. Your message is still here.")).toBeTruthy();
+    expect(screen.getByText("Tutoring Academy was interrupted before the reply finished. Your message is still here.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry reply" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Try once more" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Try once more" } });
     expect((screen.getByRole("button", { name: "Send message" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -494,7 +494,7 @@ describe("AssignmentReviewPanel math chat", () => {
 
     expect(screen.getByText("Start by isolating the x term.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry reply" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Continue" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Continue" } });
     expect((screen.getByRole("button", { name: "Send message" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -505,7 +505,7 @@ describe("AssignmentReviewPanel math chat", () => {
     Object.defineProperty(window.navigator, "onLine", { configurable: true, value: false });
     render(<AssignmentReviewPanel assignmentId={assignmentId} problemId={problemId} template="math" aiMode="green" fields={fields} />);
 
-    fireEvent.change(screen.getByLabelText("Message Diana"), { target: { value: "Keep this message" } });
+    fireEvent.change(screen.getByLabelText("Message your tutor"), { target: { value: "Keep this message" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await screen.findByText(/What should happen to the \+4/);
 
@@ -567,7 +567,7 @@ describe("unified tutoring conversation behavior",()=>{
   it("blocks repeated Enter while a response is in flight and exposes Stop",async()=>{
     vi.stubGlobal("fetch",vi.fn(()=>new Promise(()=>{})));
     render(<AssignmentReviewPanel {...props}/>);
-    const composer=screen.getByLabelText("Message Diana");
+    const composer=screen.getByLabelText("Message your tutor");
     fireEvent.change(composer,{target:{value:"Please explain"}});fireEvent.keyDown(composer,{key:"Enter"});
     await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(1));
     fireEvent.change(composer,{target:{value:"Another question"}});fireEvent.keyDown(composer,{key:"Enter"});
@@ -583,7 +583,7 @@ describe("unified tutoring conversation behavior",()=>{
     render(<AssignmentReviewPanel {...props}/>);
     const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
     act(()=>voice.onActiveChange(true));
-    fireEvent.change(screen.getByLabelText("Message Diana"),{target:{value:"Typed while speaking"}});
+    fireEvent.change(screen.getByLabelText("Message your tutor"),{target:{value:"Typed while speaking"}});
     expect((screen.getByRole("button",{name:"Send message"}) as HTMLButtonElement).disabled).toBe(true);
     act(()=>voice.onTranscript({id:"voice-item-1",role:"student",text:"Can you show me the graph?",completionState:"complete",inputMode:"voice",sequence:0,sessionId:"session-1",sessionStartedAt:1000}));
     expect(screen.getByText("Can you show me the graph?")).toBeTruthy();
@@ -591,7 +591,7 @@ describe("unified tutoring conversation behavior",()=>{
   });
   it("does not pull a reader away from earlier messages",()=>{
     render(<AssignmentReviewPanel {...props}/>);
-    const feed=screen.getByRole("log",{name:"Diana conversation"});
+    const feed=screen.getByRole("log",{name:"Tutor conversation"});
     Object.defineProperties(feed,{scrollHeight:{configurable:true,value:1000},clientHeight:{configurable:true,value:200},scrollTop:{configurable:true,writable:true,value:100}});
     fireEvent.scroll(feed);
     const voice=mocks.voiceProps.mock.calls.at(-1)?.[0];
@@ -633,14 +633,14 @@ describe("unified tutoring conversation behavior",()=>{
     const {rerender}=render(<AssignmentReviewPanel {...props} initialMessages={[turn]}/>);
     const explanation=screen.getByRole("region",{name:"Current teaching step"});
     expect(within(explanation).getByRole("heading",{name:"Compare the expressions"})).toBeTruthy();
-    const history=screen.getByRole("log",{name:"Diana conversation"});
+    const history=screen.getByRole("log",{name:"Tutor conversation"});
     expect(within(history).getByText("The values agree at two.")).toBeTruthy();
     expect(within(history).queryByText(prompt)).toBeNull();
     expect(within(history).queryByRole("table")).toBeNull();
     expect(within(screen.getByRole("region",{name:"Current demonstration"})).getByRole("table",{name:"Given values"})).toBeTruthy();
     const response=screen.getByRole("form",{name:"Your turn"});
     expect(within(response).getByText(prompt)).toBeTruthy();
-    expect(screen.getByRole("textbox",{name:"Message Diana"}).getAttribute("aria-describedby")).toBe("diana-next-student-prompt");
+    expect(screen.getByRole("textbox",{name:"Message your tutor"}).getAttribute("aria-describedby")).toBe("diana-next-student-prompt");
     rerender(<AssignmentReviewPanel {...props} problemId="55555555-5555-4555-8555-555555555555" initialMessages={[turn]}/>);
     expect(screen.queryByText(prompt)).toBeNull();
     expect(screen.queryByRole("table",{name:"Given values"})).toBeNull();

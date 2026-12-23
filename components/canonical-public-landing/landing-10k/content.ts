@@ -11,7 +11,7 @@ export const heroProductProof: ProductProof = {
   src: "/assets/homework/diana-workspace-source-analysis-today.png",
   width: 1894,
   height: 937,
-  alt: "Diana workspace showing the assignment, one guidance prompt, the student's work area, and review controls",
+  alt: "Tutoring Academy workspace showing the assignment, one guidance prompt, the student's work area, and review controls",
 }
 
 export const helpModes: readonly HelpMode[] = [
@@ -87,12 +87,12 @@ export const helpModes: readonly HelpMode[] = [
   },
   {
     id: "student-edition",
-    title: "Diana Student Edition 01",
+    title: "Tutoring Academy Student Edition 01",
     outcome: "Homework that fits your life",
     mediaType: "cover",
     src: "",
     poster: "",
     objectPosition: "center center",
-    alt: "Diana Student Edition 01 editorial cover about homework that fits a student's life",
+    alt: "Tutoring Academy Student Edition 01 editorial cover about homework that fits a student's life",
   },
 ] as const

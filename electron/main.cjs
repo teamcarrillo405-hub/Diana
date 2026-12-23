@@ -21,7 +21,7 @@ function createWindow() {
     height: 860,
     minWidth: 390,
     minHeight: 700,
-    title: "Diana",
+    title: "Tutoring Academy",
     backgroundColor: "#122019",
     show: false,
     webPreferences: {
@@ -81,13 +81,13 @@ function configureMediaPermissions() {
 
 function renderLaunchError(errorCode, errorDescription, _validatedUrl) {
   const safeUrl = escapeHtml(appUrl);
-  const safeDescription = escapeHtml(errorDescription || "The local Diana web app did not respond.");
+  const safeDescription = escapeHtml(errorDescription || "The local Tutoring Academy web app did not respond.");
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Diana desktop</title>
+    <title>Tutoring Academy desktop</title>
     <style>
       * { box-sizing: border-box; }
       summary { min-height:44px;padding-block:12px;cursor:pointer; }
@@ -121,9 +121,9 @@ function renderLaunchError(errorCode, errorDescription, _validatedUrl) {
   </head>
   <body>
     <main>
-      <p class="wordmark">DIANA</p><p class="eyebrow">Desktop connection</p>
+      <p class="wordmark">TUTORING ACADEMY</p><p class="eyebrow">Desktop connection</p>
       <h1>Let’s reconnect.</h1>
-      <p>Diana could not open your workspace. Check your connection, then try again. Your saved work stays on this device.</p>
+      <p>Tutoring Academy could not open your workspace. Check your connection, then try again. Your saved work stays on this device.</p>
       <p><a href="${safeUrl}">Try again</a></p>
       <details><summary>Connection details</summary><p>${safeDescription} (${errorCode})</p></details>
     </main>

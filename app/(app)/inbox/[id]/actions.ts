@@ -92,7 +92,7 @@ export async function confirmInboxItem(
     p_photo_mime: photo?.mimeType,
   });
   const outcome = CaptureOutcome.safeParse(data);
-  if (!outcome.success) return { ok: false, error: "Diana couldn’t confirm that the capture was added. Try again." };
+  if (!outcome.success) return { ok: false, error: "Tutoring Academy couldn’t confirm that the capture was added. Try again." };
   refreshCapture(item.id);
   const { status, assignmentId, photoSourceId } = outcome.data;
   if (status === "converted" && assignmentId) {
@@ -125,7 +125,7 @@ export async function dismissInboxItem(
 
   const { data } = await supabase.rpc("dismiss_work_capture", { p_capture_id: id.data });
   const outcome = CaptureOutcome.safeParse(data);
-  if (!outcome.success) return { ok: false, error: "Diana couldn’t confirm that the capture was set aside. Try again." };
+  if (!outcome.success) return { ok: false, error: "Tutoring Academy couldn’t confirm that the capture was set aside. Try again." };
   refreshCapture(id.data);
   if (outcome.data.status === "converted") return { ok: false, error: "This capture is already in Work." };
   if (outcome.data.status !== "dismissed") return { ok: false, error: outcomeMessages.unavailable };

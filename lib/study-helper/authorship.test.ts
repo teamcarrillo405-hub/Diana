@@ -49,7 +49,7 @@ const artifact: StudyArtifact = {
 };
 
 describe("authorship receipt", () => {
-  it("summarizes Diana and student actions from artifacts", () => {
+  it("summarizes Tutoring Academy and student actions from artifacts", () => {
     const receipt = buildAuthorshipReceipt({ artifact, aiPolicy: "green", aiContribution: "practice" });
     expect(receipt.sourceAnchors).toEqual(["Note paragraph 2", "Rubric line 1"]);
     expect(receipt.dianaActions).toContain("Created recall questions with hints.");

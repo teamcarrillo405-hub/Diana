@@ -22,7 +22,7 @@ describe("worker version route", () => {
     expect(response.status).toBe(401);
   });
 
-  it("returns the explicit Diana app build SHA when configured", async () => {
+  it("returns the explicit Tutoring Academy app build SHA when configured", async () => {
     vi.stubEnv("WORKER_API_TOKEN", "worker-secret");
     vi.stubEnv("DIANA_APP_BUILD_SHA", "app-sha-a");
     vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "vercel-sha-b");

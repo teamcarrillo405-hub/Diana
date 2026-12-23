@@ -100,9 +100,9 @@ type QueuedProblemMessage = {
   payload: QueuedProblemMessagePayload;
 };
 
-const PARTIAL_EXTRACTION_MESSAGE = "Diana found part of this file. Check it, then confirm it for this message.";
+const PARTIAL_EXTRACTION_MESSAGE = "Your tutor found part of this file. Check it, then confirm it for this message.";
 const OFFLINE_CHAT_MESSAGE = "Messages are saved on this device and will sync when you're back online.";
-const INTERRUPTED_CHAT_MESSAGE = "Diana was interrupted before the reply finished. Your message is still here.";
+const INTERRUPTED_CHAT_MESSAGE = "Tutoring Academy was interrupted before the reply finished. Your message is still here.";
 
 function problemMessageQueueKey(assignmentId: string) {
   return `diana:assignment:${assignmentId}:problem-chat-queue:v1`;
@@ -277,7 +277,7 @@ const actions: Record<AssignmentReviewTemplate, { label: string; focus: string }
     { label: "Review plan", focus: "Review the paragraph plan for a clear order and evidence." },
     { label: "Check draft", focus: "Review the current draft for a focused next improvement." },
   ],
-  math: [{ label: "Review", focus: "Review the current answer and work. Follow Diana's golden rule: give the explained support or worked answer this learner needs, then one useful understanding question." }],
+  math: [{ label: "Review", focus: "Review the current answer and work. Follow the tutor’s golden rule: give the explained support or worked answer this learner needs, then one useful understanding question." }],
   worksheet: [{ label: "Check response", focus: "Check the question, reasoning, and response connection." }],
   research: [{ label: "Review evidence", focus: "Check whether the source notes support the research claim." }],
   history: [{ label: "Check DBQ", focus: "Check source analysis, evidence, and historical claim." }],
@@ -353,7 +353,7 @@ function MathToken({ value }: { value: string }) {
 
 function EquationRows({ rows }: { rows: readonly StructuredEquationRow[] }) {
   return (
-    <div className={`sd-equation-rows ${reviewStyles.equationRows}`} role="group" aria-label="Diana math steps">
+    <div className={`sd-equation-rows ${reviewStyles.equationRows}`} role="group" aria-label="Tutor math steps">
       {rows.map((row, rowIndex) => row.kind === "divider" ? (
         <span key={`divider-${rowIndex}`} className="sd-equation-divider" aria-hidden="true" />
       ) : (
@@ -504,10 +504,10 @@ async function readStudyStream(response: Response, onEvent: (event: StudyBuddySt
       const parsed = parseStudyBuddyStreamEvent(JSON.parse(data));
       emit(parsed ?? {
         type: "retryable_error",
-        error: "Diana could not verify the tutor response envelope. Your message is still here.",
+        error: "Tutoring Academy could not verify the tutor response envelope. Your message is still here.",
       });
     } catch {
-      emit({ type: "interrupted", error: "Diana received an unreadable reply. Your message is still here." });
+      emit({ type: "interrupted", error: "Tutoring Academy received an unreadable reply. Your message is still here." });
     }
   };
 
@@ -580,8 +580,8 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     : mathMessages;
 
   const currentTeachingMessage = [...displayMathMessages].reverse().find(turn => turn.role === "assistant" && turn.completionState === "complete");
-  const currentTeachingTitle = currentTeachingMessage?.teachingTitle || (currentTeachingMessage?.result ? "Review your approach" : currentTeachingMessage ? "Work through it with Diana" : "Start with one question");
-  const nextStudentPrompt = currentTeachingMessage?.nextStudentPrompt || currentTeachingMessage?.result?.question || "Tell Diana what you think, or ask for another explanation.";
+  const currentTeachingTitle = currentTeachingMessage?.teachingTitle || (currentTeachingMessage?.result ? "Review your approach" : currentTeachingMessage ? "Work through it with your tutor" : "Start with one question");
+  const nextStudentPrompt = currentTeachingMessage?.nextStudentPrompt || currentTeachingMessage?.result?.question || "Tell your tutor what you think, or ask for another explanation.";
   const currentVisual = currentTeachingMessage?.result?.visualAid ?? currentTeachingMessage?.visualAid;
   const hasDemonstration = Boolean(currentTeachingMessage?.teachingBlocks?.length || (currentVisual && currentVisual.kind !== "none"));
 
@@ -757,7 +757,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     const key = threadKey;
     const reviewedSnapshot = reviewSnapshot ? { ...reviewSnapshot } : {};
     if (!hasWork) {
-      const text = "Add a little of your own work first, then Diana can review it.";
+      const text = "Add a little of your own work first, then your tutor can review it.";
       setMessage(text);
       if (isUnitReview) {
         const assistantMessage: ChatMessage = { id: crypto.randomUUID(), role: "assistant", text, clientTurnId: crypto.randomUUID(), completionState: "complete" };
@@ -775,7 +775,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
       }
       else setChatMessages((current) => [...current, turn]);
     }
-    setMessage("Diana is reviewing your current work.");
+    setMessage("Your tutor is reviewing your current work.");
     startReviewTransition(async () => {
       const response = await requestAssignmentReview({ assignmentId, template, focus, question: visibleQuestion, fields });
       if (!response.ok) {
@@ -796,7 +796,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
         persistMathMessage(key, assistantMessage);
         const recorded = await onReviewed?.(reviewedSnapshot);
         if (recorded === false) {
-          setMessage("Your work changed while Diana was reviewing. Review the latest version when you're ready.");
+          setMessage("Your work changed while your tutor was reviewing. Review the latest version when you're ready.");
           return;
         }
       } else {
@@ -896,7 +896,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     } catch (error) {
       const interrupted = error instanceof DOMException && error.name === "AbortError";
       setStreamPhases((current) => ({ ...current, [key]: interrupted ? "interrupted" : "retryable_error" }));
-      setStreamErrors((current) => ({ ...current, [key]: interrupted ? "The reply stopped. Your message is still here." : "Diana was interrupted before the reply finished. Your message is still here." }));
+      setStreamErrors((current) => ({ ...current, [key]: interrupted ? "The reply stopped. Your message is still here." : "Tutoring Academy was interrupted before the reply finished. Your message is still here." }));
       setStreamProviderStates((current) => ({
         ...current,
         [key]: resolveVisibleTutorProviderState({
@@ -1075,7 +1075,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
     <header className={workspaceStyles.chatHeader}>
       <div className={workspaceStyles.chatBrand}>
         <span className={workspaceStyles.chatIcon}><MessageCircle size={20} aria-hidden="true" /></span>
-        <h2 className="sd-assignment-chat-heading">Ask Diana</h2>
+        <h2 className="sd-assignment-chat-heading">Ask your tutor</h2>
       </div>
       {problemId ? <a href="#assignment-work" className={workspaceStyles.chatBack}><PenLine size={16} aria-hidden="true" /> Your work</a> : null}
     </header>
@@ -1083,7 +1083,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
 
   if (isUnitReview) {
     return (
-      <aside ref={chatRootRef} id="ask-diana" className={`sd-assignment-diana-chat ${lessonStyles.session}`} aria-label="Ask Diana" tabIndex={-1}>
+      <aside ref={chatRootRef} id="ask-diana" className={`sd-assignment-diana-chat ${lessonStyles.session}`} aria-label="Ask your tutor" tabIndex={-1}>
         {chatHeading}
         <div className={lessonStyles.lesson} data-tutor-layout="focused">
         <section className={lessonStyles.explanation} aria-label="Current teaching step">
@@ -1095,15 +1095,15 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
           {problemId && historyMore[threadKey]!==false ? <button type="button" disabled={historyBusy} onClick={()=>void loadEarlierMessages()}>{historyBusy?"Opening messages…":"Earlier messages"}</button>:null}
           <button type="button" aria-expanded={expandedConversation} aria-controls="diana-conversation-history" onClick={()=>setExpandedConversation(current=>!current)}>{expandedConversation?"Compact conversation":"Expand conversation"}</button>
         </div>
-        <div id="diana-conversation-history" ref={mathFeedRef} className="sd-assignment-diana-chat-feed" data-expanded={expandedConversation} role="log" aria-label="Diana conversation" aria-live="polite" aria-relevant="additions" aria-busy={busy} tabIndex={0} onScroll={(event)=>{const feed=event.currentTarget;followConversation.current=isNearConversationBottom(feed);scrollPositions.current[threadKey]=feed.scrollTop;if(followConversation.current)setNewReply(false);}}>
+        <div id="diana-conversation-history" ref={mathFeedRef} className="sd-assignment-diana-chat-feed" data-expanded={expandedConversation} role="log" aria-label="Tutor conversation" aria-live="polite" aria-relevant="additions" aria-busy={busy} tabIndex={0} onScroll={(event)=>{const feed=event.currentTarget;followConversation.current=isNearConversationBottom(feed);scrollPositions.current[threadKey]=feed.scrollTop;if(followConversation.current)setNewReply(false);}}>
           {displayMathMessages.length === 0 ? (
             <p className="sd-assignment-diana-empty">Ask a question about this part of your work.</p>
           ) : null}
           {displayMathMessages.map((chatMessage) => (
             <article key={chatMessage.id} className={chatMessage.result ? `sd-assignment-diana-message ${reviewStyles.reviewResult}` : "sd-assignment-diana-message"} data-role={chatMessage.role} data-review={Boolean(chatMessage.result) || undefined}>
               {chatMessage.result
-                ? <h3 className={reviewStyles.resultHeading}>Review from Diana</h3>
-                : <span className={workspaceStyles.chatSpeaker}>{chatMessage.role === "student" ? "You" : "Diana"}</span>}
+                ? <h3 className={reviewStyles.resultHeading}>Review from your tutor</h3>
+                : <span className={workspaceStyles.chatSpeaker}>{chatMessage.role === "student" ? "You" : "Tutor"}</span>}
               {chatMessage.providerState?.visible ? (
                 <div className="sd-assignment-diana-status" role="status" data-provider-availability={chatMessage.providerState.availability}>
                   <strong>{chatMessage.providerState.title}</strong>
@@ -1138,7 +1138,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             </article>
           ))}
           {streamPhase === "thinking" || reviewPending ? (
-            <p className="sd-assignment-diana-thinking">{reviewPending ? "Diana is reviewing your work…" : "Diana is thinking…"}</p>
+            <p className="sd-assignment-diana-thinking">{reviewPending ? "Your tutor is reviewing your work…" : "Your tutor is thinking…"}</p>
           ) : null}
         </div>
         {newReply ? <button className={workspaceStyles.newReply} type="button" onClick={()=>{followConversation.current=true;const feed=mathFeedRef.current;if(feed)feed.scrollTop=feed.scrollHeight;setNewReply(false);}}>New reply ↓</button>:null}
@@ -1192,7 +1192,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
         <form className={`sd-assignment-diana-chat-input ${lessonStyles.response}`} onSubmit={submitMathQuestion} aria-labelledby="diana-your-turn-title">
           <div className={lessonStyles.nextMove}>
             <h3 id="diana-your-turn-title">Your turn</h3>
-            <p id="diana-next-student-prompt">{busy ? "Diana is considering your message. Your conversation stays here." : nextStudentPrompt}</p>
+            <p id="diana-next-student-prompt">{busy ? "Your tutor is considering your message. Your conversation stays here." : nextStudentPrompt}</p>
           </div>
           <VoiceTextarea
             id="assignment-diana-question"
@@ -1205,7 +1205,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             dictationLabel="Dictate message"
             placeholder="Type your thinking or ask for help"
             aria-describedby="diana-next-student-prompt"
-            aria-label="Message Diana"
+            aria-label="Message your tutor"
             rows={2}
           />
           {!done && !mathQuestion && !busy ? (
@@ -1225,15 +1225,15 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
   }
 
   return (
-    <aside ref={chatRootRef} id="ask-diana" className="sd-assignment-diana-chat sd-assignment-diana-chat--rail" aria-label="Ask Diana" aria-live="polite" tabIndex={-1}>
+    <aside ref={chatRootRef} id="ask-diana" className="sd-assignment-diana-chat sd-assignment-diana-chat--rail" aria-label="Ask your tutor" aria-live="polite" tabIndex={-1}>
       {chatHeading}
-      <div className="sd-assignment-diana-chat-feed" role="region" aria-label="Diana conversation" tabIndex={0}>
+      <div className="sd-assignment-diana-chat-feed" role="region" aria-label="Tutor conversation" tabIndex={0}>
         {chatMessages.map((chatMessage) => <article key={chatMessage.id} className="sd-assignment-diana-message" data-role={chatMessage.role}><p>{chatMessage.text}</p>{chatMessage.result ? <MathCoachVisual visualAid={chatMessage.result.visualAid} /> : null}</article>)}
       </div>
       {message && !reviewPending ? <p className="sd-assignment-diana-status">{message}</p> : null}
       <div className="sd-assignment-diana-quick-actions">{actions[template].map((action) => <button key={action.label} type="button" disabled={reviewPending} onClick={() => review(action.focus)}>{action.label}</button>)}</div>
       <form className="sd-assignment-diana-chat-input" onSubmit={(event) => { event.preventDefault(); review(question.trim() || "Answer the student's question using their current work."); }}>
-        <VoiceTextarea value={question} onChange={(event) => setQuestion(event.target.value)} onInput={growComposer} onKeyDown={handleComposerKeyDown} onTranscript={(transcript) => setQuestion((current) => [current, transcript].filter(Boolean).join(" ").trim())} provider="openai" dictationLabel="Dictate message" placeholder="Message Diana" aria-label="Message Diana" rows={2} />
+        <VoiceTextarea value={question} onChange={(event) => setQuestion(event.target.value)} onInput={growComposer} onKeyDown={handleComposerKeyDown} onTranscript={(transcript) => setQuestion((current) => [current, transcript].filter(Boolean).join(" ").trim())} provider="openai" dictationLabel="Dictate message" placeholder="Message your tutor" aria-label="Message your tutor" rows={2} />
         <button type="submit" className="sd-assignment-diana-send" disabled={reviewPending || !question.trim()} aria-label="Send message" title="Send message"><Send size={21} aria-hidden="true" /></button>
       </form>
       {sourceAnchors.length > 0 ? <p className="sd-assignment-diana-source-line">Sources checked: {sourceAnchors.join("; ")}</p> : null}

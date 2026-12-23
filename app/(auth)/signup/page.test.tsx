@@ -124,7 +124,7 @@ describe("SignupPage age eligibility", () => {
 
     submitSignup();
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Diana is available to students age 13 and older.");
+    expect(await screen.findByRole("status")).toHaveTextContent("Tutoring Academy is available to students age 13 and older.");
     expect(mocks.signUp).not.toHaveBeenCalled();
   });
 
@@ -134,7 +134,7 @@ describe("SignupPage age eligibility", () => {
 
     submitSignup();
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Diana is available to students age 13 and older.");
+    expect(await screen.findByRole("status")).toHaveTextContent("Tutoring Academy is available to students age 13 and older.");
     expect(mocks.signUp).not.toHaveBeenCalled();
   });
 

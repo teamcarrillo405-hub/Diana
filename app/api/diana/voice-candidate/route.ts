@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
   if (!isDianaVoiceSidecarEnabled()) {
     return NextResponse.json(
-      { ok: false, error: "Diana candidate help is off right now." },
+      { ok: false, error: "Tutoring Academy candidate help is off right now." },
       { status: 503 },
     );
   }
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ ok: false, error: "Sign in to ask Diana." }, {
+    return NextResponse.json({ ok: false, error: "Sign in to ask your tutor." }, {
       status: 401,
     });
   }
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
   const accounting = createAiServiceClient();
   if (!accounting) {
     return NextResponse.json(
-      { ok: false, error: "Diana candidate help is unavailable right now." },
+      { ok: false, error: "Tutoring Academy candidate help is unavailable right now." },
       { status: 503 },
     );
   }
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
         {
           ok: false,
           error:
-            "Diana candidate help is taking a short pause for this account.",
+            "Tutoring Academy candidate help is taking a short pause for this account.",
           retryAt: rateLimit.resetAt,
         },
         { status: 429 },
@@ -167,10 +167,10 @@ export async function POST(request: Request) {
     });
     if (!guarded.ok) {
       const message = guarded.kind === "budget"
-        ? "Diana candidate help is paused for today. Try again tomorrow."
+        ? "Tutoring Academy candidate help is paused for today. Try again tomorrow."
         : guarded.kind === "safety"
         ? guarded.message
-        : "Diana candidate help is unavailable right now.";
+        : "Tutoring Academy candidate help is unavailable right now.";
       return NextResponse.json({ ok: false, error: message }, {
         status: guarded.status,
       });
@@ -214,7 +214,7 @@ export async function POST(request: Request) {
         {
           ok: false,
           error:
-            "Diana needs to save the authorship receipt before showing that help.",
+            "Tutoring Academy needs to save the authorship receipt before showing that help.",
         },
         { status: 500 },
       );
@@ -277,7 +277,7 @@ export async function POST(request: Request) {
       }).catch(() => undefined);
     }
     return NextResponse.json(
-      { ok: false, error: "Diana candidate help is unavailable right now." },
+      { ok: false, error: "Tutoring Academy candidate help is unavailable right now." },
       { status: 503 },
     );
   }

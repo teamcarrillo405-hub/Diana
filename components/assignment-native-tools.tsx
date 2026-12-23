@@ -97,7 +97,7 @@ export function useBlockAutosave(
             plainText: current.plainText ?? "",
             sourceAnchors: current.sourceAnchors ?? [],
           },
-        }).catch(() => ({ ok: false as const, error: "Diana could not save this work item. Try again." }));
+        }).catch(() => ({ ok: false as const, error: "Tutoring Academy could not save this work item. Try again." }));
         if (!result.ok) {
           setStatus(result.error);
           return false;

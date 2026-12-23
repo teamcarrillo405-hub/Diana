@@ -160,7 +160,7 @@ describe("Study Buddy durable assistance dispatch guard", () => {
     expect(dispatched.outputSchema).toMatchObject({ name: "diana_tutor_turn", schema: { type: "object", additionalProperties: false } });
     expect(dispatched.idempotencyKey).toBe("edge-help-1");
     expect(dispatched.user).toContain("selected problem");
-    expect(dispatched.system).toContain("You are Diana");
+    expect(dispatched.system).toContain("You are Tutoring Academy");
   });
 
   it.each([

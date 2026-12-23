@@ -92,7 +92,7 @@ describe("connected Lobby", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Check-in saved.");
     rerender(<TodayDashboard data={{ ...empty(), plan: [shortened] }} profile={{}} checkIn={checkIn} recommendation={after} />);
     expect(screen.getByRole("heading", { name: "Short reading" })).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("Diana moved this shorter assignment up because you reported low energy.");
+    expect(screen.getByRole("status")).toHaveTextContent("Tutoring Academy moved this shorter assignment up because you reported low energy.");
     // The same energy and task from a different save must not receive credit.
     rerender(<TodayDashboard data={{ ...empty(), plan: [shortened] }} profile={{}} checkIn={checkIn} recommendation={{ ...after, signalId: "28" }} />);
     expect(screen.getByRole("status")).toHaveTextContent("Check-in saved.");
@@ -116,7 +116,7 @@ describe("connected Lobby", () => {
   });
   it("keeps the campus name when no school logo is provided", () => {
     const { container } = render(<TodayDashboard data={empty()} profile={{}} checkIn={null} />);
-    expect(screen.getAllByText("Diana Campus")).toHaveLength(2);
+    expect(screen.getAllByText("Academy Campus")).toHaveLength(2);
     expect(container.querySelector("[data-today-stage-rail] img")).toBeNull();
     expect(container.querySelector("[data-school-scene]")).toBeNull();
   });

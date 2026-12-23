@@ -25,8 +25,8 @@ import live from "./lobby/lobby-live.module.css";
 import campus from "./lobby/campus-lobby.module.css";
 
 const MODES: readonly TodayMode[] = ["now", "check-in", "week"];
-const room = "/assets/today-now/diana-campus-with-guide-4k.webp";
-const mobileRoom = "/assets/today-now/diana-campus-with-guide-mobile.webp";
+const room = "/assets/today-now/academy-guide-4k.webp";
+const mobileRoom = "/assets/today-now/academy-guide-mobile.webp";
 
 type SchoolBranding = {
   name?: string | null;
@@ -168,7 +168,7 @@ export function CampusLobby({ data, navigation, checkIn, checkInWeek, schoolBran
                 <h2>Check-in</h2>
                 <span>Optional</span>
               </div>
-              <p>Energy helps Diana choose your next assignment.</p>
+              <p>Energy helps your tutor choose your next assignment.</p>
             </header>
             <LobbyCheckInCompletion.Provider value={finishCheckIn}>
               {checkIn}

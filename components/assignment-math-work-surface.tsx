@@ -379,14 +379,14 @@ export function MathWorkSurface({ assignmentId, problemId, work, workInk, onWork
           </div>
         </details>
         <div className="sd-assignment-work-actions">
-          <button type="button" className="sd-assignment-review-action" data-primary={!reviewed && !done || undefined} onClick={onReview} disabled={!work.trim() && !workInk} aria-describedby={!work.trim() && !workInk ? "assignment-review-help" : undefined}>Review with Diana</button>
+          <button type="button" className="sd-assignment-review-action" data-primary={!reviewed && !done || undefined} onClick={onReview} disabled={!work.trim() && !workInk} aria-describedby={!work.trim() && !workInk ? "assignment-review-help" : undefined}>Review with your tutor</button>
           {done ? (
             <span className="sd-assignment-done-state"><Check size={16} aria-hidden="true" /> Done</span>
           ) : null}
         </div>
       </header>
       {saveLabel ? <span className="sd-assignment-inline-save" data-state={saveState} role="status" title={saveError || saveLabel}>{saveState === "synced" || saveState === "idle" ? <CheckCircle2 size={15} aria-hidden="true" /> : null}{saveLabel}</span> : null}
-      {!work.trim() && !workInk ? <p id="assignment-review-help" className="sr-only">Add some work to ask Diana for feedback.</p> : null}
+      {!work.trim() && !workInk ? <p id="assignment-review-help" className="sr-only">Add some work to ask your tutor for feedback.</p> : null}
       {saveState === "retryable_error" ? (
         <div className="sd-assignment-workspace-feedback" data-target="save" role="alert">
           <span>{saveError || "This work is still on this device and needs another sync attempt."}</span>

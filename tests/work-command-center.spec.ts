@@ -30,7 +30,7 @@ test.describe("desktop Work command center", () => {
     await expect(page.getByRole("link", { name: /Start Identity quote response/ })).toBeVisible();
     await expect(page.getByText("Up next, in order")).toHaveCount(0);
     await expect(page.locator(".sd-student-bottom-nav:visible")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Diana home" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Tutoring Academy home" })).toBeVisible();
 
     const featureColors = await page
       .locator(".sd-work-feature")
@@ -230,7 +230,7 @@ test.describe("Work assignment flow", () => {
     expect(cspViolations, "The core assignment flow must not violate CSP").toEqual([]);
   });
 
-  test("lets Algebra work with Diana using the visible problem and student work", async ({
+  test("lets Algebra work with Tutoring Academy using the visible problem and student work", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -264,7 +264,7 @@ test.describe("Work assignment flow", () => {
     await expect(workBox).toHaveValue("3x = 15");
 
     await page
-      .getByRole("textbox", { name: "Ask Diana about this step" })
+      .getByRole("textbox", { name: "Ask your tutor about this step" })
       .fill("3x=15 is what i get");
     await page.getByRole("button", { name: "Send message" }).click();
 

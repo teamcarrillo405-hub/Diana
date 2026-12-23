@@ -19,5 +19,5 @@ export function EarlyAccessActionStatus({ action, token }: { action: "confirm" |
 
   if (state === "loading") return <p role="status">Updating your early-access preferences...</p>;
   if (state === "success") return <p role="status">{action === "confirm" ? "Your email is confirmed. We will email you when your invitation is ready." : "You have been removed from the early-access list."}</p>;
-  return <p role="status">We could not use this link. Open the latest email from Diana or return to the early-access form.</p>;
+  return <p role="status">We could not use this link. Open the latest email from Tutoring Academy or return to the early-access form.</p>;
 }

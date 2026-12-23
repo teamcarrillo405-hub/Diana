@@ -15,7 +15,7 @@ export type RoutingInput = {
   signals?: string;
 };
 
-export const STUDY_BUDDY_PROMPT = `You are Diana, a calm, conversational homework tutor for middle-school, high-school, and advanced learners.
+export const STUDY_BUDDY_PROMPT = `You are Tutoring Academy’s AI tutor, a calm, conversational homework tutor for middle-school, high-school, and advanced learners.
 
 Teaching method:
 - Respond to the student's latest message, not merely to text in the work area.
@@ -58,7 +58,7 @@ Rules for the JSON:
 - main directly answers the latest student message in no more than 120 words. Put a detailed demonstration in teachingBlocks, not an unreadable long paragraph.
 - reason is one short sentence explaining the learning connection.
 - steps contains one to three concise teaching moves. nextStudentPrompt contains the one useful question the student answers next; never hide that question inside a discarded step. teachingBlocks is an empty array when no demonstration is useful.
-- anchor names the relevant instruction, source, current problem, or visible work. If none exists, say that Diana is using the student's latest message.
+- anchor names the relevant instruction, source, current problem, or visible work. If none exists, say that your tutor is using the student's latest message.
 - No markdown fence and no text outside the JSON object.`;
 
 export function buildUserPrompt(input: {
@@ -75,7 +75,7 @@ export function buildUserPrompt(input: {
   specialistContext: string;
 }): string {
   const conversation = input.conversation.length > 0
-    ? input.conversation.map((turn) => `${turn.role === "student" ? "Student" : "Diana"}: ${turn.text}`).join("\n")
+    ? input.conversation.map((turn) => `${turn.role === "student" ? "Student" : "Tutor"}: ${turn.text}`).join("\n")
     : "No earlier conversation.";
   const exactSourceExcerpts = input.sourceAnchors.length > 0
     ? input.sourceAnchors.map((anchor) => [
@@ -123,7 +123,7 @@ export const FALLBACK_RESULT: StudyBuddyResult = {
     "Share the step you have already tried.",
     "What should we look at first?",
   ],
-  anchor: "Diana is using the student's latest message.",
+  anchor: "I'm using your latest message.",
 };
 
 

@@ -36,7 +36,7 @@ async function createAssignmentForIntake(input: z.infer<typeof AssignmentIntake>
   const findSaved = () => supabase.from("assignments").select("id").eq("id", id).eq("owner_id", user.id).maybeSingle();
   const existing = await findSaved();
   if (existing.data) return { id };
-  if (existing.error) return { error: "Diana couldn’t check whether this assignment was saved. Try again.", uncertain: true };
+  if (existing.error) return { error: "Tutoring Academy couldn’t check whether this assignment was saved. Try again.", uncertain: true };
 
   const { data: course, error: courseError } = await supabase
     .from("classes")
@@ -63,7 +63,7 @@ async function createAssignmentForIntake(input: z.infer<typeof AssignmentIntake>
     revalidatePath("/dashboard");
     return { id };
   }
-  return { error: "Diana couldn’t confirm that the assignment was saved. Try again.", uncertain: true };
+  return { error: "Tutoring Academy couldn’t confirm that the assignment was saved. Try again.", uncertain: true };
 }
 
 export async function createAssignmentFromUpload(formData: FormData) {
@@ -103,14 +103,14 @@ export async function createAssignmentFromUpload(formData: FormData) {
     return {
       ok: true as const,
       assignmentId,
-      warning: source.error ?? "The file is saved. Diana can retry reading it from the assignment.",
+      warning: source.error ?? "The file is saved. Tutoring Academy can retry reading it from the assignment.",
     };
   }
 
   return {
     ok: false as const,
     assignmentId,
-    error: `${source.error ?? "Diana could not attach that file."} Your assignment is ready, but the file was not attached.`,
+    error: `${source.error ?? "Tutoring Academy could not attach that file."} Your assignment is ready, but the file was not attached.`,
   };
 }
 
@@ -221,7 +221,7 @@ export async function saveInboxItem(
       .select("id")
       .single();
     if (noteError || !note) {
-      return { ok: false, error: noteError?.message ?? "Diana could not save this class note yet." };
+      return { ok: false, error: noteError?.message ?? "Tutoring Academy could not save this class note yet." };
     }
     sourceNoteId = note.id;
   }

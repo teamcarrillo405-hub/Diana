@@ -72,7 +72,7 @@ export default async function ClassAiSettingsPage({
       <div className={support.panel}>
         <form action={action}>
           <input type="hidden" name="classId" value={id} />
-          <fieldset><legend>How Diana can help in {cls.name}</legend>
+          <fieldset><legend>How your tutor can help in {cls.name}</legend>
             {AI_MODES.map(({value,Icon,label,description})=><label className={support.option} key={value}>
               <input type="radio" name="aiMode" value={value} defaultChecked={currentMode===value} />
               <Icon size={22} aria-hidden="true" /><span><strong>{label}</strong><small>{description}</small></span>

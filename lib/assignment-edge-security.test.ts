@@ -15,7 +15,7 @@ describe("assignment Edge Function ownership contracts", () => {
     expect(source).toContain('runAssignmentScopedHomeworkAdapter(');
     expect(source).toContain('task: "assignment_review"');
     expect(source).toContain("buildServerReviewMethodologyContext");
-    expect(source).toContain("Shared Diana homework method");
+    expect(source).toContain("Shared Tutoring Academy homework method");
     expect(source).toContain("server_assignment_understanding");
     expect(source).not.toContain("body.methodologyContext");
     expect(source).not.toContain('if (effectiveMode !== "green")');

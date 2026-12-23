@@ -25,7 +25,7 @@ const MODES = new Set([
   "tone",
 ]);
 
-const COWRITE_PROMPT = `You are Diana's writing co-author engine for a high-school student.
+const COWRITE_PROMPT = `You are Tutoring Academy's writing co-author engine for a high-school student.
 
 Core rule: student words go first. You may organize, question, and suggest, but you never write the full assignment or replace the student's voice.
 

@@ -48,7 +48,7 @@ export function BodyDoubleUi() {
         </p>
 
         <p className="text-sm font-medium text-muted">
-          A shared quiet hour: put your head down and work alongside Diana.
+          A shared quiet hour: put your head down and work alongside your tutor.
         </p>
 
         <div

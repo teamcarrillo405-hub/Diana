@@ -19,10 +19,10 @@ export function PreviewConversation({ draft, cue, rubric, reviewed, reviewOpen, 
   function send() { if (canSend) { dispatch({ type: "send" }); composer.current?.focus(); } }
   function closeTool() { setTool(null); composer.current?.focus(); }
 
-  return <section className={styles.conversation} aria-label="Ask Diana">
-    <header className={styles.header}><h2>Ask Diana</h2><span>Preview / not connected</span></header>
-    <div className={styles.feed} role="region" aria-label="Diana conversation" tabIndex={0} ref={feed}>
-      <article className={styles.dianaMessage}><span>Diana / sample prompt</span><p>{cue}</p></article>
+  return <section className={styles.conversation} aria-label="Ask your tutor">
+    <header className={styles.header}><h2>Ask your tutor</h2><span>Preview / not connected</span></header>
+    <div className={styles.feed} role="region" aria-label="Tutor conversation" tabIndex={0} ref={feed}>
+      <article className={styles.dianaMessage}><span>Tutoring Academy / sample prompt</span><p>{cue}</p></article>
       {draft.messages.map((message, index) => <article className={styles.studentMessage} key={index}><span>You / preview only, not sent</span><p>{message}</p></article>)}
     </div>
     {reviewOpen && <section className={styles.review} aria-label="Work review preview">
@@ -35,7 +35,7 @@ export function PreviewConversation({ draft, cue, rubric, reviewed, reviewOpen, 
     </section>}
     {draft.attachment && <div className={styles.attachment}><FileImage aria-hidden="true" /><span>Sample image / no file uploaded</span><button type="button" aria-label="Remove sample attachment" title="Remove sample attachment" onClick={() => dispatch({ type: "attachment", attached: false })}><X aria-hidden="true" /></button></div>}
     <form className={styles.composer} onSubmit={event => { event.preventDefault(); send(); }}>
-      <textarea ref={composer} aria-label="Message Diana" placeholder="Message Diana" value={draft.question} rows={2} maxLength={10000} onChange={event => dispatch({ type: "question", text: event.target.value })} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); } }} />
+      <textarea ref={composer} aria-label="Message your tutor" placeholder="Message your tutor" value={draft.question} rows={2} maxLength={10000} onChange={event => dispatch({ type: "question", text: event.target.value })} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); } }} />
       <div className={styles.controls}>
         <button type="button" title="Add image or PDF" aria-label="Add image or PDF" aria-expanded={tool === "attachment"} onClick={() => setTool(tool === "attachment" ? null : "attachment")}><Plus aria-hidden="true" /></button>
         <button type="button" title="Voice to text" aria-label="Voice to text" aria-expanded={tool === "dictation"} onClick={() => setTool(tool === "dictation" ? null : "dictation")}><Mic aria-hidden="true" /><span>Voice to text</span></button>

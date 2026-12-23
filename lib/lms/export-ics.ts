@@ -23,7 +23,7 @@ export function buildAssignmentsIcs(
   opts: { now?: Date; productId?: string } = {},
 ): string {
   const nowStamp = formatIcsDate((opts.now ?? new Date()).toISOString());
-  const productId = opts.productId ?? "-//Diana//Due Dates//EN";
+  const productId = opts.productId ?? "-//Tutoring Academy//Due Dates//EN";
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -45,7 +45,7 @@ export function buildAssignmentsIcs(
       `DTSTAMP:${nowStamp}`,
       `DTSTART:${due}`,
       `SUMMARY:${escapeIcsText(assignment.title)}`,
-      `DESCRIPTION:${escapeIcsText(description || "Diana assignment due date")}`,
+      `DESCRIPTION:${escapeIcsText(description || "Tutoring Academy assignment due date")}`,
       "END:VEVENT",
     );
   }

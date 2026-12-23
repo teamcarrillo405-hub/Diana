@@ -116,18 +116,18 @@ describe("Consolidated Lobby preview", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Check in" }));
   });
 
-  it("opens the full History workspace and preserves writing and Diana messages on resume", async () => {
+  it("opens the full History workspace and preserves writing and Tutoring Academy messages on resume", async () => {
     render(preview());
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await act(async () => vi.advanceTimersByTimeAsync(250));
     expect(screen.getByRole("heading", { level: 1, name: "President Nixon: Three-Page Report" })).toHaveFocus();
-    expect(screen.getByRole("region", { name: "Ask Diana" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Ask your tutor" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Live voice" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Add image or PDF" })).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Session notes" })).toBeNull();
     expect(screen.queryByRole("dialog", { name: "Check-In" })).toBeNull();
     fireEvent.change(screen.getByRole("textbox", { name: "Show your work" }), { target: { value: "Primary source" } });
-    fireEvent.change(screen.getByRole("textbox", { name: "Message Diana" }), { target: { value: "Can we plan my introduction?" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Message your tutor" }), { target: { value: "Can we plan my introduction?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     fireEvent.click(screen.getByRole("tab", { name: /Introduction/ }));
     fireEvent.change(screen.getByRole("textbox", { name: "Show your work" }), { target: { value: "My opening paragraph." } });
@@ -138,7 +138,7 @@ describe("Consolidated Lobby preview", () => {
     expect(screen.getByRole("textbox", { name: "Show your work" })).toHaveValue("My opening paragraph.");
     fireEvent.click(screen.getByRole("tab", { name: /Plan/ }));
     expect(screen.getByRole("textbox", { name: "Show your work" })).toHaveValue("Primary source");
-    expect(screen.getByRole("region", { name: "Diana conversation" })).toHaveTextContent("Can we plan my introduction?");
+    expect(screen.getByRole("region", { name: "Tutor conversation" })).toHaveTextContent("Can we plan my introduction?");
     fireEvent.click(within(screen.getByRole("navigation", { name: "Primary" })).getByRole("link", { name: "Lobby" }));
     expect(screen.getByRole("button", { name: "Resume" })).toBeVisible();
   });
@@ -194,7 +194,7 @@ describe("Consolidated Lobby preview", () => {
     render(preview());
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await act(async () => { await Promise.resolve(); });
-    expect(screen.getByRole("textbox", { name: "Message Diana" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Message your tutor" })).toBeVisible();
   });
 
   it("keeps an open phone check-in outside inactive desktop panels", () => {

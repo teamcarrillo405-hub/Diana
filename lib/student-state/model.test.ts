@@ -36,7 +36,7 @@ describe("Student State Model", () => {
     expect(model.supportPlan.struggle).toBe("blocked");
     expect(model.supportPlan.intensity).toBe("scaffolded");
     expect(model.rulePath).toContain("mode-switches:2");
-    expect(model.ownershipMeter.studentActionRequired).toContain("before Diana adds more help");
+    expect(model.ownershipMeter.studentActionRequired).toContain("before Tutoring Academy adds more help");
   });
 
   it("turns low body and scattered focus into one-move support", () => {

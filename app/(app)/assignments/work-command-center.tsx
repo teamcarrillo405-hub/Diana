@@ -29,7 +29,7 @@ export type WorkCommandItem = {
 
 const categories = [
   { id: "active", label: "Active", empty: "No active assignments", hint: "Add an assignment or check another status." },
-  { id: "review", label: "Review", empty: "Nothing to review", hint: "Work you send to Diana for review appears here." },
+  { id: "review", label: "Review", empty: "Nothing to review", hint: "Work you send to Tutoring Academy for review appears here." },
   { id: "ready", label: "Ready to submit", empty: "Nothing ready to submit", hint: "Work you prepare to hand in appears here." },
   { id: "submitted", label: "Submitted", empty: "No submitted assignments", hint: "Your hand-in records appear here." },
 ] as const;

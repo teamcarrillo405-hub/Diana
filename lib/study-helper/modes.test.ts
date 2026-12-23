@@ -67,7 +67,7 @@ describe("study helper mode model", () => {
       selectedMode: "guided_steps",
     });
 
-    expect(context.aiPolicyLabel).toBe("Diana Trust: source-only");
+    expect(context.aiPolicyLabel).toBe("Tutoring Academy Trust: source-only");
     expect(context.reason).toContain("reading, organization");
     expect(context.bars.find((bar) => bar.id === "trust")?.status).toBe("guarded");
   });
@@ -94,7 +94,7 @@ describe("study helper mode model", () => {
     expect(shellContextFromStudyHelper(context)).toMatchObject({
       selectedMode: "visual_breakdown",
       modeLabel: "Show visually",
-      aiPolicyLabel: "Diana Trust: guided support",
+      aiPolicyLabel: "Tutoring Academy Trust: guided support",
     });
   });
 });

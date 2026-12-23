@@ -75,7 +75,7 @@ test("Today uses a responsive category rail and preserves the phone panel flow",
 
     await expect(page.locator('[data-today-dashboard] section[aria-label="Today\'s Plan"]')).toHaveCSS("backdrop-filter", /blur/);
     await expect(page.locator(".agent-fab-anchor")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Start Diana Live" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Start Live tutoring" })).toHaveCount(0);
 
     await testInfo.attach(`today-${viewport.name}-metrics`, {
       body: JSON.stringify(metrics, null, 2),

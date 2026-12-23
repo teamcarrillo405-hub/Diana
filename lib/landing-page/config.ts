@@ -232,7 +232,7 @@ export const DEFAULT_LANDING_PAGE_CONFIG: LandingPageConfig = {
   onboarding: {
     hero: {
       backgroundUrl: "/screendesign/onboarding/welcome-background.png",
-      title: "DIANA",
+      title: "TUTORING ACADEMY",
       accentTitle: "AI TUTOR",
       subtitle: "Your Academic Coach\nfor the Win.",
       cta: "GET STARTED",
@@ -242,7 +242,7 @@ export const DEFAULT_LANDING_PAGE_CONFIG: LandingPageConfig = {
       title: "DID YOU KNOW?",
       statValue: "+40%",
       statPrefix: "Athletes who use",
-      statBrand: "DIANA",
+      statBrand: "TUTORING ACADEMY",
       statMiddle: "see a",
       statResult: "40% boost in GPA within one semester.",
       benefits: [
@@ -328,8 +328,8 @@ export const DEFAULT_LANDING_PAGE_CONFIG: LandingPageConfig = {
         label: "Owner-controlled",
       },
     ],
-    planLabel: "Supported Diana capabilities",
-    planTitle: "Diana access",
+    planLabel: "Supported Tutoring Academy capabilities",
+    planTitle: "Tutoring Academy access",
     planBody: "Create an account to keep your private choices and continue.",
     cta: "Continue to access options",
     footer: "Billing authority stays on the server and community access stays private.",
@@ -337,7 +337,7 @@ export const DEFAULT_LANDING_PAGE_CONFIG: LandingPageConfig = {
   standard: {
     kicker: "Account upgrade",
     title: "GO FURTHER",
-    accentTitle: "WITH DIANA",
+    accentTitle: "WITH TUTORING ACADEMY",
     benefits: [
       {
         id: "guided",
@@ -355,7 +355,7 @@ export const DEFAULT_LANDING_PAGE_CONFIG: LandingPageConfig = {
         body: "Keep progress, portfolios, exports, and sharing controls in your account.",
       },
     ],
-    accessTitle: "Diana access",
+    accessTitle: "Tutoring Academy access",
     accessBody: "Create a private account to continue. No purchase is claimed.",
     controlsTitle: "Account controls",
     controlsBody: "Private controls become available after account creation.",
