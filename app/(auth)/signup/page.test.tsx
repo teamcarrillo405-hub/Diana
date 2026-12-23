@@ -137,6 +137,9 @@ describe("SignupPage age eligibility", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("Tutoring Academy is available to students age 13 and older.");
     expect(mocks.signUp).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Date of birth"), { target: { value: dateOfBirthYearsAgo(15) } });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /parent or guardian/ })).not.toBeChecked();
   });
 
   it("keeps the exact 13th-birthday boundary closed until the birthday", async () => {

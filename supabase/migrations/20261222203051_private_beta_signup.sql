@@ -86,6 +86,23 @@ security invoker
 set search_path = ''
 as $$
 begin
+  -- Older installations can have broader table grants. A student may not
+  -- change the identity or birth date used at enrollment to skip review.
+  if current_user in ('authenticated', 'anon') and (
+    new.user_id is distinct from old.user_id
+    or new.date_of_birth is distinct from old.date_of_birth
+    or new.age_bracket is distinct from old.age_bracket
+  ) then
+    raise exception 'Enrollment details require operator review' using errcode = '42501';
+  end if;
+  -- A teen can withdraw immediately. Only an operator who reviewed renewed
+  -- family permission can reopen the student's statement. Keep this check
+  -- in the database so an old tab or a direct profile write cannot undo it.
+  if old.age_bracket = '13_to_17' and current_user in ('authenticated', 'anon')
+    and ((old.teen_guardian_permission_withdrawn_at is not null and new.teen_guardian_permission_withdrawn_at is null)
+      or (old.teen_guardian_permission_attested_at is not null and new.teen_guardian_permission_attested_at is null)) then
+    raise exception 'Guardian permission review required' using errcode = '42501';
+  end if;
   if new.age_bracket = '13_to_17'
     and new.teen_guardian_permission_withdrawn_at is null
     and new.teen_guardian_permission_attested_at is not null
@@ -100,6 +117,7 @@ end;
 $$;
 revoke all on function diana_beta.separate_coaching_opt_in() from public, anon, authenticated, service_role;
 create trigger profiles_separate_coaching_opt_in
-before update of teen_guardian_permission_withdrawn_at, teen_guardian_permission_attested_at,
+before update of user_id, date_of_birth, age_bracket,
+  teen_guardian_permission_withdrawn_at, teen_guardian_permission_attested_at,
   teen_guardian_permission_policy_version on public.profiles
 for each row execute function diana_beta.separate_coaching_opt_in();

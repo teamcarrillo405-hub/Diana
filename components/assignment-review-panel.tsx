@@ -1195,6 +1195,8 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
             <p id="diana-next-student-prompt">{busy ? "Your tutor is considering your message. Your conversation stays here." : nextStudentPrompt}</p>
           </div>
           <VoiceTextarea
+            key={threadKey}
+            assignmentId={assignmentId}
             id="assignment-diana-question"
             value={mathQuestion}
             onChange={(event) => setMathQuestion(event.target.value)}
@@ -1233,7 +1235,7 @@ export function AssignmentReviewPanel({ assignmentId, problemId, unitNoun = "pro
       {message && !reviewPending ? <p className="sd-assignment-diana-status">{message}</p> : null}
       <div className="sd-assignment-diana-quick-actions">{actions[template].map((action) => <button key={action.label} type="button" disabled={reviewPending} onClick={() => review(action.focus)}>{action.label}</button>)}</div>
       <form className="sd-assignment-diana-chat-input" onSubmit={(event) => { event.preventDefault(); review(question.trim() || "Answer the student's question using their current work."); }}>
-        <VoiceTextarea value={question} onChange={(event) => setQuestion(event.target.value)} onInput={growComposer} onKeyDown={handleComposerKeyDown} onTranscript={(transcript) => setQuestion((current) => [current, transcript].filter(Boolean).join(" ").trim())} provider="openai" dictationLabel="Dictate message" placeholder="Message your tutor" aria-label="Message your tutor" rows={2} />
+        <VoiceTextarea assignmentId={assignmentId} value={question} onChange={(event) => setQuestion(event.target.value)} onInput={growComposer} onKeyDown={handleComposerKeyDown} onTranscript={(transcript) => setQuestion((current) => [current, transcript].filter(Boolean).join(" ").trim())} provider="openai" dictationLabel="Dictate message" placeholder="Message your tutor" aria-label="Message your tutor" rows={2} />
         <button type="submit" className="sd-assignment-diana-send" disabled={reviewPending || !question.trim()} aria-label="Send message" title="Send message"><Send size={21} aria-hidden="true" /></button>
       </form>
       {sourceAnchors.length > 0 ? <p className="sd-assignment-diana-source-line">Sources checked: {sourceAnchors.join("; ")}</p> : null}

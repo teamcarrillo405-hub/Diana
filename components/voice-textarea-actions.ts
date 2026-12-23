@@ -1,18 +1,26 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { studyBuddyEligibility } from "@/lib/assignment-help/study-buddy-eligibility";
 import { ownerStorageKey, validateFileUpload } from "@/lib/security/upload-validation";
 
 /**
  * Upload a recorded voice blob to Supabase Storage (note-audio bucket).
  * Returns the storage key so VoiceTextarea can pass it to transcribe-voice.
  */
-export async function uploadVoiceBlob(
+async function uploadVoiceBlob(
   formData: FormData,
 ): Promise<{ ok: true; storageKey: string } | { ok: false; error: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Not signed in." };
+
+  const assignmentId = formData.get("assignmentId");
+  if (assignmentId !== null && (typeof assignmentId !== "string" || !assignmentId.trim())) {
+    return { ok: false, error: "Select your assignment before using dictation." };
+  }
+  const access = await studyBuddyEligibility(supabase, { ownerId: user.id, assignmentId, classId: null });
+  if (!access.ok) return { ok: false, error: access.error };
 
   const file = formData.get("audio") as File | null;
   if (!file) return { ok: false, error: "No audio file provided." };

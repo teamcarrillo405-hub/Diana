@@ -97,6 +97,8 @@ describe("ProfileCenterForm AI consent controls", () => {
       teen_guardian_permission_withdrawn_at: "2024-01-02T00:00:00Z",
     }} />);
     expect(permission).not.toBeChecked();
+    expect(permission).toBeDisabled();
+    expect(permission).toHaveAccessibleDescription(/organizer to review/);
     expect(coaching).toBeDisabled();
     expect(coaching).not.toBeChecked();
     submitForm(container);

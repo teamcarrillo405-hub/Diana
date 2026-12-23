@@ -59,6 +59,15 @@ describe("VoiceTextarea microphone controls", () => {
     vi.clearAllMocks();
   });
 
+  it("keeps the microphone closed when assignment coaching is off", async () => {
+    vi.stubGlobal("MediaRecorder", class {});
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 403 })));
+    render(<VoiceTextarea provider="openai" assignmentId="assignment" aria-label="Homework" />);
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    expect(await screen.findByText(/coaching permission/)).toBeInTheDocument();
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+  });
+
   it("shows microphone options when device status is enabled", async () => {
     render(<VoiceTextarea provider="openai" showDeviceStatus aria-label="Voice note" />);
 

@@ -142,7 +142,7 @@ export default function SignupPage() {
       setError(null);
       setNotice(null);
     }}>Use another email</button></div>;
-  return <div><header className="entry-card-header"><h1>Create account</h1><p>Make a campus that works for you.</p></header><form method="post" onSubmit={onSubmit} className="entry-form" aria-busy={pending}>
+  return <div><header className="entry-card-header"><h1>Create account</h1><p>Private beta. Use the email on your invitation.</p></header><form method="post" onSubmit={onSubmit} onChange={() => setError(null)} className="entry-form" aria-busy={pending}>
     <Field label="Email" htmlFor="email"><input id="email" type="email" autoComplete="email" disabled={pending} required maxLength={320} value={email} onChange={e => { setEmail(e.target.value); setPermission(false); }} /></Field>
     <Field label="Password" htmlFor="password" hint="12+ characters. A phrase works well."><div className="entry-password"><input id="password" type={visible ? "text" : "password"} autoComplete="new-password" disabled={pending} minLength={12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(v => !v)}>{visible ? "Hide" : "Show"}</button></div></Field>
     <Field label="Name" htmlFor="display_name" hint="Optional"><input id="display_name" type="text" autoComplete="given-name" disabled={pending} maxLength={80} value={displayName} onChange={e => setDisplayName(e.target.value)} /></Field>

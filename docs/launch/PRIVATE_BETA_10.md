@@ -36,6 +36,24 @@ values ($1, sha256(convert_to(lower(btrim($2)), 'UTF8')), $3, $4);
 
 Registration consumes the reservation and clears the fingerprint and approval category. A birth date that disagrees with the reserved age group cannot claim a slot. If delivery stalls, check whether the account exists and use resend or recovery. Never recycle a claimed seat while its account exists. To pause new enrollment, disable signup and leave the hook enabled. Address existing sessions separately.
 
+### Withdrawing and renewing permission
+
+Students can turn coaching off at any time. Withdrawing family permission also blocks new tutoring requests. For a family request, the organizer should confirm the requester through the agreed private channel, record the request outside the app and set `teen_guardian_permission_withdrawn_at = now()` and `consent_ai = false` on the matching teen profile. Check the result and address active sessions, uploads, data retention or deletion requests separately.
+
+Students cannot reverse a withdrawal. Only after a fresh family review and renewed student assent, an authorized database operator can reopen the student's statement. Use bound parameters for the verified account ID and exact withdrawal timestamp. Require one matching row. Stop and recheck the request if a newer withdrawal has arrived.
+
+```sql
+update public.profiles
+set consent_ai = false, teen_guardian_permission_attested_at = null,
+    teen_guardian_permission_policy_version = null, teen_guardian_permission_source = null,
+    teen_guardian_permission_withdrawn_at = null
+where user_id = $1 and age_bracket = '13_to_17'
+  and teen_guardian_permission_withdrawn_at = $2
+returning consent_ai;
+```
+
+The student then saves their permission statement in Profile and separately chooses whether to turn coaching on. Reopening the statement does not enable coaching.
+
 ## 4. Qualify the release
 
 Use the [beta release checklist](BETA_GATE.md) on one frozen commit. Verify database restoration, access policies, deployment parity, accessibility, disposable school integrations and cleanup. Test on physical iPhone Safari, Android Chrome and a managed Chromebook. Name support, privacy, incident and deletion owners. Rehearse alerts, pause and rollback. Complete the 72-hour staging observation, human reviews and two signed runs.

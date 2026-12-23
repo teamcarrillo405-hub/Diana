@@ -32,7 +32,8 @@ export function ProfileCenterForm({
   // the student has actually changed since the last save.
   const [permissionEdit, setPermissionEdit] = useState<boolean | null>(null);
   const [consentEdit, setConsentEdit] = useState<boolean | null>(null);
-  const permission = permissionEdit ?? currentPermission;
+  const needsReview = teen && Boolean(profile.teen_guardian_permission_withdrawn_at);
+  const permission = !needsReview && (permissionEdit ?? currentPermission);
   const canEnableAI = profile.age_bracket === "adult" || (teen && currentPermission && permission);
   const aiConsent = canEnableAI && (consentEdit ?? profile.consent_ai);
 
@@ -116,6 +117,8 @@ export function ProfileCenterForm({
             <input
               type="checkbox"
               checked={permission}
+              disabled={needsReview}
+              aria-describedby={needsReview ? "permission-review" : undefined}
               onChange={(event) => {
                 setPermissionEdit(event.target.checked === currentPermission ? null : event.target.checked);
                 if (!event.target.checked) setConsentEdit(false);
@@ -124,7 +127,9 @@ export function ProfileCenterForm({
             <span>I have parent or guardian permission to use Tutoring Academy’s AI tutor.</span>
           </label>
         )}
-        {teen && !currentPermission && permission ? (
+        {needsReview ? (
+          <p id="permission-review" role="status">Coaching is off. Ask your beta organizer to review renewed family permission before turning it back on.</p>
+        ) : teen && !currentPermission && permission ? (
           <p role="status">Save permission first. You can choose coaching afterward.</p>
         ) : null}
         <label className="sd-profile-check">

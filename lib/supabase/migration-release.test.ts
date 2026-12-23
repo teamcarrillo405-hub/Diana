@@ -47,6 +47,7 @@ const expectedPostReleaseVersions: readonly string[] = [
   "20261117183000",
   "20261117190000",
   "20261222203051",
+  "20261223164100",
 ];
 const sequentialTypeMigrations = [
   "20260901200000_assignment_provider_missing_tombstone.sql",

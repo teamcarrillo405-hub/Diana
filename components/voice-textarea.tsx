@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, MicOff, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { transcribeVoiceBlob } from "@/components/voice-textarea-actions";
+import { canStartAssignmentVoice, monitorAssignmentVoice, VOICE_PERMISSION_NOTICE } from "@/lib/ai/assignment-voice-access";
 
 type SpeechRecognitionInstance = {
   lang: string;
@@ -31,6 +32,7 @@ export function VoiceTextarea(
     speechLang?: string;
     showDeviceStatus?: boolean;
     dictationLabel?: string;
+    assignmentId?: string;
   },
 ) {
   const {
@@ -39,6 +41,7 @@ export function VoiceTextarea(
     speechLang = "en-US",
     showDeviceStatus = false,
     dictationLabel = "Start recording",
+    assignmentId,
     ...rest
   } = props;
   const [recording, setRecording] = useState(false);
@@ -58,6 +61,7 @@ export function VoiceTextarea(
 
   // OpenAI path
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const captureRef = useRef<AbortController | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const activeStreamRef = useRef<MediaStream | null>(null);
   const meterCleanupRef = useRef<(() => void) | null>(null);
@@ -179,13 +183,33 @@ export function VoiceTextarea(
     return () => navigator.mediaDevices.removeEventListener?.("devicechange", handleDeviceChange);
   }, [refreshDevices]);
 
-  useEffect(() => () => {
+  const discardRecording = useCallback(() => {
+    captureRef.current?.abort();
+    captureRef.current = null;
     const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
     if (recorder && recorder.state !== "inactive") {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
       recorder.stop();
     }
+    chunksRef.current = [];
     stopInputMeter();
   }, [stopInputMeter]);
+
+  useEffect(() => discardRecording, [assignmentId, discardRecording]);
+  const capturing = checkingMic || recording || transcribing;
+  useEffect(() => {
+    if (!assignmentId || !capturing || provider !== "openai") return;
+    return monitorAssignmentVoice(assignmentId, () => {
+      discardRecording();
+      setCheckingMic(false);
+      setTranscribing(false);
+      setRecording(false);
+      setVoiceError(VOICE_PERMISSION_NOTICE);
+      setStatus(VOICE_PERMISSION_NOTICE);
+    });
+  }, [assignmentId, capturing, discardRecording, provider]);
 
   async function checkSelectedMic() {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -249,13 +273,26 @@ export function VoiceTextarea(
       return;
     }
 
+    const capture = new AbortController();
+    captureRef.current = capture;
+    setCheckingMic(true);
     try {
+      if (assignmentId && !await canStartAssignmentVoice(assignmentId, capture.signal)) {
+        if (capture.signal.aborted) return;
+        setVoiceError(VOICE_PERMISSION_NOTICE);
+        setStatus(VOICE_PERMISSION_NOTICE);
+        return;
+      }
       const audio: MediaTrackConstraints | boolean = selectedDeviceId
         ? { deviceId: { exact: selectedDeviceId } }
         : true;
       const stream = await requestAudioStream(audio);
-      const mediaRecorder = new MediaRecorder(stream);
+      if (capture.signal.aborted) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       activeStreamRef.current = stream;
+      const mediaRecorder = new MediaRecorder(stream);
       peakInputLevelRef.current = 0;
       recordingStartedAtRef.current = Date.now();
       startInputMeter(stream);
@@ -267,17 +304,18 @@ export function VoiceTextarea(
       chunksRef.current = [];
 
       mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
+        if (!capture.signal.aborted && e.data.size > 0) chunksRef.current.push(e.data);
       };
 
       mediaRecorder.onerror = () => {
-        stopInputMeter();
-        mediaRecorderRef.current = null;
+        if (capture.signal.aborted) return;
+        discardRecording();
         setRecording(false);
         setStatus("Recording stopped before your tutor could transcribe it. Check the microphone, then try again.");
       };
 
       mediaRecorder.onstop = async () => {
+        if (capture.signal.aborted) return;
         stopInputMeter();
         mediaRecorderRef.current = null;
         stream.getTracks().forEach((t) => t.stop());
@@ -301,8 +339,10 @@ export function VoiceTextarea(
         setStatus(`Captured ${formatDuration(durationMs)} of audio from ${recordingMicLabelRef.current}. Transcribing now.`);
         try {
           const formData = new FormData();
+          if (assignmentId) formData.set("assignmentId", assignmentId);
           formData.append("audio", new File([blob], "voice.webm", { type: "audio/webm" }));
           const result = await transcribeVoiceBlob(formData);
+          if (capture.signal.aborted) return;
 
           if (!result.ok) {
             console.error("Voice transcription unavailable:", result.error);
@@ -314,13 +354,16 @@ export function VoiceTextarea(
             setStatus("Transcription added to the note.");
           }
         } catch (err) {
+          if (capture.signal.aborted) return;
           console.error("Voice transcription could not finish:", err);
           const message = "Tutoring Academy could not transcribe that recording right now. Try again or type your message.";
           setVoiceError(message);
           setStatus(message);
         } finally {
-          chunksRef.current = [];
-          setTranscribing(false);
+          if (!capture.signal.aborted) {
+            chunksRef.current = [];
+            setTranscribing(false);
+          }
         }
       };
 
@@ -328,6 +371,8 @@ export function VoiceTextarea(
       mediaRecorderRef.current = mediaRecorder;
       setRecording(true);
     } catch (err) {
+      if (capture.signal.aborted) return;
+      stopInputMeter();
       console.error("getUserMedia unavailable:", err);
       const permissionDenied = err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "SecurityError");
       const deviceMissing = err instanceof DOMException && err.name === "NotFoundError";
@@ -345,6 +390,8 @@ export function VoiceTextarea(
               : "Microphone access did not start. Check Windows input privacy or choose another mic.";
       setVoiceError(message);
       setStatus(message);
+    } finally {
+      if (!capture.signal.aborted) setCheckingMic(false);
     }
   }
 

@@ -3,6 +3,7 @@
 import { AudioLines, Loader2, RotateCcw, Square } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { canStartAssignmentVoice, monitorAssignmentVoice, VOICE_PERMISSION_NOTICE } from "@/lib/ai/assignment-voice-access";
 import { REALTIME_INPUT_TRANSCRIPTION_UNAVAILABLE } from "@/lib/ai/tutor-realtime-events";
 import type { AssignmentReviewField } from "@/lib/assignment-review";
 import type { AssignmentRealtimePhase, StudyBuddyRouteSuccess } from "@/lib/assignment-workspace-contracts";
@@ -327,6 +328,9 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
     setStatus(reconnecting ? "Reconnecting live voice." : "Connecting live voice.");
     setCaption("");
     try {
+      const permitted = await canStartAssignmentVoice(assignmentId, controller.signal);
+      if (!isCurrent()) return;
+      if (!permitted) { stopVoice(VOICE_PERMISSION_NOTICE); return; }
       const stream = await requestRealtimeMicrophone();
       if (!isCurrent()) { stream.getTracks().forEach((track) => track.stop()); return; }
       streamRef.current = stream;
@@ -384,7 +388,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
       setPhase("retry");
       setStatus(realtimeFailureMessage(error));
     }
-  }, [assignmentId, disabled, flushInterrupted, handleRealtimeEvent, releaseMedia]);
+  }, [assignmentId, disabled, flushInterrupted, handleRealtimeEvent, releaseMedia, stopVoice]);
 
   useEffect(() => {
     intentionalStopRef.current = true;
@@ -402,38 +406,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, problemId, sessi
   const running = phase !== "stopped" && phase !== "retry";
   useEffect(() => {
     if (!running) return;
-    // A WebRTC call can outlive the tab where the student turns off coaching.
-    // Stop locally on withdrawal and recheck the server for other devices.
-    let disposed = false;
-    let pending: AbortController | undefined;
-    const stop = () => stopVoice("Voice stopped. Check coaching permissions in Profile before restarting.");
-    const checkAccess = async () => {
-      if (pending || disposed) return;
-      pending = new AbortController();
-      const timeout = window.setTimeout(() => pending?.abort(), 5_000);
-      try {
-        const response = await fetch("/api/diana/assignment-realtime?assignmentId=" + encodeURIComponent(assignmentId), {
-          cache: "no-store", redirect: "error", signal: pending.signal,
-        });
-        if (!disposed && response.status !== 204) stop();
-      } catch {
-        if (!disposed) stop();
-      } finally {
-        window.clearTimeout(timeout);
-        pending = undefined;
-      }
-    };
-    const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("tutoring-academy-coaching") : null;
-    if (channel) channel.onmessage = ({ data }) => { if (data === "stop") stop(); };
-    const interval = window.setInterval(checkAccess, 15_000);
-    window.addEventListener("focus", checkAccess);
-    return () => {
-      disposed = true;
-      pending?.abort();
-      channel?.close();
-      window.clearInterval(interval);
-      window.removeEventListener("focus", checkAccess);
-    };
+    return monitorAssignmentVoice(assignmentId, () => stopVoice(VOICE_PERMISSION_NOTICE));
   }, [assignmentId, running, stopVoice]);
   const busy = phase === "connecting" || phase === "reconnecting";
   useEffect(() => { propsRef.current.onActiveChange?.(running); return () => propsRef.current.onActiveChange?.(false); }, [running]);

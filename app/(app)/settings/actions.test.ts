@@ -66,6 +66,19 @@ describe("saveProfileCenter", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("keeps a withdrawal in place until an organizer has reviewed renewal", async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: currentProfile({
+      teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+      teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+      teen_guardian_permission_source: "signup_attestation",
+      teen_guardian_permission_withdrawn_at: "2024-01-02T00:00:00Z",
+    }), error: null });
+    const result = await saveProfileCenter({ ...INPUT, guardianPermissionChange: "attest" });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("organizer");
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
   it("records an explicit permission change separately from AI consent", async () => {
     await saveProfileCenter({ ...INPUT, guardianPermissionChange: "attest" });
     expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({

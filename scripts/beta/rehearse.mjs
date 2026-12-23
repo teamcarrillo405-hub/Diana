@@ -139,6 +139,7 @@ async function run() {
     await create.click();
     await page.getByText(/available to students age 13/).waitFor();
     await page.locator("#dob").fill(dob(age));
+    await page.getByText(/available to students age 13/).waitFor({ state: "hidden" });
     assert.ok(!(await permission.isChecked()));
     await create.click();
     assert.ok(await permission.evaluate((field) => field.validity.valueMissing));
@@ -182,7 +183,7 @@ async function run() {
     const login = await auth("token?grant_type=password", { email, password });
     assert.ok(login.ok);
     const jwt = (await login.json()).access_token;
-    const studentRequest = async (path, changes) => {
+    const studentRequest = async (path, changes, expectedStatus = 200) => {
       const response = await fetch(api + "/rest/v1/" + path, {
         method: changes ? "PATCH" : "GET", redirect: "error",
         headers: { apikey: stack.ANON_KEY, Authorization: "Bearer " + jwt,
@@ -190,7 +191,7 @@ async function run() {
         body: changes ? JSON.stringify(changes) : undefined,
       });
       console.log("Student data access", path.split("?")[0], response.status);
-      assert.ok(response.ok);
+      assert.equal(response.status, expectedStatus);
       return response.json();
     };
     await verifyStage(device + " verify owner access through the student API", async () => {
@@ -242,6 +243,46 @@ async function run() {
         });
         assert.equal(resp.status(), 403);
       }
+    });
+    await verifyStage(device + " refuse both audio controls before opening a microphone", async () => {
+      await page.evaluate(() => {
+        window.micRequests = 0;
+        Object.defineProperty(navigator.mediaDevices, "getUserMedia", { configurable: true, value: async () => {
+          window.micRequests++;
+          throw new DOMException("No physical microphone", "NotAllowedError");
+        } });
+      });
+      for (const name of ["Live voice", "Dictate message"]) {
+        const denied = page.waitForResponse((res) => res.request().method() === "GET" && res.url().startsWith(site + "/api/diana/assignment-realtime?"));
+        await page.getByRole("button", { name, exact: true }).click();
+        assert.equal((await denied).status(), 403);
+      }
+      await page.getByText(/Voice is off. Check your coaching/).nth(1).waitFor({ state: "attached" });
+      assert.equal(await page.evaluate(() => window.micRequests), 0);
+    });
+    await verifyStage(device + " require family review and a separate choice after withdrawal", async () => {
+      const path = "profiles?user_id=eq." + owner + "&select=consent_ai,teen_guardian_permission_withdrawn_at";
+      const changeAge = await studentRequest(path, { date_of_birth: dob(18), age_bracket: "adult" }, 403);
+      assert.equal(changeAge.code, "42501");
+      const renewal = {
+        teen_guardian_permission_attested_at: new Date().toISOString(),
+        teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+        teen_guardian_permission_source: "profile_center_attestation",
+        teen_guardian_permission_withdrawn_at: null, consent_ai: true,
+      };
+      const denied = await studentRequest(path, renewal, 403);
+      assert.equal(denied.code, "42501");
+      const [held] = await studentRequest(path);
+      assert.ok(held.teen_guardian_permission_withdrawn_at && !held.consent_ai);
+      // Simulate the organizer reopening the statement only after a family review.
+      sql("update public.profiles set consent_ai=false, teen_guardian_permission_attested_at=null, teen_guardian_permission_source=null, teen_guardian_permission_policy_version=null, teen_guardian_permission_withdrawn_at=null" + profile + " and teen_guardian_permission_withdrawn_at is not null;");
+      const [renewed] = await studentRequest(path, renewal);
+      assert.equal(renewed.teen_guardian_permission_withdrawn_at, null);
+      assert.equal(renewed.consent_ai, false);
+      const [chosen] = await studentRequest(path, { consent_ai: true });
+      assert.equal(chosen.consent_ai, true);
+      const [stopped] = await studentRequest(path, { teen_guardian_permission_withdrawn_at: new Date().toISOString() });
+      assert.equal(stopped.consent_ai, false);
     });
     await verifyStage(device + " test password recovery and used links", async () => {
       await context.clearCookies();

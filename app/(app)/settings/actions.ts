@@ -91,6 +91,9 @@ export async function saveProfileCenter(
   const current = teen && hasCurrentTeenGuardianPermission(currentProfile);
   const withdraw = teen && guardianPermissionChange === "withdraw";
   const attest = teen && !current && guardianPermissionChange === "attest";
+  if (attest && currentProfile.teen_guardian_permission_withdrawn_at) {
+    return { ok: false, message: "Ask your beta organizer to review renewed family permission first." };
+  }
   if (teen && values.consent_ai && !withdraw && !current && !attest) {
     return { ok: false, message: "Parent or guardian permission is required to turn on AI coaching." };
   }

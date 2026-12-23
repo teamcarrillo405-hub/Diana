@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AssignmentRealtimeTutor } from "./assignment-realtime-tutor";
 
+const accessCheck = (input: RequestInfo | URL) => String(input).startsWith("/api/diana/assignment-realtime?assignmentId=");
+const allowed = () => new Response(null, { status: 204 });
+
 class MockDataChannel {
   readyState: RTCDataChannelState = "open";
   onmessage: ((event: MessageEvent<string>) => void) | null = null;
@@ -58,6 +61,7 @@ describe("AssignmentRealtimeTutor", () => {
       value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: stopTrack }] })) },
     });
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      if (accessCheck(input)) return Promise.resolve(allowed());
       if (String(input) === "/api/diana/assignment-realtime") {
         return new Response(JSON.stringify({ ok: true, clientSecret: "client-secret", model: "gpt-realtime", realtimeUrl: "https://api.openai.test/realtime" }), { headers: { "Content-Type": "application/json" } });
       }
@@ -93,7 +97,7 @@ describe("AssignmentRealtimeTutor", () => {
     await screen.findByRole("button", { name: "Stop live voice" });
     vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 403 }));
     fireEvent.focus(window);
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/coaching permissions/));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/coaching permission/));
     expect(stopTrack).toHaveBeenCalled();
     expect(MockPeerConnection.instances[0]?.close).toHaveBeenCalled();
   });
@@ -101,6 +105,7 @@ describe("AssignmentRealtimeTutor", () => {
   it("prepares WebRTC while the protected voice session is being created", async () => {
     let resolveSession: ((response: Response) => void) | undefined;
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      if (accessCheck(input)) return Promise.resolve(allowed());
       if (String(input) === "/api/diana/assignment-realtime") {
         return new Promise<Response>((resolve) => {
           resolveSession = resolve;
@@ -160,7 +165,7 @@ describe("AssignmentRealtimeTutor", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Stop live voice" })).toBeTruthy());
     expect(screen.getByRole("status").textContent).toBe("Live voice is listening.");
     expect(MockPeerConnection.instances[0]?.close).toHaveBeenCalled();
-    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(fetch).toHaveBeenCalledTimes(6);
   });
 
   it("offers retry when microphone permission is denied", async () => {
@@ -176,6 +181,16 @@ describe("AssignmentRealtimeTutor", () => {
     expect(screen.getByRole("status").textContent).toMatch(/Microphone permission/iu);
   });
 
+  it("checks assignment access before requesting the microphone or creating a session", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 403 }));
+    render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/coaching permission/));
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(accessCheck(vi.mocked(fetch).mock.calls[0][0])).toBe(true);
+  });
+
   it("checks microphone permission before creating a Realtime session", async () => {
     const getUserMedia = vi.fn(async () => { throw new DOMException("Denied", "NotAllowedError"); });
     Object.defineProperty(navigator, "mediaDevices", {
@@ -187,11 +202,12 @@ describe("AssignmentRealtimeTutor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
 
     await screen.findByRole("button", { name: "Retry live voice" });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(accessCheck(vi.mocked(fetch).mock.calls[0][0])).toBe(true);
   });
 
   it("shows the provider reason when a Realtime session cannot start", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => accessCheck(input) ? allowed() : new Response(JSON.stringify({
       ok: false,
       code: "realtime_model_unavailable",
       error: "Voice tutor is not enabled for this OpenAI project yet.",
@@ -256,23 +272,25 @@ describe("AssignmentRealtimeTutor", () => {
     const active = vi.fn();
     render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[]} onActiveChange={active} />);
     fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
+    await waitFor(() => expect(resolveMicrophone).toBeDefined());
     fireEvent.click(await screen.findByRole("button", { name: "Cancel live voice" }));
     expect(screen.getByRole("button", { name: "Live voice" })).toBeTruthy();
     await act(async () => { resolveMicrophone?.({ getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream); });
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(accessCheck(vi.mocked(fetch).mock.calls[0][0])).toBe(true);
     expect(stopTrack).toHaveBeenCalled();
     expect(active).toHaveBeenLastCalledWith(false);
   });
 
   it("cancels a pending session and ignores its late reply", async () => {
     let resolveSession: ((response: Response) => void) | undefined;
-    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input) === "/api/diana/assignment-realtime" ? new Promise<Response>((resolve) => { resolveSession = resolve; }) : Promise.resolve(new Response("answer-sdp"))));
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => accessCheck(input) ? Promise.resolve(allowed()) : String(input) === "/api/diana/assignment-realtime" ? new Promise<Response>((resolve) => { resolveSession = resolve; }) : Promise.resolve(new Response("answer-sdp"))));
     render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[]} />);
     fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
     await waitFor(() => expect(MockPeerConnection.instances).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "Cancel live voice" }));
     await act(async () => { resolveSession?.(new Response(JSON.stringify({ ok: true, clientSecret: "client-secret", model: "gpt-realtime" }))); });
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
     expect(MockPeerConnection.instances[0]?.setRemoteDescription).not.toHaveBeenCalled();
     expect(stopTrack).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Live voice" })).toBeTruthy();
