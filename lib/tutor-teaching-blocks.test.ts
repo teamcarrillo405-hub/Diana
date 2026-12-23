@@ -18,6 +18,13 @@ describe("versioned tutor teaching blocks", () => {
     expect(plot?.plot?.xLabel).toBe("Time (s)");
   });
 
+  it("keeps named curves and avoids duplicate equation labels", () => {
+    const plot = tutorTeachingBlockPlot({ ...graph, expressions: [
+      { expression: "x", label: "First" }, { expression: "4-x", label: "y = 4 − x" },
+    ] });
+    expect(plot?.plot?.marks.map((mark) => mark.label)).toEqual(["First: y = x", "y = 4-x"]);
+  });
+
   it("keeps legacy text responses compatible", () => {
     const parsed = parseResult(JSON.stringify({ title: "Next move", main: "Try subtracting four.", reason: "Keep both sides balanced.", steps: ["What remains?"], anchor: "Problem" }));
     expect(parsed.usedFallback).toBe(false);
@@ -31,7 +38,7 @@ describe("versioned tutor teaching blocks", () => {
 
   it("projects the identical graph after intentional conversion to a hand-in artifact", () => {
     const artifact = tutorTeachingBlockToArtifact(graph)!;
-    expect(artifact.content).toMatchObject({ authoredBy: "Diana", studentAdopted: true, tutorExample: true });
+    expect(artifact.content).toMatchObject({ authoredBy: "Tutoring Academy", studentAdopted: true, tutorExample: true });
     const canonical = canonicalRenderBlockFromArtifact(artifact)!;
     expect(canonical.type).toBe("graph");
     expect(assignmentPlotForBlock(canonical)).toEqual(tutorTeachingBlockPlot(graph));
@@ -41,7 +48,7 @@ describe("versioned tutor teaching blocks", () => {
     const data: TutorTeachingBlock = { ...base, kind: "data_chart", chartType: "line", points: [{ x: 0, y: 1 }, { x: 2, y: 5 }, { x: 4, y: 9 }], xLabel: "Time (s)", yLabel: "Distance (m)" };
     const artifact = tutorTeachingBlockToArtifact(data)!;
     expect(artifact.type).toBe("data_table");
-    expect(artifact.content.dataset).toMatchObject({ rows: [["0", "1"], ["2", "5"], ["4", "9"]] });
+    expect(artifact.content.dataset).toMatchObject({ fileName: "tutoring-academy-example.csv", rows: [["0", "1"], ["2", "5"], ["4", "9"]] });
     const plot = tutorTeachingBlockPlot(data);
     expect(plot?.plot?.kind).toBe("line chart");
     expect(plot?.plot?.marks[0]).toMatchObject({ kind: "line", label: "Distance (m)" });

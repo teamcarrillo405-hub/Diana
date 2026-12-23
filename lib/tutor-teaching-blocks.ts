@@ -1,6 +1,6 @@
 import type { AssignmentArtifactBlockInput } from "@/lib/assignment-artifact";
 import { evaluateGraphExpression, analyzeGraph } from "@/lib/native-tools/graphing";
-import { assignmentPlotForBlock, projectAssignmentGraph, type AssignmentPlotProjection } from "@/lib/specialist-artifacts/assignment-plots";
+import { assignmentPlotForBlock, graphSeriesLabel, projectAssignmentGraph, type AssignmentPlotProjection } from "@/lib/specialist-artifacts/assignment-plots";
 import { canonicalRenderBlockFromArtifact } from "@/lib/specialist-artifacts/render-blocks";
 import type { SpecialistGraphPayload } from "@/lib/specialist-artifacts/contracts";
 import { parseTutorTeachingBlock, type TutorTeachingBlock } from "@/supabase/functions/_shared/tutor-teaching-blocks";
@@ -9,7 +9,7 @@ export * from "@/supabase/functions/_shared/tutor-teaching-blocks";
 export function tutorTeachingBlockText(block: TutorTeachingBlock): string {
   const heading = `${block.title}\n${block.description}`;
   switch (block.kind) {
-    case "function_graph": return `${heading}\n${block.expressions.map((curve) => `${curve.label ? `${curve.label}: ` : ""}${curve.expression}`).join("\n")}\nHorizontal axis: ${block.xLabel}. Vertical axis: ${block.yLabel}.`;
+    case "function_graph": return `${heading}\n${block.expressions.map((curve) => graphSeriesLabel(curve.expression, curve.label)).join("\n")}\nHorizontal axis: ${block.xLabel}. Vertical axis: ${block.yLabel}.`;
     case "data_chart": return `${heading}\n${block.xLabel} | ${block.yLabel}\n${block.points.map((point) => `${point.x} | ${point.y}`).join("\n")}`;
     case "table": return `${heading}\n${block.columns.join(" | ")}\n${block.rows.map((row) => row.join(" | ")).join("\n")}`;
     case "equation_steps": return `${heading}\n${block.steps.map((step) => `${step.expression}: ${step.explanation}`).join("\n")}`;
@@ -30,11 +30,11 @@ export function tutorTeachingBlockToArtifact(value: TutorTeachingBlock): Assignm
   const block = parseTutorTeachingBlock(value);
   if (!block) return null;
   const common = { key: `diana-teaching-${block.id}`, label: `Tutor example: ${block.title}`, position: 180, plainText: `Tutor example (student adopted)\n${tutorTeachingBlockText(block)}` };
-  const origin = { tutorExample: true, authoredBy: "Diana", tutorTeachingBlock: block, studentAdopted: true };
+  const origin = { tutorExample: true, authoredBy: "Tutoring Academy", tutorTeachingBlock: block, studentAdopted: true };
   switch (block.kind) {
     case "function_graph": return { ...common, type: "graph", capability: "graphing", content: { ...tutorTeachingGraphContent(block), ...origin } };
-    case "data_chart": return { ...common, type: "data_table", capability: "data_lab", content: { rows: [], dataset: { fileName: "diana-example.csv", columns: [block.xLabel, block.yLabel], rows: block.points.map((point) => [String(point.x), String(point.y)]) }, chartConfig: { type: block.chartType, xColumn: 0, yColumn: 1 }, ...origin } };
-    case "table": return { ...common, type: "data_table", capability: "data_lab", content: { rows: [], dataset: { fileName: "diana-example.csv", columns: block.columns, rows: block.rows }, chartConfig: null, ...origin } };
+    case "data_chart": return { ...common, type: "data_table", capability: "data_lab", content: { rows: [], dataset: { fileName: "tutoring-academy-example.csv", columns: [block.xLabel, block.yLabel], rows: block.points.map((point) => [String(point.x), String(point.y)]) }, chartConfig: { type: block.chartType, xColumn: 0, yColumn: 1 }, ...origin } };
+    case "table": return { ...common, type: "data_table", capability: "data_lab", content: { rows: [], dataset: { fileName: "tutoring-academy-example.csv", columns: block.columns, rows: block.rows }, chartConfig: null, ...origin } };
     case "equation_steps": return { ...common, type: "equation", capability: "equation_editor", content: { problemText: block.title, latex: block.steps.map((step) => step.expression).join("\\\\"), explanation: block.steps.map((step) => step.explanation).join("\n"), reasoning: common.plainText, studentAuthoredText: "", ...origin } };
     case "code": return { ...common, type: "code", capability: "code_runner", content: { language: block.language, source: block.code, output: [], ...origin } };
     default: return { ...common, type: "rich_text", capability: "rich_text", content: { text: common.plainText, ...origin } };

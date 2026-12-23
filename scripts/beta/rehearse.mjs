@@ -179,41 +179,43 @@ async function run() {
       "insert into public.assignment_problems(id,owner_id,assignment_id,problem_number,problem_text,source,student_work,unit_type) values ('" + problem + "','" + owner + "','" + assignment + "',1,'Graph y = x and y = 4 - x. Find their intersection.','manual','{}','problem');",
       "insert into public.assignment_problem_messages(owner_id,assignment_id,problem_id,role,content,visual_aid,attachments,completion_state,client_turn_id) values ('" + owner + "','" + assignment + "','" + problem + "','assistant','The lines meet at (2, 2). Substitute 2 in each equation to check.','" + JSON.stringify(lesson) + "','[]','complete','example:graph:assistant');",
     ].join("\n"));
+    const login = await auth("token?grant_type=password", { email, password });
+    assert.ok(login.ok);
+    const jwt = (await login.json()).access_token;
+    const studentRequest = async (path, changes) => {
+      const response = await fetch(api + "/rest/v1/" + path, {
+        method: changes ? "PATCH" : "GET", redirect: "error",
+        headers: { apikey: stack.ANON_KEY, Authorization: "Bearer " + jwt,
+          "Content-Type": "application/json", Prefer: "return=representation" },
+        body: changes ? JSON.stringify(changes) : undefined,
+      });
+      console.log("Student data access", path.split("?")[0], response.status);
+      assert.ok(response.ok);
+      return response.json();
+    };
+    await verifyStage(device + " verify owner access through the student API", async () => {
+      for (const table of ["classes", "assignments", "assignment_problems", "assignment_problem_messages"]) {
+        const records = await studentRequest(table + "?select=owner_id");
+        assert.equal(records.length, 1);
+        assert.ok(records[0].owner_id === owner);
+      }
+      const saved = await studentRequest("assignment_problems?id=eq." + problem + "&select=id", {
+        student_work: { work: "At x = 2 both lines give y = 2." },
+      });
+      assert.equal(saved.length, 1);
+      if (previousAssignment) {
+        const changed = await studentRequest("assignments?id=eq." + previousAssignment + "&select=id", { title: "Other student" });
+        assert.equal(changed.length, 0);
+      }
+    });
     await verifyStage(device + " view the saved graph and edit a message", async () => {
       const view = await open("/assignments/" + assignment + "/workspace");
       console.log("Workspace HTTP", view?.status());
-      await page.screenshot({ path: out + "/" + device + "-homework.png", fullPage: true, animations: "disabled" });
-      console.log("Workspace sections", await page.evaluate(() => ({
-        workspace: !!document.querySelector(".sd-assignment-workspace"),
-        problem: !!document.querySelector("#current-problem"),
-        tutor: !!document.querySelector("#ask-diana"),
-        composer: !!document.querySelector("#assignment-diana-question"),
-        missing: /page not found|couldn.t find this page/i.test(document.body.innerText),
-      })));
-      if (!await page.locator("#assignment-diana-question").count()) {
-        // Use the same synthetic student's rights to distinguish a missing
-        // PostgREST relationship from a client render error. Never log rows.
-        const login = await auth("token?grant_type=password", { email, password });
-        assert.ok(login.ok);
-        const jwt = (await login.json()).access_token;
-        for (const [table, fields] of [
-          ["assignments", "id,class_id,title,description,rubric_text,kind,status,saved_work,work_profile,work_profile_source,assignment_profile,assignment_profile_version,source_import_status,external_url,external_source,estimated_minutes,ai_mode_override,classes(name,ai_mode)"],
-          ["assignment_problems", "id,problem_number,problem_text,source,unit_type,student_work,scaffold,progress_status,reviewed_at,completed_at"],
-          ["assignment_problem_messages", "id,problem_id,role,content,attachments,visual_aid,completion_state,client_turn_id,created_at"],
-        ]) {
-          const read = await fetch(api + "/rest/v1/" + table + "?select=" + fields, {
-            headers: { apikey: stack.ANON_KEY, Authorization: "Bearer " + jwt }, redirect: "error",
-          });
-          const rows = await read.json();
-          console.log("Student access", table, read.status, Array.isArray(rows) ? rows.length : rows.code,
-            rows.message?.match(/column [a-z_.]+ does not exist|permission denied for table [a-z_]+/i)?.[0] ?? "");
-        }
-      }
+      await preview("homework");
       const composer = page.getByLabel("Message your tutor", { exact: true });
       await composer.waitFor();
       await page.locator('[aria-label="Current demonstration"] svg').first().waitFor();
       await page.getByText(lesson.nextStudentPrompt, { exact: true }).first().waitFor();
-      await preview("homework");
       const tall = [];
       for (const n of [1, 8, 12]) {
         await composer.fill(Array(n).fill("My next step").join("\n"));
@@ -225,11 +227,14 @@ async function run() {
     await verifyStage(device + " check opt-in, withdrawal and stale sessions with no model calls", async () => {
       const check = (id = assignment) => context.request.get(site + "/api/diana/assignment-realtime?assignmentId=" + id, { maxRedirects: 0 }).then((res) => res.status());
       assert.equal(await check(), 403);
-      sql("update public.profiles set consent_ai=true" + profile + ";");
+      const profilePath = "profiles?user_id=eq." + owner + "&select=consent_ai";
+      const [enabled] = await studentRequest(profilePath, { consent_ai: true });
+      assert.equal(enabled.consent_ai, true);
       assert.equal(await check(), 204);
       if (previousAssignment) assert.equal(await check(previousAssignment), 404);
       previousAssignment = assignment;
-      sql("update public.profiles set teen_guardian_permission_withdrawn_at=now()" + profile + ";");
+      const [disabled] = await studentRequest(profilePath, { teen_guardian_permission_withdrawn_at: new Date().toISOString() });
+      assert.equal(disabled.consent_ai, false);
       assert.equal(await check(), 403);
       for (const path of ["study-buddy", "assignment-realtime", "assignment-realtime/reason"]) {
         const resp = await context.request.post(site + "/api/diana/" + path, {

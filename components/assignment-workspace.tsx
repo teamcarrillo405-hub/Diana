@@ -394,7 +394,8 @@ export function AssignmentWorkspace({
 function SavedDianaExamples({ blocks, problemId }: { blocks: readonly AssignmentArtifactBlockInput[]; problemId: string }) {
   const examples = useMemo(() => blocks.flatMap((artifact, index) => {
     const content = artifact.content;
-    if (content.originProblemId !== problemId || content.studentConfirmed !== true || content.tutorExample !== true || content.authoredBy !== "Diana") return [];
+    const fromTutor = content.authoredBy === "Tutoring Academy" || content.authoredBy === "Diana";
+    if (content.originProblemId !== problemId || content.studentConfirmed !== true || content.tutorExample !== true || !fromTutor) return [];
     const teaching = parseTutorTeachingBlocks([content.tutorTeachingBlock])[0];
     return teaching ? [{ key: artifact.key || artifact.id || `saved-example-${index}`, teaching }] : [];
   }), [blocks, problemId]);

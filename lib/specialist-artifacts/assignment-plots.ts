@@ -51,6 +51,17 @@ export type AssignmentPlotProjection =
 
 const PLOT_DASH_PATTERNS = [[], [9, 4], [3, 4]] as const;
 const EQUATION_PREFIX = /^\s*(?:y|f\s*\(\s*x\s*\))\s*=/iu;
+
+/** Keep named series, but avoid printing the equation twice when a tutor
+ * supplies the same formula with different spacing or a typographic minus. */
+export function graphSeriesLabel(expression: string, label?: string): string {
+  const equation = EQUATION_PREFIX.test(expression) ? expression : `y = ${expression}`;
+  const normalized = (text: string) => text.replace(/\s+/gu, "").replaceAll("−", "-");
+  if (!label || normalized(label) === normalized(expression) || normalized(label) === normalized(equation)) {
+    return equation;
+  }
+  return `${label}: ${equation}`;
+}
 const NO_VISIBLE_GRAPH = "No graph is visible in the saved range. The saved work is shown below.";
 const NO_DATA_CHART = "No chart was saved. The saved data is shown below.";
 const NO_NUMERIC_DATA = "The saved chart has no plottable values in its selected columns. The saved data is shown below.";
@@ -169,8 +180,7 @@ export function projectAssignmentGraph(content: CanonicalRenderBlock<"graph">["c
   if (hasEquation) {
     settings.series.forEach(({ expression, label }, index) => {
       if (!expression.trim()) return;
-      const equation = EQUATION_PREFIX.test(expression) ? expression : `y = ${expression}`;
-      const name = label && label !== equation && label !== expression ? `${label}: ${equation}` : equation;
+      const name = graphSeriesLabel(expression, label);
       const paths = graphSegments(expression, { min: viewport.xMin, max: viewport.xMax })
         .flatMap((segment) => graphPaths(segment, axes));
       if (paths.length === 0) {
