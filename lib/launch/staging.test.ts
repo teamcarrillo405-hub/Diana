@@ -17,7 +17,9 @@ describe("isolated beta staging", () => {
     expect(stagingOnHold({ ...settings, NEXT_PUBLIC_APP_URL: "https://beta.example.test/login" })).toBe(true);
     expect(stagingOnHold({ ...settings, SUPABASE_PRODUCTION_PROJECT_REF: ref })).toBe(true);
     expect(stagingOnHold({ ...settings, NEXT_PUBLIC_SUPABASE_URL: settings.NEXT_PUBLIC_SUPABASE_URL + ".example.org" })).toBe(true);
-    expect(stagingOnHold({ VERCEL_PROJECT_ID: "prj_4dLKcaJXWu70BlrtlxcbCMICjgzCC" })).toBe(true);
+    expect(stagingOnHold({ VERCEL_PROJECT_ID: "prj_4dLKcaJXWu70BlrtlxcbCMICjgzC" })).toBe(true);
+    expect(stagingOnHold({ VERCEL_PROJECT_ID: "prj_4dLKcaJXWu70BlrtlxcbCMICjgzC", VERCEL_ENV: "production" })).toBe(true);
+    expect(stagingOnHold({ VERCEL: "1", VERCEL_GIT_COMMIT_REF: "codex/academy-beta-ready" })).toBe(true);
     expect(stagingOnHold({ VERCEL_TARGET_ENV: "staging" })).toBe(true);
     expect(stagingOnHold({ VERCEL_ENV: "production" })).toBe(false);
   });

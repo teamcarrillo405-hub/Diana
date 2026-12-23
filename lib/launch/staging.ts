@@ -1,7 +1,7 @@
 // This is the public project reference used by the live app. Its dashboard
 // name contains "staging", so a name comparison cannot establish isolation.
 const liveRef = "oitipayrriupcitgmzju";
-const stagingWebProject = "prj_4dLKcaJXWu70BlrtlxcbCMICjgzCC";
+const stagingWebProject = "prj_4dLKcaJXWu70BlrtlxcbCMICjgzC";
 
 function isStagingOrigin(value?: string) {
   try {
