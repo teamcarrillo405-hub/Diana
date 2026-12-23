@@ -22,9 +22,24 @@ describe("shared Edge Function authorization policy", () => {
       allowed: false,
       code: "age_bracket_invalid",
     });
-    expect(evaluateProfileEligibility({ age_bracket: "13_to_17", consent_ai: true })).toEqual({
-      allowed: true,
-    });
+    const teen = { age_bracket: "13_to_17", consent_ai: true };
+    const permitted = { ...teen,
+      teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+      teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+      teen_guardian_permission_source: "signup_attestation",
+      teen_guardian_permission_withdrawn_at: null,
+    };
+    expect(evaluateProfileEligibility(permitted)).toEqual({ allowed: true });
+    for (const invalid of [
+      teen,
+      { ...permitted, teen_guardian_permission_attested_at: "not a date" },
+      { ...permitted, teen_guardian_permission_attested_at: "2999-01-01T00:00:00Z" },
+      { ...permitted, teen_guardian_permission_source: "unknown" },
+      { ...permitted, teen_guardian_permission_policy_version: "expired" },
+      { ...permitted, teen_guardian_permission_withdrawn_at: "2024-03-03T00:00:00Z" },
+    ]) {
+      expect(evaluateProfileEligibility(invalid)).toEqual({ allowed: false, code: "teen_permission_required" });
+    }
     expect(evaluateProfileEligibility({
       age_bracket: "13_to_17",
       consent_ai: false,

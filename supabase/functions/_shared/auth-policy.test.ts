@@ -10,10 +10,18 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+const CURRENT_PERMISSION = {
+  teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+  teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+  teen_guardian_permission_source: "signup_attestation",
+  teen_guardian_permission_withdrawn_at: null,
+};
+
 Deno.test("profile eligibility requires an eligible age and AI consent", () => {
   const under13 = evaluateProfileEligibility({
     age_bracket: "under_13",
     consent_ai: true,
+    ...CURRENT_PERMISSION,
   });
   assert(!under13.allowed && under13.code === "under_13", "under-13 profile passed");
 
@@ -30,13 +38,18 @@ Deno.test("profile eligibility requires an eligible age and AI consent", () => {
   );
 
   assert(
-    evaluateProfileEligibility({ age_bracket: "13_to_17", consent_ai: true }).allowed,
+    !evaluateProfileEligibility({ age_bracket: "13_to_17", consent_ai: true }).allowed,
+    "teen without permission passed",
+  );
+  assert(
+    evaluateProfileEligibility({ age_bracket: "13_to_17", consent_ai: true, ...CURRENT_PERMISSION }).allowed,
     "eligible teen profile blocked",
   );
 
   const missingConsent = evaluateProfileEligibility({
     age_bracket: "13_to_17",
     consent_ai: false,
+    ...CURRENT_PERMISSION,
   });
   assert(!missingConsent.allowed && missingConsent.code === "ai_consent_required", "missing consent passed");
   assert(evaluateProfileEligibility({ age_bracket: "adult", consent_ai: true }).allowed, "adult blocked");

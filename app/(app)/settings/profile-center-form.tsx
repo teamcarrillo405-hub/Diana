@@ -1,11 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 
+import { hasCurrentTeenGuardianPermission } from "@/lib/learner-access-policy";
 import type { ProfilePrefs } from "@/lib/profile";
 import { saveProfileCenter } from "./actions";
 import { profileSchoolYearLabel } from "./source-models";
+
+// Only connect the external submit button once React can handle the form.
+// A native GET here would place the student's profile fields in the URL.
+const subscribe = () => () => {};
 
 export function ProfileCenterForm({
   profile,
@@ -17,15 +22,25 @@ export function ProfileCenterForm({
   readOnly?: boolean;
 }) {
   const router = useRouter();
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [tone, setTone] = useState<"ok" | "warn">("ok");
-  const isUnder13 = profile.age_bracket === "under_13";
-  const [aiConsent, setAiConsent] = useState(profile.consent_ai && !isUnder13);
+  const teen = profile.age_bracket === "13_to_17";
+  const currentPermission = teen && hasCurrentTeenGuardianPermission(profile);
+  // A refresh can bring a withdrawal from another device. Only submit choices
+  // the student has actually changed since the last save.
+  const [permissionEdit, setPermissionEdit] = useState<boolean | null>(null);
+  const [consentEdit, setConsentEdit] = useState<boolean | null>(null);
+  const permission = permissionEdit ?? currentPermission;
+  const canEnableAI = profile.age_bracket === "adult" || (teen && permission);
+  const aiConsent = canEnableAI && (consentEdit ?? profile.consent_ai);
 
   return (
     <form
-      id={formId}
+      id={ready ? formId : undefined}
+      method="post"
+      aria-busy={!ready || pending}
       className="sd-profile-form"
       onSubmit={(event) => {
         event.preventDefault();
@@ -39,15 +54,22 @@ export function ProfileCenterForm({
             timezone: String(formData.get("timezone") ?? ""),
             learning_hurdle: nullableValue(formData.get("learning_hurdle")) as ProfilePrefs["learning_hurdle"],
             study_schedule_preference: nullableValue(formData.get("study_schedule_preference")) as ProfilePrefs["study_schedule_preference"],
-            consent_ai: aiConsent,
+            ...(consentEdit !== null ? { consent_ai: aiConsent } : {}),
+            ...(teen && permission !== currentPermission ? {
+              guardianPermissionChange: permission ? "attest" : "withdraw",
+            } : {}),
           });
           setTone(result.ok ? "ok" : "warn");
           setMessage(result.message);
-          if (result.ok) router.refresh();
+          if (result.ok) {
+            setConsentEdit(null);
+            setPermissionEdit(null);
+            router.refresh();
+          }
         });
       }}
     >
-      <fieldset disabled={pending || readOnly}>
+      <fieldset disabled={!ready || pending || readOnly}>
         <label>
           <span>Display name</span>
           <input name="display_name" defaultValue={profile.display_name ?? ""} maxLength={80} />
@@ -84,18 +106,31 @@ export function ProfileCenterForm({
             <option value="late_night">Late night</option>
           </select>
         </label>
+        {teen && (
+          <label className="sd-profile-check">
+            <input
+              type="checkbox"
+              checked={permission}
+              onChange={(event) => {
+                setPermissionEdit(event.target.checked === currentPermission ? null : event.target.checked);
+                if (!event.target.checked) setConsentEdit(false);
+              }}
+            />
+            <span>I have parent or guardian permission to use Tutoring Academy’s AI tutor.</span>
+          </label>
+        )}
         <label className="sd-profile-check">
           <input
             name="consent_ai"
             type="checkbox"
             checked={aiConsent}
-            disabled={isUnder13}
-            onChange={(event) => setAiConsent(event.target.checked)}
+            disabled={!canEnableAI}
+            onChange={(event) => setConsentEdit(event.target.checked)}
           />
           <span>Allow age-appropriate AI coaching</span>
         </label>
       </fieldset>
-      {message ? <p className="sd-profile-form-message" data-tone={tone}>{message}</p> : null}
+      {message ? <p role="status" className="sd-profile-form-message" data-tone={tone}>{message}</p> : null}
     </form>
   );
 }

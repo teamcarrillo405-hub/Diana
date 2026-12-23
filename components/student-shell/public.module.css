@@ -35,6 +35,8 @@
 .root :global(.entry-card-header) p,.root :global(.entry-description) { font-size:14px; line-height:1.7; color:#d4dfd1; margin:0; }
 .root.root.root :global(.sd-field) p { font-size:12px; line-height:1.6; color:#c3d1be; margin:0; }
 .root.root.root :is(input,select,textarea) { width:100%; min-width:0; min-height:48px; border:1px solid #b4c6ae80; border-radius:2px; background:#172e23; color:#f4f1e7; padding:12px; font:400 16px/1.4 var(--font-lexend),sans-serif; box-shadow:none; }
+.root.root.root :global(.entry-permission) { display:flex; align-items:flex-start; gap:12px; padding:8px 0; min-height:44px; font:400 14px/1.55 var(--font-lexend),sans-serif; color:#f4f1e7; cursor:pointer; }
+.root.root.root :global(.entry-permission) input { appearance:auto; accent-color:#91dca9; width:21px; min-height:21px; height:21px; margin:1px 0 0; padding:0; flex:none; }
 .root :global(.entry-password) { position:relative; }
 .root.root.root :global(.entry-password) input { padding-right:70px; }
 .root :global(.entry-password) button { position:absolute; top:2px; right:2px; height:44px; min-width:60px; background:transparent; border:0; color:#f4f1e7; font:500 12px var(--font-lexend),sans-serif; cursor:pointer; }

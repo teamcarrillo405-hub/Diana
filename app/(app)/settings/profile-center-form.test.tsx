@@ -2,6 +2,7 @@
 
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ProfilePrefs } from "@/lib/profile";
@@ -47,12 +48,26 @@ describe("ProfileCenterForm AI consent controls", () => {
 
   afterEach(cleanup);
 
-  it("allows a teen to enable AI without guardian permission", async () => {
+  it("prevents a browser from submitting personal fields in a URL before hydration", () => {
+    const html = renderToStaticMarkup(<ProfileCenterForm formId="profile" profile={profile()} />);
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    expect(root.querySelector("form")).toHaveAttribute("method", "post");
+    expect(root.querySelector("form")).not.toHaveAttribute("id");
+    expect(root.querySelector("fieldset")).toBeDisabled();
+    const live = render(<ProfileCenterForm formId="profile" profile={profile()} />);
+    expect(live.container.querySelector("form")).toHaveAttribute("id", "profile");
+    expect(live.container.querySelector("fieldset")).toBeEnabled();
+  });
+
+  it("asks a teen for permission before enabling AI", async () => {
     const { container } = render(<ProfileCenterForm profile={profile()} />);
     const aiConsent = screen.getByRole("checkbox", {
       name: "Allow age-appropriate AI coaching",
     });
 
+    expect(aiConsent).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox", { name: /parent or guardian/ }));
     expect(aiConsent).toBeEnabled();
     fireEvent.click(aiConsent);
     submitForm(container);
@@ -60,7 +75,37 @@ describe("ProfileCenterForm AI consent controls", () => {
     await waitFor(() => expect(saveProfileCenter).toHaveBeenCalledTimes(1));
     expect(saveProfileCenter).toHaveBeenCalledWith(expect.objectContaining({
       consent_ai: true,
+      guardianPermissionChange: "attest",
     }));
+  });
+
+  it("does not reinstate permission or coaching when a withdrawal arrives during editing", async () => {
+    const active = profile({
+      consent_ai: true,
+      teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+      teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+      teen_guardian_permission_source: "signup_attestation",
+    });
+    const { container, rerender } = render(<ProfileCenterForm profile={active} />);
+    const permission = screen.getByRole("checkbox", { name: /parent or guardian/ });
+    const coaching = screen.getByRole("checkbox", { name: /AI coaching/ });
+    expect(permission).toBeChecked();
+    expect(coaching).toBeChecked();
+    fireEvent.change(screen.getByRole("textbox", { name: "Display name" }), { target: { value: "New name" } });
+    rerender(<ProfileCenterForm profile={{
+      ...active,
+      consent_ai: false,
+      teen_guardian_permission_withdrawn_at: "2024-01-02T00:00:00Z",
+    }} />);
+    expect(permission).not.toBeChecked();
+    expect(coaching).toBeDisabled();
+    expect(coaching).not.toBeChecked();
+    submitForm(container);
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
+    const [payload] = vi.mocked(saveProfileCenter).mock.calls[0];
+    expect(payload.display_name).toBe("New name");
+    expect(payload).not.toHaveProperty("consent_ai");
+    expect(payload).not.toHaveProperty("guardianPermissionChange");
   });
 
   it("leaves adult AI consent independent from age", () => {

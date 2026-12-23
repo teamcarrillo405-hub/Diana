@@ -55,7 +55,49 @@ describe("saveProfileCenter", () => {
     });
   });
 
-  it("allows a teen to enable AI without guardian permission metadata", async () => {
+  it("leaves both choices untouched on an unrelated profile edit", async () => {
+    const { consent_ai: _unchanged, ...profileEdit } = INPUT;
+    expect(await saveProfileCenter(profileEdit)).toMatchObject({ ok: true });
+    expect(mocks.update).toHaveBeenCalledWith(profileEdit);
+  });
+
+  it("does not silently authorize a teen from AI consent alone", async () => {
+    expect(await saveProfileCenter({ ...INPUT, consent_ai: true })).toMatchObject({ ok: false });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("records an explicit permission change separately from AI consent", async () => {
+    await saveProfileCenter({ ...INPUT, guardianPermissionChange: "attest" });
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({
+      consent_ai: false,
+      teen_guardian_permission_attested_at: expect.any(String),
+      teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+      teen_guardian_permission_source: "profile_center_attestation",
+      teen_guardian_permission_withdrawn_at: null,
+    }));
+    expect(mocks.update.mock.calls[0][0]).not.toHaveProperty("guardianPermissionChange");
+  });
+
+  it("withdrawal disables coaching even when a stale client sends true", async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: currentProfile({
+      teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+      teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+      teen_guardian_permission_source: "signup_attestation",
+      teen_guardian_permission_withdrawn_at: null,
+    }), error: null });
+    await saveProfileCenter({ ...INPUT, consent_ai: true, guardianPermissionChange: "withdraw" });
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({
+      consent_ai: false, teen_guardian_permission_withdrawn_at: expect.any(String),
+    }));
+  });
+
+  it("lets a teen with existing permission enable AI", async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: currentProfile({
+      teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+      teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+      teen_guardian_permission_source: "signup_attestation",
+      teen_guardian_permission_withdrawn_at: null,
+    }), error: null });
     const result = await saveProfileCenter({
       ...INPUT,
       consent_ai: true,

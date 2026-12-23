@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { hasCurrentTeenGuardianPermission, TEEN_GUARDIAN_PERMISSION_POLICY_VERSION } from "@/lib/learner-access-policy";
 import { createClient } from "@/lib/supabase/server";
 
 const Prefs = z.object({
@@ -33,7 +34,8 @@ const ProfileCenterInput = z.object({
   study_schedule_preference: z
     .enum(["morning", "after_practice", "late_night"])
     .nullable(),
-  consent_ai: z.boolean(),
+  consent_ai: z.boolean().optional(),
+  guardianPermissionChange: z.enum(["attest", "withdraw"]).optional(),
 });
 
 export async function savePrefs(input: z.infer<typeof Prefs>) {
@@ -80,7 +82,31 @@ export async function saveProfileCenter(
     return { ok: false, message: "Tutoring Academy accounts are not available for students under 13." };
   }
 
-  const profileValues = parsed.data;
+  if (currentProfile.age_bracket !== "adult" && currentProfile.age_bracket !== "13_to_17") {
+    return { ok: false, message: "Tutoring Academy could not verify your age. Please contact support." };
+  }
+
+  const { guardianPermissionChange, ...values } = parsed.data;
+  const teen = currentProfile.age_bracket === "13_to_17";
+  const current = teen && hasCurrentTeenGuardianPermission(currentProfile);
+  const withdraw = teen && guardianPermissionChange === "withdraw";
+  const attest = teen && !current && guardianPermissionChange === "attest";
+  if (teen && values.consent_ai && !withdraw && !current && !attest) {
+    return { ok: false, message: "Parent or guardian permission is required to turn on AI coaching." };
+  }
+  // An ordinary profile save never renews permission. The database stamps changes.
+  const profileValues = {
+    ...values,
+    ...(withdraw ? {
+      consent_ai: false,
+      ...(current ? { teen_guardian_permission_withdrawn_at: new Date().toISOString() } : {}),
+    } : attest ? {
+      teen_guardian_permission_attested_at: new Date().toISOString(),
+      teen_guardian_permission_policy_version: TEEN_GUARDIAN_PERMISSION_POLICY_VERSION,
+      teen_guardian_permission_source: "profile_center_attestation",
+      teen_guardian_permission_withdrawn_at: null,
+    } : {}),
+  };
 
   const { error } = await supabase
     .from("profiles")

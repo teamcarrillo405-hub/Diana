@@ -1,4 +1,4 @@
-import type { TeenGuardianPermissionRecord } from "@/lib/learner-access-policy";
+import { hasCurrentTeenGuardianPermission, type TeenGuardianPermissionRecord } from "@/lib/learner-access-policy";
 
 export const TEEN_PERMISSION_CONTROLLED_SURFACES = [
   "ai_assistance",
@@ -18,6 +18,7 @@ export type TeenPermissionSurfaceDecision = Readonly<{
   reasonCode:
     | "allowed"
     | "under_13_disabled"
+    | "teen_permission_required"
     | "ai_consent_required"
     | "age_bracket_invalid";
 }>;
@@ -25,19 +26,19 @@ export type TeenPermissionSurfaceDecision = Readonly<{
 export function teenPermissionForSurface(
   record: TeenGuardianPermissionRecord,
   surface: TeenPermissionControlledSurface,
-  _now: Date = new Date(),
+  now: Date = new Date(),
 ): TeenPermissionSurfaceDecision {
   if (record.age_bracket === "under_13") {
     return { allowed: false, surface, reasonCode: "under_13_disabled" };
   }
-  if (record.age_bracket === "adult") {
-    return { allowed: true, surface, reasonCode: "allowed" };
-  }
-  if (record.age_bracket !== "13_to_17") {
+  if (record.age_bracket !== "adult" && record.age_bracket !== "13_to_17") {
     return { allowed: false, surface, reasonCode: "age_bracket_invalid" };
   }
   if (surface === "ai_assistance" && record.consent_ai !== true) {
     return { allowed: false, surface, reasonCode: "ai_consent_required" };
+  }
+  if (record.age_bracket === "13_to_17" && !hasCurrentTeenGuardianPermission(record, now)) {
+    return { allowed: false, surface, reasonCode: "teen_permission_required" };
   }
   return { allowed: true, surface, reasonCode: "allowed" };
 }

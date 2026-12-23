@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
-import { effectiveAiMode, evaluateProfileEligibility, isDeletionActive } from "@/supabase/functions/_shared/auth-policy";
+import { ELIGIBILITY_FIELDS, effectiveAiMode, evaluateProfileEligibility, isDeletionActive } from "@/supabase/functions/_shared/auth-policy";
 
 type Client = Pick<SupabaseClient<Database>, "from">;
 type Eligibility = { ok: true; classId: string | null } | { ok: false; status: number; error: string };
@@ -11,13 +11,13 @@ export async function studyBuddyEligibility(client: Client, input: {
 }): Promise<Eligibility> {
   try {
     const [profile, deletion] = await Promise.all([
-      client.from("profiles").select("age_bracket,consent_ai").eq("user_id", input.ownerId).maybeSingle(),
+      client.from("profiles").select(ELIGIBILITY_FIELDS).eq("user_id", input.ownerId).maybeSingle(),
       client.from("data_deletion_requests").select("status").eq("owner_id", input.ownerId)
         .not("status", "in", "(completed,cancelled)").limit(1).maybeSingle(),
     ]);
     if (profile.error || deletion.error) return { ok: false, status: 503, error: "Account eligibility could not be verified." };
     if (!profile.data || !evaluateProfileEligibility(profile.data).allowed) {
-      return { ok: false, status: 403, error: "Account age eligibility and AI consent are required for Tutoring Academy study help." };
+      return { ok: false, status: 403, error: "Check your AI coaching and permission settings in Profile before using Tutoring Academy." };
     }
     if (isDeletionActive(deletion.data?.status)) return { ok: false, status: 403, error: "Study help is unavailable while account deletion is active." };
 

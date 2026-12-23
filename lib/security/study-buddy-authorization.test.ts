@@ -70,7 +70,11 @@ function request(extra: Record<string, unknown> = {}, idempotencyKey?: string) {
 beforeEach(() => {
   vi.clearAllMocks(); vi.unstubAllEnvs();
   signedIn = true; errors = new Set(); queries = [];
-  rows = { profiles: [{ user_id: OWNER, age_bracket: "13_to_17", consent_ai: true }],
+  rows = { profiles: [{ user_id: OWNER, age_bracket: "13_to_17", consent_ai: true,
+    teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",
+    teen_guardian_permission_policy_version: "teen_openai_beta_v1",
+    teen_guardian_permission_source: "signup_attestation",
+    teen_guardian_permission_withdrawn_at: null, }],
     classes: [{ id: CLASS, owner_id: OWNER, ai_mode: "green" }],
     assignments: [{ id: ASSIGNMENT, owner_id: OWNER, class_id: CLASS, ai_mode_override: null }],
     data_deletion_requests: [] };
@@ -95,6 +99,7 @@ describe("Study Buddy authorization before all response paths", () => {
   });
   it.each([
     { age_bracket: "under_13", consent_ai: true }, { age_bracket: "unknown", consent_ai: true },
+    { age_bracket: "13_to_17", consent_ai: true },
     { age_bracket: null, consent_ai: true }, { age_bracket: "adult", consent_ai: false },
   ])("rejects an ineligible profile even in deterministic QA mode: %j", async profile => {
     rows.profiles = [{ user_id: OWNER, ...profile }];

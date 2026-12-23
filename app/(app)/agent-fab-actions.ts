@@ -3,6 +3,8 @@
 // Fab drawer (handoff_for_claude_code/designs/Agent Fab.dc.html, README §6).
 "use server";
 
+import { ELIGIBILITY_FIELDS, evaluateProfileEligibility } from "@/supabase/functions/_shared/auth-policy";
+
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -60,7 +62,7 @@ export async function requestAgentCoach(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("consent_ai, age_bracket")
+    .select(ELIGIBILITY_FIELDS)
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -70,10 +72,10 @@ export async function requestAgentCoach(
       error: "AI features aren't available for under-13 accounts.",
     };
   }
-  if (!profile?.consent_ai) {
+  if (!profile || !evaluateProfileEligibility(profile).allowed) {
     return {
       ok: false,
-      error: "Turn on AI features in Settings to chat with your tutor.",
+      error: "Check AI coaching and permissions in Settings before chatting with your tutor.",
     };
   }
   const { data: openAssessments } = await (

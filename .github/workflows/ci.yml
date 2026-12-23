@@ -102,6 +102,9 @@ jobs:
       - name: Recovery safety contract
         run: npm run recovery:test
 
+      - name: Verify email setup checks with simulated providers
+        run: node --test scripts/beta/email-preflight.test.mjs
+
       - name: Tone audit (calm invariant)
         run: npm run tone-audit
 
@@ -207,6 +210,10 @@ jobs:
               -DatabaseUrl $databaseUrlMatch.Groups[1].Value
             if ($LASTEXITCODE -ne 0) {
               throw "Guardian under-13 database boundary did not pass."
+            }
+            & psql -X -v ON_ERROR_STOP=1 "--dbname=$($databaseUrlMatch.Groups[1].Value)" -f "supabase/tests/private_beta_signup.sql"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Private beta invitation checks did not pass."
             }
             & psql -X "--dbname=$($databaseUrlMatch.Groups[1].Value)" -f "supabase/tests/dashboard_optional_checkin.sql"
             if ($LASTEXITCODE -ne 0) {
