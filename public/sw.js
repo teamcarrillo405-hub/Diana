@@ -1,4 +1,4 @@
-const CACHE_NAME = "diana-pwa-v37";
+const CACHE_NAME = "diana-pwa-v38";
 // Only public fallback HTML is cacheable. Signed-in navigation and RSC responses
 // must never survive an account change in a shared browser.
 const CORE_ROUTES = ["/offline", "/icons/academy.svg"];
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
 // A new worker waits for existing pages to close, preserving unsaved work.
 // Only immutable, repository-owned presentation assets enter the shared cache.
 function isPublicStaticAsset(path) {
-  return /^\/assets\/(?:campus|work|classes|calendar|fonts)\/[a-z0-9._-]+\.(?:webp|woff2)$/.test(path) || /^\/assets\/today-now\/(?:academy-guide-(?:4k|mobile)|selection-brush-v1)\.webp$/.test(path) || path === "/icons/academy.svg";
+  return /^\/assets\/(?:campus|work|classes|calendar|fonts)\/[a-z0-9._-]+\.(?:webp|woff2)$/.test(path) || /^\/assets\/today-now\/(?:tutoring-academy-(?:4k|mobile)|selection-brush-v1)\.webp$/.test(path) || path === "/icons/academy.svg";
 }
 
 self.addEventListener("sync", (event) => {

@@ -25,8 +25,8 @@ import live from "./lobby/lobby-live.module.css";
 import campus from "./lobby/campus-lobby.module.css";
 
 const MODES: readonly TodayMode[] = ["now", "check-in", "week"];
-const room = "/assets/today-now/academy-guide-4k.webp";
-const mobileRoom = "/assets/today-now/academy-guide-mobile.webp";
+const room = "/assets/today-now/tutoring-academy-4k.webp";
+const mobileRoom = "/assets/today-now/tutoring-academy-mobile.webp";
 
 type SchoolBranding = {
   name?: string | null;

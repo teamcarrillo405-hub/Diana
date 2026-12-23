@@ -9,8 +9,8 @@ export const productSlides = [
     title: 'Your Day Starts Here',
     description: 'Open your lobby and see where to start first.',
     detail: 'Optional check-ins for energy, sleep, and movement help your tutor understand how your day is going before you begin.',
-    image: assetPath('lobby.webp'), mobile: assetPath('lobby-mobile.webp'), scale: .9,
-    detailImage: assetPath('check-in.webp'), detailMobile: assetPath('check-in-mobile.webp'),
+    image: assetPath('tutoring-academy-lobby.webp'), mobile: assetPath('tutoring-academy-lobby-mobile.webp'), scale: .9,
+    detailImage: assetPath('tutoring-academy-check-in.webp'), detailMobile: assetPath('tutoring-academy-check-in-mobile.webp'),
     alt: 'Tutoring Academy Lobby with the next assignment and separate optional Check-in tab',
   },
   {

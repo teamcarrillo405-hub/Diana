@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     title: "Tutoring Academy | Homework Workspace for Students",
     description: "Bring assignments, notes, deadlines, and guided homework help into one workspace.",
     images: [{
-      url: "/assets/landing-cinematic-v3/lobby.webp",
+      url: "/assets/landing-cinematic-v3/tutoring-academy-lobby.webp",
       width: 1440,
       height: 810,
       alt: "Tutoring Academy Lobby with illustrative student assignments",
@@ -91,7 +91,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Tutoring Academy | Homework Workspace for Students",
     description: "Bring assignments, notes, deadlines, and guided homework help into one workspace.",
-    images: ["/assets/landing-cinematic-v3/lobby.webp"],
+    images: ["/assets/landing-cinematic-v3/tutoring-academy-lobby.webp"],
   },
   appleWebApp: {
     capable: true,
