@@ -78,6 +78,13 @@ describe("saveProfileCenter", () => {
     expect(mocks.update.mock.calls[0][0]).not.toHaveProperty("guardianPermissionChange");
   });
 
+  it("saves renewed permission separately from a fresh coaching opt-in", async () => {
+    await saveProfileCenter({ ...INPUT, consent_ai: true, guardianPermissionChange: "attest" });
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({
+      consent_ai: false, teen_guardian_permission_withdrawn_at: null,
+    }));
+  });
+
   it("withdrawal disables coaching even when a stale client sends true", async () => {
     mocks.maybeSingle.mockResolvedValue({ data: currentProfile({
       teen_guardian_permission_attested_at: "2024-01-01T00:00:00Z",

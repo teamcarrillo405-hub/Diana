@@ -150,8 +150,10 @@ jobs:
   full-migration-chain:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    # GitHub assigns a fresh machine to each job. Serialize this rehearsal
+    # across runs without waiting for a separate job on a different runner.
     concurrency:
-      group: diana-disposable-supabase
+      group: diana-beta-rehearsal
       cancel-in-progress: false
       queue: max
     steps:
@@ -268,7 +270,6 @@ jobs:
   database-release-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # This job and the full replay both bind the default Supabase ports.
     concurrency:
       group: diana-disposable-supabase
       cancel-in-progress: false

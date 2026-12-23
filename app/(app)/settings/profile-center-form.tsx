@@ -33,7 +33,7 @@ export function ProfileCenterForm({
   const [permissionEdit, setPermissionEdit] = useState<boolean | null>(null);
   const [consentEdit, setConsentEdit] = useState<boolean | null>(null);
   const permission = permissionEdit ?? currentPermission;
-  const canEnableAI = profile.age_bracket === "adult" || (teen && permission);
+  const canEnableAI = profile.age_bracket === "adult" || (teen && currentPermission && permission);
   const aiConsent = canEnableAI && (consentEdit ?? profile.consent_ai);
 
   return (
@@ -124,6 +124,9 @@ export function ProfileCenterForm({
             <span>I have parent or guardian permission to use Tutoring Academy’s AI tutor.</span>
           </label>
         )}
+        {teen && !currentPermission && permission ? (
+          <p role="status">Save permission first. You can choose coaching afterward.</p>
+        ) : null}
         <label className="sd-profile-check">
           <input
             name="consent_ai"

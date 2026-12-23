@@ -68,15 +68,14 @@ describe("ProfileCenterForm AI consent controls", () => {
 
     expect(aiConsent).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /parent or guardian/ }));
-    expect(aiConsent).toBeEnabled();
-    fireEvent.click(aiConsent);
+    expect(aiConsent).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Save permission first");
     submitForm(container);
 
     await waitFor(() => expect(saveProfileCenter).toHaveBeenCalledTimes(1));
-    expect(saveProfileCenter).toHaveBeenCalledWith(expect.objectContaining({
-      consent_ai: true,
-      guardianPermissionChange: "attest",
-    }));
+    const [payload] = vi.mocked(saveProfileCenter).mock.calls[0];
+    expect(payload.guardianPermissionChange).toBe("attest");
+    expect(payload).not.toHaveProperty("consent_ai");
   });
 
   it("does not reinstate permission or coaching when a withdrawal arrives during editing", async () => {

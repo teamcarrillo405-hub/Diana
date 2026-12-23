@@ -4,6 +4,8 @@
 
 ## 1. Prepare an isolated test environment
 
+- For a domain-free rehearsal, run CI on the beta branch. The full migration job uses a fresh database, local Supabase Auth and Mailpit. It builds the web app against loopback, checks desktop and phone layouts with Chromium and captures only synthetic previews. The disposable stack has no Edge runtime or external mail provider. The build and the screenshots do not certify real email delivery or live tutoring.
+- For persistent staging, set `TA_BETA_STAGING=1`, `TA_STAGING_SUPABASE_REF` to the dedicated project reference and `LMS_OAUTH_STATE_SECRET` to a new private random value of at least 32 characters. Use a dedicated staging origin for callbacks. Rebuild after changes. A missing or shared backend keeps registration and private routes closed. The landing page, health and build identity remain available for diagnosis.
 - Set up a separate Supabase project with synthetic data. Check the project ID, the server credentials and the built app's public URL against production. Keep staging and production data separate. A Vercel project name alone cannot establish isolation.
 - Apply the reviewed migrations. Configure the matching Vercel environment with its own public Supabase URL and publishable key, server-only service key, site URL and callback. Keep public registration closed until the invitation hook is configured.
 - Verify `/api/build-info` serves the candidate commit and `/api/readiness` confirms configuration, authentication, database and storage. Follow the [staging deployment instructions](STAGING_EDGE_FUNCTION_PARITY.md) for the protected GitHub environment, receipt and exact function checks.
@@ -25,14 +27,14 @@ Apply the [invitation migration](../../supabase/migrations/20261222203051_privat
 - Test ages 12, 13, 17 and 18. Under-13 enrollment stays blocked. For ages 13–17, collect the student's statement of permission and arrange written family permission and student assent separately. AI coaching starts off. Check explicit opt-in and withdrawal, including a stale browser tab. Reinstating permission must leave coaching off.
 - Before using any real records, verify isolation between students for assignments, notes, files, accommodations, check-ins, conversations, offline drafts and exports. Test deletion and sign-out on a shared device. Keep personal records out of test logs.
 
-For an approved roster, use an operator-only connection and bound parameters for the slot (1 through 10), email and finite UTC expiry. Keep this schema outside the Data API. Treat address fingerprints as sensitive.
+For an approved roster, use an operator-only connection and bound parameters for the slot (1 through 10), email, finite UTC expiry and approval. Use `adult` for an adult student. Use `teen_with_family_permission` only after the organizer has recorded family permission and student assent outside the app. A checkbox cannot substitute for that review. Keep this schema outside the Data API. Treat address fingerprints as sensitive.
 
 ```sql
-insert into diana_beta.seats (slot, email_sha256, expires_at)
-values ($1, sha256(convert_to(lower(btrim($2)), 'UTF8')), $3);
+insert into diana_beta.seats (slot, email_sha256, expires_at, approval)
+values ($1, sha256(convert_to(lower(btrim($2)), 'UTF8')), $3, $4);
 ```
 
-Registration consumes the reservation and clears the fingerprint. If delivery stalls, check whether the account exists and use resend or recovery. Never recycle a claimed seat while its account exists. To pause new enrollment, disable signup and leave the hook enabled. Address existing sessions separately.
+Registration consumes the reservation and clears the fingerprint and approval category. A birth date that disagrees with the reserved age group cannot claim a slot. If delivery stalls, check whether the account exists and use resend or recovery. Never recycle a claimed seat while its account exists. To pause new enrollment, disable signup and leave the hook enabled. Address existing sessions separately.
 
 ## 4. Qualify the release
 

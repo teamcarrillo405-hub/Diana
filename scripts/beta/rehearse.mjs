@@ -44,7 +44,7 @@ async function run() {
   const stack = Object.fromEntries(Array.from(readFileSync(0, "utf8").matchAll(/^([A-Z_]+)="?([^"\r\n]+)"?$/gm), ([, key, value]) => [key, value]));
   assert.ok(stack.API_URL === api && stack.ANON_KEY && stack.SERVICE_ROLE_KEY);
   const db = new URL(stack.DB_URL);
-  assert.ok(db.protocol === "postgresql:" && db.host === "127.0.0.1:54322" && db.pathname === "/postgres" && !db.search);
+  assert.ok(["postgresql:", "postgres:"].includes(db.protocol) && db.host === "127.0.0.1:54322" && db.pathname === "/postgres" && !db.search);
   const sql = (input) => execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1", "--dbname=" + db.href], {
     input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"],
   }).trim();
@@ -70,16 +70,18 @@ async function run() {
     const response = await auth("signup", { email, password, data: metadata });
     console.log("Invitation denial HTTP", response.status);
     assert.equal(response.status, 403);
-    assert.match((await response.json()).msg, /invitation only/i);
+    const denial = await response.json();
+    assert.match(denial.msg ?? denial.message, /invitation only/i);
   };
   await denied(reserved(1));
-  sql("insert into diana_beta.seats(slot,email_sha256,expires_at) select n,sha256(convert_to('seat'||n||'@example.test','UTF8')),now()+interval '2 hours' from generate_series(1,10) n; update diana_beta.seats set expires_at=now()-interval '1 day' where slot=10;");
+  sql("insert into diana_beta.seats(slot,email_sha256,expires_at,approval) select n,sha256(convert_to('seat'||n||'@example.test','UTF8')),now()+interval '2 hours',case when n<=2 then 'teen_with_family_permission' else 'adult' end from generate_series(1,10) n; update diana_beta.seats set expires_at=now()-interval '1 day' where slot=10;");
   await denied(reserved(10));
   await denied(reserved(11));
+  await denied(reserved(1)); // Adult metadata cannot claim a teen seat.
   sql("update diana_beta.seats set expires_at=now()+interval '2 hours' where slot=10;");
   step("Check a rejected signup leaves its reservation available");
   for (const years of [12, 15]) {
-    const response = await auth("signup", { email: reserved(3), password, data: { date_of_birth: dob(years) } });
+    const response = await auth("signup", { email: reserved(1), password, data: { date_of_birth: dob(years) } });
     assert.ok(!response.ok);
     assert.equal(sql("select count(*) from diana_beta.seats where claimed_at is not null;"), "0");
   }
@@ -209,7 +211,7 @@ async function run() {
   assert.equal(sql("select count(*) from auth.users where email='seat3@example.test';"), "1");
   for (let n = 4; n <= 10; n++) assert.ok((await signup(n)).ok);
   assert.equal(sql("select count(*) from auth.users;"), "10");
-  assert.equal(sql("select count(*) from diana_beta.seats where claimed_at is not null and email_sha256 is null;"), "10");
+  assert.equal(sql("select count(*) from diana_beta.seats where claimed_at is not null and email_sha256 is null and approval is null;"), "10");
   await denied(reserved(11));
   step("Verify that an expired email link is rejected and a fresh link works");
   const expired = await nextLink(reserved(10), seen);

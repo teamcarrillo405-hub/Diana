@@ -8,19 +8,24 @@ begin
   if has_function_privilege('anon', 'diana_beta.before_user_created(jsonb)', 'execute')
     or has_function_privilege('authenticated', 'diana_beta.before_user_created(jsonb)', 'execute')
     or has_table_privilege('authenticated', 'diana_beta.seats', 'select')
-    or has_table_privilege('supabase_auth_admin', 'diana_beta.seats', 'insert') then
+    or has_table_privilege('supabase_auth_admin', 'diana_beta.seats', 'insert')
+    or has_table_privilege('supabase_auth_admin', 'diana_beta.seats', 'delete')
+    or has_column_privilege('supabase_auth_admin', 'diana_beta.seats', 'expires_at', 'update')
+    or not has_schema_privilege('supabase_auth_admin', 'diana_beta', 'usage')
+    or not has_function_privilege('supabase_auth_admin', 'diana_beta.before_user_created(jsonb)', 'execute')
+    or not has_column_privilege('supabase_auth_admin', 'diana_beta.seats', 'approval', 'update') then
     raise exception 'Unexpected enrollment privilege';
   end if;
 end;
 $$;
 
-insert into diana_beta.seats(slot, email_sha256, expires_at)
-select n, sha256(convert_to('seat' || n || '@example.test','UTF8')), now() + interval '1 day'
+insert into diana_beta.seats(slot, email_sha256, expires_at, approval)
+select n, sha256(convert_to('seat' || n || '@example.test','UTF8')), now() + interval '1 day', 'adult'
 from generate_series(1,10) n;
 do $$
 begin
   begin
-    insert into diana_beta.seats values (11, sha256('outside'::bytea), now(), null);
+    insert into diana_beta.seats values (11, sha256('outside'::bytea), now(), null, 'adult');
     raise exception 'Roster accepted an eleventh seat';
   exception when check_violation then null;
   end;
@@ -32,7 +37,8 @@ begin
 end;
 $$;
 update diana_beta.seats set expires_at = now() - interval '1 hour' where slot = 10;
-set local role supabase_auth_admin;
+-- The CLI database operator is not a member of supabase_auth_admin. Inspect
+-- grants above and exercise its actual RLS policies via Auth in the rehearsal.
 do $$
 declare
   candidate jsonb;
@@ -46,23 +52,23 @@ begin
     '{"user":{"email":"seat10@example.test","app_metadata":{"provider":"email"}}}',
     '{"user":{"email":"other@example.test","app_metadata":{"provider":"email"}}}'
   ] loop
-    result := diana_beta.before_user_created(candidate);
+    result := diana_beta.before_user_created(jsonb_set(candidate, '{user,user_metadata}',
+      coalesce(candidate #> '{user,user_metadata}', '{}'::jsonb) || '{"date_of_birth":"2000-01-01"}'::jsonb));
     if result #>> '{error,http_code}' is distinct from '403' then
       raise exception 'Expected an invitation denial';
     end if;
   end loop;
 end;
 $$;
-reset role;
 update diana_beta.seats set expires_at = now() + interval '1 hour' where slot = 10;
-set local role supabase_auth_admin;
 do $$
 declare
   candidate jsonb;
 begin
   for n in 1..10 loop
     candidate := jsonb_build_object('user', jsonb_build_object(
-      'email', ' SEAT' || n || '@example.test ', 'app_metadata', jsonb_build_object('provider','email')));
+      'email', ' SEAT' || n || '@example.test ', 'app_metadata', jsonb_build_object('provider','email'),
+      'user_metadata', jsonb_build_object('date_of_birth', (current_date - interval '18 years')::date)));
     if diana_beta.before_user_created(candidate) is distinct from '{}'::jsonb then
       raise exception 'Valid reservation denied';
     end if;
@@ -75,7 +81,6 @@ begin
   end if;
 end;
 $$;
-reset role;
 
 -- The signup form and the Auth trigger must agree. A seat alone cannot turn on AI.
 do $teen$
@@ -111,6 +116,14 @@ begin
   update public.profiles set consent_ai = true where user_id = student;
   if not exists (select from public.profiles where user_id = student and consent_ai = false and consent_ai_at is null) then
     raise exception 'Stale coaching choice overrode a withdrawal';
+  end if;
+  update public.profiles set teen_guardian_permission_withdrawn_at = null, consent_ai = true where user_id = student;
+  if not exists (select from public.profiles where user_id = student and consent_ai = false and consent_ai_at is null) then
+    raise exception 'Renewed permission automatically re-enabled coaching';
+  end if;
+  update public.profiles set consent_ai = true where user_id = student;
+  if not exists (select from public.profiles where user_id = student and consent_ai) then
+    raise exception 'Separate coaching choice after renewal was lost';
   end if;
 end;
 $teen$;

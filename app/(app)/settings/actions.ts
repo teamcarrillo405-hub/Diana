@@ -101,6 +101,8 @@ export async function saveProfileCenter(
       consent_ai: false,
       ...(current ? { teen_guardian_permission_withdrawn_at: new Date().toISOString() } : {}),
     } : attest ? {
+      // A renewed permission statement is separate from choosing coaching.
+      consent_ai: false,
       teen_guardian_permission_attested_at: new Date().toISOString(),
       teen_guardian_permission_policy_version: TEEN_GUARDIAN_PERMISSION_POLICY_VERSION,
       teen_guardian_permission_source: "profile_center_attestation",
