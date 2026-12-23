@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { parseAllDocuments } from "yaml";
 
+const pinnedUploadArtifact = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9";
+
 type Check = {
   name: string;
   ok: boolean;
@@ -482,7 +484,7 @@ const checks: Check[] = [
       "steps.push_image.outcome",
       "npm run worker:image-evidence-check -- --dir=worker-image-evidence",
       "--require-pushed",
-      "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      pinnedUploadArtifact,
       "diana-worker-image-${{ github.run_id }}-${{ github.run_attempt }}",
       "worker-image-evidence",
     ]),
@@ -550,7 +552,7 @@ const checks: Check[] = [
   check(
     "Worker image workflow installs dependencies deterministically",
     includesAll(workflow, [
-      "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
       "npm ci",
       "cache: npm",
     ]),
@@ -620,7 +622,7 @@ const checks: Check[] = [
   check(
     "Production gate workflow uploads evidence artifact",
     includesAll(productionGateWorkflow, [
-      "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      pinnedUploadArtifact,
       "Upload production gate evidence",
       "diana-worker-production-gate-${{ github.run_id }}-${{ github.run_attempt }}",
       "worker-gate-evidence/summary.json",
@@ -678,7 +680,7 @@ const checks: Check[] = [
       "kubectl -n \"$NAMESPACE\" rollout status deployment/diana-worker --timeout=180s",
       "npm run worker:production-preflight",
       "npm run worker:deployed-canary -- --timeout-ms=120000 --poll-ms=1000 --expected-image-sha=${{ inputs.image_sha }}",
-      "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      pinnedUploadArtifact,
       "diana-worker-kubernetes-deploy-${{ github.run_id }}-${{ github.run_attempt }}",
       "worker-kubernetes-deploy-evidence",
       "steps.apply_worker_workload.outcome",
