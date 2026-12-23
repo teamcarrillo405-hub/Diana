@@ -76,7 +76,7 @@ export async function transitionAssignment(input: z.infer<typeof Input>) {
   }
   if (to === "submitted" && DIRECT_LMS_PROVIDERS.has(current.external_source ?? "")) {
     return {
-      error: "Use the school-system submission review so Diana can verify the provider receipt.",
+      error: "Use the school-system submission review so your tutor can verify the provider receipt.",
     };
   }
 
@@ -250,7 +250,7 @@ export async function markExternalSubmission(input: z.infer<typeof ExternalSubmi
     && DIRECT_LMS_PROVIDERS.has(assignment.external_source ?? "")
   ) {
     return {
-      error: "Check the school-system submission status so Diana can verify the receipt.",
+      error: "Check the school-system submission status so your tutor can verify the receipt.",
     };
   }
 
@@ -757,7 +757,7 @@ export async function checkConnectedProviderSubmissionStatus(input: z.infer<type
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
       ...(detail ? { code: detail.code } : {}),
-      error: detail?.error ?? "Reconnect the school system, then check the submission status again. Diana has not sent the work again.",
+      error: detail?.error ?? "Reconnect the school system, then check the submission status again. Tutoring Academy has not sent the work again.",
     };
   }
   if (!context) {
@@ -765,7 +765,7 @@ export async function checkConnectedProviderSubmissionStatus(input: z.infer<type
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
       ...(provider ? { code: "reconnect_required" as const } : {}),
-      error: "Reconnect the school system, then check the submission status again. Diana has not sent the work again.",
+      error: "Reconnect the school system, then check the submission status again. Tutoring Academy has not sent the work again.",
     };
   }
 
@@ -812,7 +812,7 @@ export async function checkConnectedProviderSubmissionStatus(input: z.infer<type
     }
     resolution = {
       status: "confirmation_pending" as const,
-      detail: "The school system could not confirm the submission status yet. You can check again, and Diana will not send the work again.",
+      detail: "The school system could not confirm the submission status yet. You can check again, and Tutoring Academy will not send the work again.",
       providerReceiptId: null,
       providerResponse: { provider: assignment.external_source, provider_state: null },
     };
@@ -828,7 +828,7 @@ export async function checkConnectedProviderSubmissionStatus(input: z.infer<type
   ) {
     resolution = {
       status: "confirmation_pending" as const,
-      detail: "Diana cannot prove that the exact provider file is absent or cleaned up yet. The existing confirmation lock will stay in place.",
+      detail: "Tutoring Academy cannot prove that the exact provider file is absent or cleaned up yet. The existing confirmation lock will stay in place.",
       providerReceiptId: null,
       providerResponse: {
         ...resolution.providerResponse,
@@ -842,7 +842,7 @@ export async function checkConnectedProviderSubmissionStatus(input: z.infer<type
     return {
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
-      error: "Diana cannot safely record the school-system status right now. The work was not sent again.",
+      error: "Tutoring Academy cannot safely record the school-system status right now. The work was not sent again.",
     };
   }
 
@@ -880,7 +880,7 @@ export async function checkConnectedProviderSubmissionStatus(input: z.infer<type
     return {
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
-      error: "Diana could not save the status check yet. You can check again, and the work will not be sent again.",
+      error: "Tutoring Academy could not save the status check yet. You can check again, and the work will not be sent again.",
     };
   }
 }
@@ -901,7 +901,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
   const assignmentProviderId = assignment ? providerAssignmentId(assignment) : null;
   if (!assignment?.external_source || !assignmentProviderId) return { ok: false as const, error: "This assignment is not connected to a school system." };
   if (assignment.external_source === "google_classroom") {
-    return { ok: false as const, error: "Attach a finished Diana file before submitting to Google Classroom." };
+    return { ok: false as const, error: "Attach a finished Tutoring Academy file before submitting to Google Classroom." };
   }
   if (assignment.external_source !== "canvas") return { ok: false as const, error: "This school system needs a guided handoff." };
   try {
@@ -938,7 +938,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
   if (lmsPayload.specialistDelivery.externalHandoffRequired) {
     return {
       ok: false as const,
-      error: "This work references an original CAD or media source file that is not embedded in Diana's PDF. Open Canvas and attach the source file there.",
+      error: "This work references an original CAD or media source file that is not embedded in Tutoring Academy's PDF. Open Canvas and attach the source file there.",
     };
   }
   if (lmsPayload.specialistDelivery.visibleSummaryIncluded) {
@@ -948,7 +948,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
     };
   }
   const text = lmsPayload.textPayload;
-  if (!text.trim()) return { ok: false as const, error: "Add your work in Diana before submitting." };
+  if (!text.trim()) return { ok: false as const, error: "Add your work in Tutoring Academy before submitting." };
   let context: ProviderContext;
   let config: { institution_id?: string; base_url?: string; token?: string; oauth?: boolean; refresh_token?: string | null; expires_at?: string | null };
   let valid: Awaited<ReturnType<typeof getValidCanvasToken>>;
@@ -1015,7 +1015,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
       idempotencyKey: parsed.data.idempotencyKey,
     });
   } catch (error) {
-    return { ok: false as const, error: error instanceof Error ? error.message : "Diana could not prepare the submission." };
+    return { ok: false as const, error: error instanceof Error ? error.message : "Tutoring Academy could not prepare the submission." };
   }
   const replay = replayResult(claim);
   if (replay) return replay;
@@ -1024,7 +1024,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
   if (!authoritativeClient) {
     return {
       ok: false as const,
-      error: "Diana cannot safely record a Canvas receipt right now. The response was not sent.",
+      error: "Tutoring Academy cannot safely record a Canvas receipt right now. The response was not sent.",
     };
   }
   const authoritativeRpcClient = authoritativeClient as any;
@@ -1034,7 +1034,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
       receiptId: claim.receiptId,
       status: "confirmation_pending",
       providerReceiptId: null,
-      detail: "Diana recorded the Canvas state before text delivery. The response has not been submitted yet.",
+      detail: "Tutoring Academy recorded the Canvas state before text delivery. The response has not been submitted yet.",
       providerResponse: submissionReconciliationProviderResponse(reconciliationRecord),
     });
     if (prepared.status !== "confirmation_pending") {
@@ -1048,14 +1048,14 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
       return {
         ok: false as const,
         receiptStatus: "confirmation_pending" as const,
-        error: "The Canvas receipt changed before delivery. Diana did not send the response.",
+        error: "The Canvas receipt changed before delivery. Tutoring Academy did not send the response.",
       };
     }
   } catch {
     return {
       ok: false as const,
       receiptStatus: "confirmation_pending" as const,
-      error: "Diana could not save the Canvas baseline, so it did not send the response. Check Canvas before trying again.",
+      error: "Tutoring Academy could not save the Canvas baseline, so it did not send the response. Check Canvas before trying again.",
     };
   }
 
@@ -1102,7 +1102,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
     });
     currentObservation = inspection.reconciliationObservation;
   } catch {
-    const detail = "Canvas received the request, but Diana could not verify the new submission attempt. Check Canvas before trying again.";
+    const detail = "Canvas received the request, but Tutoring Academy could not verify the new submission attempt. Check Canvas before trying again.";
     await updateSubmissionReceiptStatus(rpcClient, { receiptId: claim.receiptId, status: "confirmation_pending", detail }).catch(() => undefined);
     return { ok: false as const, receiptStatus: "confirmation_pending" as const, error: detail };
   }
@@ -1114,7 +1114,7 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
       providerReceiptId: providerReceipt.id
         ? String(providerReceipt.id)
         : currentObservation.submissionId,
-      detail: "Diana verified the new Canvas text submission attempt after student confirmation.",
+      detail: "Tutoring Academy verified the new Canvas text submission attempt after student confirmation.",
       providerResponse: {
         workflow_state: providerReceipt.workflow_state ?? null,
         payload_digest: bundle.preview.payloadDigest,
@@ -1125,11 +1125,11 @@ export async function submitToConnectedProvider(input: z.infer<typeof DirectProv
       return {
         ok: false as const,
         receiptStatus: "confirmation_pending" as const,
-        error: reconciled.detail ?? "Canvas received the request, but Diana could not match it to the new submission attempt.",
+        error: reconciled.detail ?? "Canvas received the request, but Tutoring Academy could not match it to the new submission attempt.",
       };
     }
   } catch {
-    const detail = "Canvas received the request, but Diana could not record verified provider proof. Check Canvas before trying again.";
+    const detail = "Canvas received the request, but Tutoring Academy could not record verified provider proof. Check Canvas before trying again.";
     await updateSubmissionReceiptStatus(rpcClient, { receiptId: claim.receiptId, status: "confirmation_pending", detail }).catch(() => undefined);
     return { ok: false as const, receiptStatus: "confirmation_pending" as const, error: detail };
   }

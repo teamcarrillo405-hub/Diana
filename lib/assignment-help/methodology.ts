@@ -535,7 +535,7 @@ export function buildAssignmentUnderstanding(input: {
 
 export function formatMethodologyForTutor(understanding: AssignmentUnderstanding): string {
   return [
-    "Diana universal homework method:",
+    "Tutoring Academy universal homework method:",
     `Subject: ${understanding.profile.legalCoursework ? "legal studies" : understanding.profile.subjectDomain.replaceAll("_", " ")}`,
     understanding.profile.deliverable ? `Deliverable: ${ASSIGNMENT_DELIVERABLE_LABELS[understanding.profile.deliverable]}` : "",
     `Work unit strategy: ${understanding.methodology.workUnitStrategy}`,
@@ -626,10 +626,10 @@ function shouldBridgePrerequisites(
 }
 
 function boundaryForLevel(level: HomeworkHelpLevel): string {
-  if (level === 75) return "Diana may show most of the setup, but the final answer, final sentence, or final submission choice must come from the student.";
-  if (level === 60) return "Diana may complete the first transformation or model one move, then the student must continue.";
-  if (level === 45) return "Diana may show the structure or visual setup, then the student must fill the next academic move.";
-  return "Diana gives a cue or question only. The student makes the next move.";
+  if (level === 75) return "Tutoring Academy may show most of the setup, but the final answer, final sentence, or final submission choice must come from the student.";
+  if (level === 60) return "Tutoring Academy may complete the first transformation or model one move, then the student must continue.";
+  if (level === 45) return "Tutoring Academy may show the structure or visual setup, then the student must fill the next academic move.";
+  return "Your tutor gives a cue or question only. The student makes the next move.";
 }
 
 function presentationSupportsFor(
@@ -676,7 +676,7 @@ function escalationReasonFor(
   if (readiness?.body === "low" || readiness?.focus === "scattered" || intensity) {
     return "Check-in and support signals affect presentation, while answer content stays at the lightest useful level.";
   }
-  if (attempts.lowConfidenceExtraction) return "Imported source confidence needs student confirmation before Diana relies on it.";
+  if (attempts.lowConfidenceExtraction) return "Imported source confidence needs student confirmation before Tutoring Academy relies on it.";
   return "Start with the lowest useful amount of help.";
 }
 
@@ -686,7 +686,7 @@ function sourceSummaryFor(packet: AssignmentSourcePacket): string {
     packet.rubric ? "rubric" : "",
     packet.materialText ? "source material" : "",
   ].filter(Boolean);
-  return parts.length > 0 ? `Diana has ${parts.join(", ")}.` : "Diana only has the assignment title or manually typed context.";
+  return parts.length > 0 ? `Tutoring Academy has ${parts.join(", ")}.` : "Tutoring Academy only has the assignment title or manually typed context.";
 }
 
 function sourceStateFor(packet: AssignmentSourcePacket, statuses: Array<string | null | undefined>): AssignmentUnderstanding["sourceState"] {

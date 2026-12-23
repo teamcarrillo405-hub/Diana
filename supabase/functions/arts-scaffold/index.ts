@@ -16,7 +16,7 @@ import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 const MODES = ["art_reflection", "music_theory", "drama_speech", "art_history", "storyboard"] as const;
 type ArtsMode = (typeof MODES)[number];
 
-const ARTS_PROMPT = `You are Diana's arts and electives scaffold.
+const ARTS_PROMPT = `You are Tutoring Academy's arts and electives scaffold.
 Return ONLY JSON:
 {
   "prompts": ["student-facing question first"],

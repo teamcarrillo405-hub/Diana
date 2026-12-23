@@ -144,13 +144,13 @@ async function extractAssignmentSource(
   if (extractError || extractionError) {
     await store.from("assignment_sources").update({
       import_status: SOURCE_IMPORT_ERROR_STATE,
-      error_message: "Diana could not read this file.",
+      error_message: "Tutoring Academy could not read this file.",
     }).eq("id", source.id);
     await setAssignmentImportStatus(store, assignmentId, ownerId, SOURCE_IMPORT_ERROR_STATE);
     revalidatePath(`/assignments/${assignmentId}/workspace`);
     return {
       ok: false as const,
-      error: extractionError ?? extractError?.message ?? "The file was added, but Diana could not read it yet.",
+      error: extractionError ?? extractError?.message ?? "The file was added, but Tutoring Academy could not read it yet.",
       source,
       extractionStatus: SOURCE_IMPORT_ERROR_STATE,
     };
@@ -261,7 +261,7 @@ export async function removeAssignmentSourceFile(input: z.infer<typeof RemoveAss
   if (source.storage_key) {
     const expectedPrefix = `${user.id}/assignments/${parsed.data.assignmentId}/`;
     if (!source.storage_key.startsWith(expectedPrefix) || source.storage_key.includes("\\") || source.storage_key.split("/").includes("..")) {
-      return { ok: false as const, error: "Diana could not verify that attachment path." };
+      return { ok: false as const, error: "Tutoring Academy could not verify that attachment path." };
     }
     const removal = await removeAndConfirmStorageObjectAbsent(supabase.storage.from("note-docs"), source.storage_key);
     if (!removal.absenceConfirmed) return { ok: false as const, error: "That attachment could not be removed yet. Try again." };
@@ -314,11 +314,11 @@ export async function addAssignmentSourceFile(formData: FormData) {
     if (saved.import_status === "imported" || saved.import_status === "partial") {
       return { ok: true as const, source, extractionStatus: saved.import_status };
     }
-    return { ok: false as const, source, error: "The file is saved. You can check whether Diana can read it in the workspace." };
+    return { ok: false as const, source, error: "The file is saved. You can check whether your tutor can read it in the workspace." };
   }
   if (sourceId) {
     const saved = await readSavedSource();
-    if (saved.error) return { ok: false as const, error: "Diana couldn’t check the file attachment. Try again." };
+    if (saved.error) return { ok: false as const, error: "Tutoring Academy couldn’t check the file attachment. Try again." };
     if (saved.data) return savedResult(saved.data);
   }
   const bucket = supabase.storage.from("note-docs");
@@ -344,7 +344,7 @@ export async function addAssignmentSourceFile(formData: FormData) {
       if (saved) return savedResult(saved);
       // Keep the staged object if the database outcome is uncertain. It is
       // owner-scoped and the same attempt can attach it on the next request.
-      return { ok: false as const, error: "Diana couldn’t confirm the file attachment. Try again." };
+      return { ok: false as const, error: "Tutoring Academy couldn’t confirm the file attachment. Try again." };
     }
     await bucket.remove([storageKey]);
     return { ok: false as const, error: sourceError?.message ?? "Couldn't add that source." };
@@ -686,7 +686,7 @@ export async function cleanupAssignmentMediaUploads() {
   const { user } = await ownerAndStore();
   if (!user) return { ok: false as const, error: "Not signed in." };
   const service = createServiceClient();
-  if (!service) return { ok: false as const, error: "Diana could not clear private uploads yet." };
+  if (!service) return { ok: false as const, error: "Tutoring Academy could not clear private uploads yet." };
   const cleanup = await cleanupExpiredMediaUploads(service, user.id);
   return cleanup.busy
     ? { ok: false as const, error: "A private upload is still being verified. Try again in a moment." }
@@ -734,7 +734,7 @@ export async function initiateAssignmentMediaUpload(input: z.infer<typeof MediaU
   const { supabase, user } = await ownerAndStore();
   if (!user) return { ok: false as const, error: "Not signed in." };
   const service = createServiceClient();
-  if (!service) return { ok: false as const, error: "Diana could not prepare this private upload. Try again." };
+  if (!service) return { ok: false as const, error: "Tutoring Academy could not prepare this private upload. Try again." };
   await cleanupExpiredMediaUploads(service, user.id);
   const { data: assignment } = await supabase.from("assignments").select("id").eq("id", parsed.data.assignmentId).eq("owner_id", user.id).maybeSingle();
   if (!assignment) return { ok: false as const, error: "Assignment not found." };
@@ -751,7 +751,7 @@ export async function initiateAssignmentMediaUpload(input: z.infer<typeof MediaU
     p_declared_mime_type: validation.value.mimeType,
     p_declared_size_bytes: validation.value.size,
   });
-  if (intentError) return { ok: false as const, error: "Diana could not prepare this private upload. Try again." };
+  if (intentError) return { ok: false as const, error: "Tutoring Academy could not prepare this private upload. Try again." };
 
   const { data: signed, error: signedError } = await supabase.storage
     .from("assignment-media")
@@ -764,7 +764,7 @@ export async function initiateAssignmentMediaUpload(input: z.infer<typeof MediaU
       p_storage_key: storageKey,
     });
     await cleanupMediaUploadIntent(service, { id: uploadId, owner_id: user.id, assignment_id: assignment.id, storage_key: storageKey });
-    return { ok: false as const, error: "Diana could not prepare this private upload. Try again." };
+    return { ok: false as const, error: "Tutoring Academy could not prepare this private upload. Try again." };
   }
 
   // Supabase upload tokens remain usable for two hours from issuance, not from
@@ -798,7 +798,7 @@ export async function initiateAssignmentMediaUpload(input: z.infer<typeof MediaU
       assignment_id: assignment.id,
       storage_key: storageKey,
     });
-    return { ok: false as const, error: "Diana could not prepare this private upload. Try again." };
+    return { ok: false as const, error: "Tutoring Academy could not prepare this private upload. Try again." };
   }
 
   return {
@@ -812,11 +812,11 @@ export async function initiateAssignmentMediaUpload(input: z.infer<typeof MediaU
 
 export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaUploadId>) {
   const parsed = MediaUploadId.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Diana could not verify this recording. Choose it again." };
+  if (!parsed.success) return { ok: false as const, error: "Tutoring Academy could not verify this recording. Choose it again." };
   const { supabase, user } = await ownerAndStore();
   if (!user) return { ok: false as const, error: "Not signed in." };
   const service = createServiceClient();
-  if (!service) return { ok: false as const, error: "Diana could not verify this recording. Try again." };
+  if (!service) return { ok: false as const, error: "Tutoring Academy could not verify this recording. Try again." };
   const { data: assignment } = await supabase.from("assignments").select("id").eq("id", parsed.data.assignmentId).eq("owner_id", user.id).maybeSingle();
   if (!assignment) return { ok: false as const, error: "Assignment not found." };
 
@@ -848,7 +848,7 @@ export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaU
   });
   const claim = MediaUploadClaimResult.safeParse(claimData);
   if (claimError || !claim.success) {
-    return { ok: false as const, error: "Diana could not claim this recording for verification. Try again." };
+    return { ok: false as const, error: "Tutoring Academy could not claim this recording for verification. Try again." };
   }
   if (claim.data.state === "finalized") {
     await cleanupMediaUploadIntent(service, intent);
@@ -887,20 +887,20 @@ export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaU
     return { ok: false as const, error };
   };
   if (claim.data.storage_key !== intent.storage_key) {
-    return rejectUpload("Diana could not verify the private upload path.");
+    return rejectUpload("Tutoring Academy could not verify the private upload path.");
   }
   if (new Date(intent.expires_at).getTime() <= Date.now()) {
     return rejectUpload("This upload window closed. Choose the recording again.");
   }
   if (!hasAssignmentStoragePrefix(user.id, assignment.id, intent.storage_key)) {
-    return { ok: false as const, error: "Diana could not verify the private upload path." };
+    return { ok: false as const, error: "Tutoring Academy could not verify the private upload path." };
   }
   if (
     !hasAssignmentStoragePrefix(user.id, assignment.id, durableStorageKey)
     || !durableStorageKey.includes(`/${assignment.id}/durable-e${claimEpoch}-`)
     || durableStorageKey === intent.storage_key
   ) {
-    return rejectUpload("Diana could not prepare the durable recording path.");
+    return rejectUpload("Tutoring Academy could not prepare the durable recording path.");
   }
 
   const bucket = service.storage.from("assignment-media");
@@ -912,18 +912,18 @@ export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaU
   }
 
   const { data: download, error: signedError } = await bucket.createSignedUrl(intent.storage_key, 60);
-  if (signedError || !download?.signedUrl) return rejectUpload("Diana could not verify this recording. Try again.");
+  if (signedError || !download?.signedUrl) return rejectUpload("Tutoring Academy could not verify this recording. Try again.");
   let header: Uint8Array;
   try {
     const response = await fetch(download.signedUrl, { headers: { Range: `bytes=0-${UPLOAD_HEADER_BYTES - 1}` }, cache: "no-store" });
-    if (!response.ok) return rejectUpload("Diana could not verify this recording. Try again.");
+    if (!response.ok) return rejectUpload("Tutoring Academy could not verify this recording. Try again.");
     const responseMime = response.headers.get("content-type")?.split(";", 1)[0]?.toLowerCase();
     if (responseMime && responseMime !== intent.declared_mime_type) {
       return rejectUpload("The uploaded recording did not match the selected file. Choose the original recording and try again.");
     }
     header = await readResponseHeader(response);
   } catch {
-    return rejectUpload("Diana could not verify this recording. Try again.");
+    return rejectUpload("Tutoring Academy could not verify this recording. Try again.");
   }
 
   const purpose = intent.media_kind === "audio" ? "assignmentAudio" : "assignmentVideo";
@@ -954,13 +954,13 @@ export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaU
 
   const { error: copyError } = await bucket.copy(intent.storage_key, durableStorageKey);
   if (copyError) {
-    return rejectUpload("Diana could not create the durable recording copy. Try again.");
+    return rejectUpload("Tutoring Academy could not create the durable recording copy. Try again.");
   }
   const { data: durableObject, error: durableInfoError } = await bucket.info(durableStorageKey);
   const durableSize = Number(durableObject?.size ?? durableObject?.metadata?.size);
   const durableMime = String(durableObject?.contentType ?? durableObject?.metadata?.mimetype ?? "").toLowerCase();
   if (durableInfoError || !durableObject || durableSize !== objectSize || durableMime !== verified.value.mimeType) {
-    return rejectUpload("Diana could not verify the durable recording copy. Try again.");
+    return rejectUpload("Tutoring Academy could not verify the durable recording copy. Try again.");
   }
 
   let promoted: unknown = null;
@@ -992,7 +992,7 @@ export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaU
       await cleanupMediaUploadIntent(service, intent);
       return { ok: true as const, media: recovered };
     }
-    return rejectUpload("Diana could not save this recording. Try again.");
+    return rejectUpload("Tutoring Academy could not save this recording. Try again.");
   }
   await cleanupMediaUploadIntent(service, intent);
   revalidatePath(`/assignments/${assignment.id}/workspace`);
@@ -1001,11 +1001,11 @@ export async function finalizeAssignmentMediaUpload(input: z.infer<typeof MediaU
 
 export async function cancelAssignmentMediaUpload(input: z.infer<typeof MediaUploadId>) {
   const parsed = MediaUploadId.safeParse(input);
-  if (!parsed.success) return { ok: false as const, error: "Diana could not clear this upload yet." };
+  if (!parsed.success) return { ok: false as const, error: "Tutoring Academy could not clear this upload yet." };
   const { supabase, user } = await ownerAndStore();
   if (!user) return { ok: false as const, error: "Not signed in." };
   const service = createServiceClient();
-  if (!service) return { ok: false as const, error: "Diana could not clear this upload yet." };
+  if (!service) return { ok: false as const, error: "Tutoring Academy could not clear this upload yet." };
   const { data: assignment } = await supabase.from("assignments").select("id").eq("id", parsed.data.assignmentId).eq("owner_id", user.id).maybeSingle();
   if (!assignment) return { ok: false as const, error: "Assignment not found." };
   const { data } = await (supabase as any)
@@ -1022,7 +1022,7 @@ export async function cancelAssignmentMediaUpload(input: z.infer<typeof MediaUpl
   }
   return cleanup.state === "cleaned" || cleanup.media
     ? { ok: true as const }
-    : { ok: false as const, error: "Diana could not clear this upload yet. It will stay private and be cleared later." };
+    : { ok: false as const, error: "Tutoring Academy could not clear this upload yet. It will stay private and be cleared later." };
 }
 
 const DeleteAssignmentMediaInput = z.object({
@@ -1072,7 +1072,7 @@ export async function deleteAssignmentMediaFile(
   const { supabase, user } = await ownerAndStore();
   if (!user) return { ok: false as const, error: "Not signed in." };
   const service = createServiceClient();
-  if (!service) return { ok: false as const, error: "Diana could not remove the recording yet. Try again." };
+  if (!service) return { ok: false as const, error: "Tutoring Academy could not remove the recording yet. Try again." };
 
   const mediaStore = supabase as any;
   const { data: media } = await mediaStore
@@ -1087,7 +1087,7 @@ export async function deleteAssignmentMediaFile(
   }
 
   if (!hasAssignmentStoragePrefix(user.id, parsed.data.assignmentId, media.storage_key)) {
-    return { ok: false as const, error: "Diana could not verify the recording path." };
+    return { ok: false as const, error: "Tutoring Academy could not verify the recording path." };
   }
 
   const requestResult = await (service as any).rpc("request_assignment_media_deletion", {
@@ -1100,7 +1100,7 @@ export async function deleteAssignmentMediaFile(
   if (requestResult.error || !deletionJob.success) {
     return {
       ok: false as const,
-      error: "Diana could not remove the recording yet. Try again.",
+      error: "Tutoring Academy could not remove the recording yet. Try again.",
     };
   }
   if (deletionJob.data.state === "completed") {
@@ -1153,7 +1153,7 @@ export async function deleteAssignmentMediaFile(
     || !hasAssignmentStoragePrefix(user.id, parsed.data.assignmentId, claim.data.storage_key)
     || ((claim.data.upload_id === null) !== (claim.data.temporary_storage_key === null))
   ) {
-    return { ok: false as const, error: "Diana could not verify the recording removal job." };
+    return { ok: false as const, error: "Tutoring Academy could not verify the recording removal job." };
   }
 
   const bucket = service.storage.from("assignment-media") as any;
@@ -1264,7 +1264,7 @@ type ProviderSourceRow = z.infer<typeof ClaimedProviderSource> & AssignmentSourc
 type ConnectedProvider = "canvas" | "google_classroom";
 type ProviderStore = any;
 
-const MATERIALIZATION_RETRY_MESSAGE = "Diana could not finish this assignment file yet. Try again.";
+const MATERIALIZATION_RETRY_MESSAGE = "Tutoring Academy could not finish this assignment file yet. Try again.";
 
 function safeMaterialExtension(filename: string, mimeType: string | null): string {
   const extension = filename.split(".").pop()?.toLowerCase();
@@ -1475,11 +1475,11 @@ export async function materializeConnectedAssignmentSources(input: z.infer<typeo
     { p_assignment_id: assignment.id, p_claim_token: claimToken },
   );
   if (claimError) {
-    return { ok: false as const, error: "Diana could not start the assignment file import. Try again." };
+    return { ok: false as const, error: "Tutoring Academy could not start the assignment file import. Try again." };
   }
   const parsedSources = z.array(ClaimedProviderSource).safeParse(claimedRows ?? []);
   if (!parsedSources.success) {
-    return { ok: false as const, error: "Diana could not start the assignment file import. Try again." };
+    return { ok: false as const, error: "Tutoring Academy could not start the assignment file import. Try again." };
   }
   const sources = parsedSources.data as ProviderSourceRow[];
   if (sources.length === 0) return { ok: true as const, imported: 0, partial: 0 };
@@ -1501,7 +1501,7 @@ export async function materializeConnectedAssignmentSources(input: z.infer<typeo
       partial += 1;
       await updateClaimedSource(providerStore, source, user.id, claimToken, {
         import_status: "partial",
-        error_message: "Diana could not verify this assignment file yet.",
+        error_message: "Tutoring Academy could not verify this assignment file yet.",
       }, true);
       continue;
     }
@@ -1574,7 +1574,7 @@ export async function materializeConnectedAssignmentSources(input: z.infer<typeo
         partial += 1;
         await updateClaimedSource(providerStore, source, user.id, claimToken, {
           import_status: "partial",
-          error_message: "Diana could not store this assignment file yet.",
+          error_message: "Tutoring Academy could not store this assignment file yet.",
         }, true);
         continue;
       }

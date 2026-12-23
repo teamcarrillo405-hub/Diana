@@ -83,7 +83,7 @@ export function MoodCheckIn({ visible }: { visible: boolean }) {
           Daily setup
         </h2>
         <p style={{ marginTop: "var(--space-3)", fontSize: "var(--text-14)", color: "var(--gl-text-muted)" }}>
-          Two taps so Diana can set the right support level.
+          Two taps so your tutor can set the right support level.
         </p>
       </div>
 

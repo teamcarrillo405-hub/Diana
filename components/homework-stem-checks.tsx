@@ -26,7 +26,7 @@ const SUBJECTS = {
   },
   physics: {
     title: "Physics checks",
-    description: "Copy two or more points from each graph. Use one time, value pair per line. Diana treats the segments between points as straight.",
+    description: "Copy two or more points from each graph. Use one time, value pair per line. Tutoring Academy treats the segments between points as straight.",
     shared: [{ key: "distanceUnit", label: "Distance unit", options: MOTION_DISTANCE_UNITS }, { key: "timeUnit", label: "Time unit", options: MOTION_TIME_UNITS }],
     checks: [
       { label: "Average velocity", attemptKey: "velocity", fields: [

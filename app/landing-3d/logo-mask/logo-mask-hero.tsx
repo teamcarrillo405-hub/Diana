@@ -10,19 +10,19 @@ import styles from "./logo-mask-hero.module.css";
 
 const navigation = (
   <nav aria-label="Primary navigation" className={styles.nav}>
-    <Link className={styles.brand} href="#top" aria-label="Diana home">
-      <img alt="Diana" src="/landing-3d/logo-mask/diana-logo-header.svg" />
+    <Link className={styles.brand} href="#top" aria-label="Tutoring Academy home">
+      <img alt="Tutoring Academy" src="/landing-3d/logo-mask/diana-logo-header.svg" />
     </Link>
     <div className={styles.navLinks}>
       <Link href="/#how-it-works">How It Works</Link>
-      <Link href="/#meet-diana">Meet Diana</Link>
-      <Link href="/#how-diana-helps">How Diana Helps</Link>
+      <Link href="/#meet-diana">Meet your tutor</Link>
+      <Link href="/#how-diana-helps">How Tutoring Academy Helps</Link>
       <Link href="/#your-control">Your Control</Link>
     </div>
     <div className={styles.actions}>
       <Link href="/login">Sign In</Link>
       <Link className={styles.startButton} href="/signup">
-        Start With Diana
+        Start With Tutoring Academy
         <ArrowRight aria-hidden="true" size={16} strokeWidth={1.9} />
       </Link>
     </div>
@@ -36,11 +36,11 @@ export function LogoMaskHero() {
     <main className={styles.pageShell}>
       <CinematicLogoMaskHero
         ctaHref="/signup"
-        ctaLabel="Start With Diana"
+        ctaLabel="Start With Tutoring Academy"
         headline="Stuck On Homework?"
         navigation={navigation}
         paused={paused}
-        subhead="Diana gives you one clear next move, then coaches you through it"
+        subhead="Your tutor gives you one clear next move, then coaches you through it"
       />
       <button
         aria-label={paused ? "Resume motion" : "Pause motion"}

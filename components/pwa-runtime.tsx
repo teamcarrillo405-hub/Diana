@@ -125,10 +125,10 @@ async function showReminderIfEnabled() {
   if (!body?.count) return;
 
   const registration = await navigator.serviceWorker.ready.catch(() => null);
-  await registration?.showNotification("Diana", {
+  await registration?.showNotification("Tutoring Academy", {
     body: body.nextTitle ? `One task is ready: ${body.nextTitle}` : "A task is ready when you are.",
-    icon: "/icons/diana-icon.svg",
-    badge: "/icons/diana-icon.svg",
+    icon: "/icons/academy.svg",
+    badge: "/icons/academy.svg",
     tag: "diana-reminder",
     data: { url: "/dashboard" },
   });

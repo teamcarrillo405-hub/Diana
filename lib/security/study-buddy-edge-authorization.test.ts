@@ -141,7 +141,7 @@ describe("Study Buddy durable assistance dispatch guard", () => {
       p_channel: "api", p_kind: "hint", p_selected_problem: null });
     expect(dispatched.idempotencyKey).toBe("edge-help-1");
     expect(dispatched.user).toContain("selected problem");
-    expect(dispatched.system).toContain("You are Diana");
+    expect(dispatched.system).toContain("You are Tutoring Academy");
   });
 
   it.each([

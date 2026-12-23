@@ -83,7 +83,7 @@ function QuizReviewChat({
           error?: string;
         };
         if (!data.ok || !data.response) {
-          setError(data.error ?? "Diana is unavailable right now. Try again in a moment.");
+          setError(data.error ?? "Tutoring Academy is unavailable right now. Try again in a moment.");
           return;
         }
         const dianaResponse = data.response;
@@ -92,14 +92,14 @@ function QuizReviewChat({
           { id: `diana-${Date.now()}`, role: "assistant", response: dianaResponse },
         ]);
       } catch {
-        setError("Diana is unavailable right now. Check your connection and try again.");
+        setError("Tutoring Academy is unavailable right now. Check your connection and try again.");
       }
     });
   }
 
   return (
-    <section className="sd-quiz-review-chat" aria-label="Ask Diana about this quiz">
-      <header><h2>Ask Diana</h2></header>
+    <section className="sd-quiz-review-chat" aria-label="Ask your tutor about this quiz">
+      <header><h2>Ask your tutor</h2></header>
       <div className="sd-quiz-review-chat-messages" aria-live="polite">
         {messages.map((message) => message.role === "student" ? (
           <article key={message.id} data-role="student"><p>{message.text}</p></article>
@@ -110,11 +110,11 @@ function QuizReviewChat({
             {message.response.steps.length > 0 ? <ol>{message.response.steps.map((step) => <li key={step}>{step}</li>)}</ol> : null}
           </article>
         ))}
-        {isThinking ? <p className="sd-quiz-review-chat-thinking"><Loader2 size={15} aria-hidden="true" /> Diana is thinking</p> : null}
+        {isThinking ? <p className="sd-quiz-review-chat-thinking"><Loader2 size={15} aria-hidden="true" /> Your tutor is thinking</p> : null}
       </div>
       <div className="sd-quiz-review-chat-composer">
         <textarea
-          aria-label="Message Diana about this quiz"
+          aria-label="Message your tutor about this quiz"
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={(event) => {
@@ -126,7 +126,7 @@ function QuizReviewChat({
           placeholder="Ask about a question"
           rows={2}
         />
-        <button type="button" onClick={askDiana} disabled={!question.trim() || isThinking} aria-label="Send message to Diana">
+        <button type="button" onClick={askDiana} disabled={!question.trim() || isThinking} aria-label="Send message to your tutor">
           {isThinking ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Send size={17} aria-hidden="true" />}
         </button>
       </div>

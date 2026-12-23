@@ -22,7 +22,7 @@ describe("Achievement collection", () => {
     expect(container.querySelectorAll("svg[data-emblem]")).toHaveLength(6);
     expect(screen.getAllByText("First Finish")).toHaveLength(1);
     const feature = screen.getByRole("region", { name: "This week's award" });
-    expect(within(feature).getByRole("heading", { name: "The Diana Award" })).toBeTruthy();
+    expect(within(feature).getByRole("heading", { name: "The Tutoring Academy Award" })).toBeTruthy();
     expect(within(feature).queryByText("First Finish")).toBeNull();
     expect(within(feature).getByRole("progressbar").getAttribute("value")).toBe("5");
     expect(within(feature).getByRole("progressbar").getAttribute("max")).toBe("8");
@@ -39,7 +39,7 @@ describe("Achievement collection", () => {
     expect(props.onInspect).not.toHaveBeenCalled();
     fireEvent.click(badge);
     expect(props.onInspect).toHaveBeenCalledWith(expect.objectContaining({ id: "five-submitted" }), badge);
-    expect(screen.getByRole("heading", { name: "The Diana Award" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "The Tutoring Academy Award" })).toBeTruthy();
   });
 
   it("distinguishes no planned goal from unavailable data without granting a trophy", () => {

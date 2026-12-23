@@ -12,7 +12,7 @@ export function TodayReviewTools({ children, sound, ...motion }: ComponentProps<
   const toggle = useRef<HTMLButtonElement>(null);
   const retry = (motion.status === "unavailable" || motion.status === "performance-still") && motion.enabled;
   const loading = motion.enabled && motion.status === "loading";
-  const motionLabel = retry ? "Retry Diana motion" : dianaMotionPauseLabel(motion.enabled, motion.paused, motion.status);
+  const motionLabel = retry ? "Retry Tutoring Academy motion" : dianaMotionPauseLabel(motion.enabled, motion.paused, motion.status);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
@@ -30,7 +30,7 @@ export function TodayReviewTools({ children, sound, ...motion }: ComponentProps<
       <div id={id} className={styles.reviewTray} hidden={!open}>
         <p>Preview scenario</p>
         {children}
-        <p>Diana appearance</p>
+        <p>Tutoring Academy appearance</p>
         <DianaMotionControls {...motion} hidePause hideStatus />
         {sound && <div className={styles.soundSetting}><span>Menu sound<small>{sound.available ? sound.enabled ? "On" : "Off" : "Unavailable"}</small></span><button type="button" aria-label="Menu sound" title={sound.enabled ? "Mute menu sound" : "Enable menu sound"} aria-pressed={sound.enabled} disabled={!sound.available} onClick={sound.onToggle}>{sound.enabled ? <Volume2 size={19} /> : <VolumeX size={19} />}</button></div>}
       </div>

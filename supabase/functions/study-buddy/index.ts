@@ -99,7 +99,7 @@ Deno.serve(withStudentSecurity("study-buddy", async (request: Request) => {
     }
     const idempotencyKey = typeof rawIdempotencyKey === "string" ? rawIdempotencyKey.trim() : undefined;
     if (!ownerId) return jsonResponse({ error: "Authentication required." }, 401);
-    if (!question) return jsonResponse({ error: "Add a question to get Diana's help." }, 400);
+    if (!question) return jsonResponse({ error: "Add a question to get Tutoring Academy's help." }, 400);
 
     // Direct Edge callers must satisfy the same stored policy as the Next route,
     // regardless of the general homework product-tier configuration.
@@ -132,7 +132,7 @@ Deno.serve(withStudentSecurity("study-buddy", async (request: Request) => {
         system, user: userPrompt, routing });
     } catch {
       return jsonResponse({ ok: false, code: "assistance_receipt_unavailable",
-        error: "Diana study help is paused while this work is saved. Please try again." }, 503);
+        error: "Tutoring Academy study help is paused while this work is saved. Please try again." }, 503);
     }
     const ai = await runOpenAIHomeworkAdapter({
       ownerId,

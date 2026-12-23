@@ -206,8 +206,8 @@ export function buildFallbackStudyArtifact(input: {
           : "Pick one section and turn it into active recall.",
       "Keep the final answer in your own words.",
     ],
-    trustNote: "Diana used the provided class material and kept the output as study support.",
-    authorshipReceipt: "Student source material stayed primary; Diana created practice prompts, not final assignment work.",
+    trustNote: "Tutoring Academy used the provided class material and kept the output as study support.",
+    authorshipReceipt: "Student source material stayed primary; Tutoring Academy created practice prompts, not final assignment work.",
     practiceSettings: {
       ...defaultPracticeTestSettings(input.type),
       questionCount: input.type === "practice_test" ? requestedQuizCount : 4,
@@ -392,7 +392,7 @@ export function buildArtifactReviewLoop(input: {
       },
       {
         stage: "helper",
-        label: "Diana helper",
+        label: "AI tutor",
         sourceAnchor,
         studentAction: "Choose guided steps, visual breakdown, quiz, or cards.",
         masterySignal: "Help mode is recorded for future support.",
@@ -410,7 +410,7 @@ export function buildArtifactReviewLoop(input: {
         stage: "review",
         label: "FSRS review",
         sourceAnchor,
-        studentAction: "Rate recall honestly so Diana can schedule the next review.",
+        studentAction: "Rate recall honestly so your tutor can schedule the next review.",
         masterySignal: "Recall rating feeds the next support level.",
       },
       {
@@ -432,7 +432,7 @@ export function buildArtifactReviewLoop(input: {
       ? "Save edited cards, then review the first due card."
       : "Try the first practice item, then rate recall.",
     masterySignal,
-    nextSupportUse: "Diana uses recall ratings, edited-card count, and source anchors to choose steady, guided, scaffolded, or one-move support next time.",
+    nextSupportUse: "Tutoring Academy uses recall ratings, edited-card count, and source anchors to choose steady, guided, scaffolded, or one-move support next time.",
   };
 }
 

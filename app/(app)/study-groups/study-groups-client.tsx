@@ -187,7 +187,7 @@ export function StudyGroupsClient({
         <main className="sd-study-scroll">
           <p className="sd-study-community-privacy">
             <ShieldCheck size={17} aria-hidden="true" />
-            Activity stays inside authenticated rooms you chose to join. Diana does not publish student rankings.
+            Activity stays inside authenticated rooms you chose to join. Tutoring Academy does not publish student rankings.
           </p>
 
           {workspace?.members.length ? (

@@ -24,13 +24,13 @@ const publicSiteStructuredData = {
   "@graph": [
     {
       "@type": "Organization",
-      name: "Diana",
+      name: "Tutoring Academy",
       url: publicSiteUrl,
-      logo: `${publicSiteUrl}/icons/diana-icon.svg`,
+      logo: `${publicSiteUrl}/icons/academy.svg`,
     },
     {
       "@type": "WebSite",
-      name: "Diana",
+      name: "Tutoring Academy",
       url: publicSiteUrl,
       description: "Homework workspace for students.",
     },
@@ -65,11 +65,11 @@ const barlowSemiCondensed = Barlow_Semi_Condensed({
 export const metadata: Metadata = {
   metadataBase: new URL(publicSiteUrl),
   title: {
-    default: "Diana | Homework Workspace for Students",
-    template: "%s | Diana",
+    default: "Tutoring Academy | Homework Workspace for Students",
+    template: "%s | Tutoring Academy",
   },
-  description: "Bring assignments, notes, deadlines, and guided homework help into one workspace. Diana shows the next move while your work stays yours.",
-  applicationName: "Diana",
+  description: "Bring assignments, notes, deadlines, and guided homework help into one workspace. Tutoring Academy shows the next move while your work stays yours.",
+  applicationName: "Tutoring Academy",
   manifest: "/manifest.webmanifest",
   alternates: {
     canonical: "/",
@@ -77,25 +77,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "Diana",
-    title: "Diana | Homework Workspace for Students",
+    siteName: "Tutoring Academy",
+    title: "Tutoring Academy | Homework Workspace for Students",
     description: "Bring assignments, notes, deadlines, and guided homework help into one workspace.",
     images: [{
-      url: "/assets/campus/diana-campus-preview.webp",
+      url: "/assets/landing-cinematic-v3/lobby.webp",
       width: 1440,
-      height: 1000,
-      alt: "Diana Lobby with illustrative student assignments",
+      height: 810,
+      alt: "Tutoring Academy Lobby with illustrative student assignments",
     }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Diana | Homework Workspace for Students",
+    title: "Tutoring Academy | Homework Workspace for Students",
     description: "Bring assignments, notes, deadlines, and guided homework help into one workspace.",
-    images: ["/assets/campus/diana-campus-preview.webp"],
+    images: ["/assets/landing-cinematic-v3/lobby.webp"],
   },
   appleWebApp: {
     capable: true,
-    title: "Diana",
+    title: "Tutoring Academy",
     statusBarStyle: "default",
   },
 };

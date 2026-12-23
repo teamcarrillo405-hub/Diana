@@ -4,7 +4,7 @@ import { getPasswordResetContext } from "@/app/(auth)/password-actions";
 import { ResetPasswordForm } from "./form";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Choose password | Diana",
+  title: "Choose password | Tutoring Academy",
   robots: {
     index: false,
     follow: false

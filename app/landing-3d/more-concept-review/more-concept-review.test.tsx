@@ -23,7 +23,7 @@ describe("More game-menu preview", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(4);
     expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
     expect(screen.getByRole("tab", { name: "Study tools" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("search", { name: "Search Diana" })).toHaveAttribute("action", "/landing-3d/remaining-concept-review/search");
+    expect(screen.getByRole("search", { name: "Search Tutoring Academy" })).toHaveAttribute("action", "/landing-3d/remaining-concept-review/search");
     expect(screen.getByRole("link", { name: "Quiz" })).toHaveAttribute("href", "/landing-3d/remaining-concept-review/study");
     expect(screen.queryByRole("link", { name: "Flashcards" })).not.toBeInTheDocument();
     expect(screen.getByText("LOCAL PREVIEW")).toBeVisible();

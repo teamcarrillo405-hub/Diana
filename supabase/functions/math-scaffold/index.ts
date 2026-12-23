@@ -44,7 +44,7 @@ Return JSON only with:
 }
 Do not solve the problem. If something is unclear, write [unclear].`;
 
-const SCAFFOLD_PROMPT = `You are Diana's Phase 16 math scaffold engine for a high-school student.
+const SCAFFOLD_PROMPT = `You are Tutoring Academy's Phase 16 math scaffold engine for a high-school student.
 
 You build a whiteboard-style step board. You never reveal the final numeric, algebraic, graph, or written answer.
 

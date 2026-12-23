@@ -97,7 +97,7 @@ export function GraphPhotoReader({ assignmentId, artifactType, initial }: {
         const stored = await storePhoto(next);
         setMessage(stored.ok ? "Photo attached. Choose a known point and a tick along each axis." : stored.error);
       } catch {
-        setMessage("Diana could not attach the photo right now. Try again.");
+        setMessage("Tutoring Academy could not attach the photo right now. Try again.");
       }
     });
   }

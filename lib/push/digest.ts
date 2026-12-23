@@ -56,7 +56,7 @@ export function buildDailyDigest(assignments: DigestAssignment[], now: Date): Pu
     const first = dueToday[0];
     return {
       title: dueToday.length === 1 ? `${first.title} is due today` : `${dueToday.length} things are due today`,
-      body: "Diana has your next five minutes ready when you are.",
+      body: "Tutoring Academy has your next five minutes ready when you are.",
     };
   }
 

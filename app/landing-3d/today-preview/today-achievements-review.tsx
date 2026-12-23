@@ -76,7 +76,7 @@ export function TodayAchievementsReview({ achievements, weeklyAward, onInspect, 
       <div className={styles.featuredArt}><DianaWeeklyTrophy earned={weeklyEarned} /></div>
       <div className={styles.featuredCopy}>
         <p className={styles.category}>This week&apos;s award <span>{weeklyAward.weekLabel}</span></p>
-        <h3>The Diana Award</h3>
+        <h3>The Tutoring Academy Award</h3>
         <p className={styles.requirement}>{weeklyAward.state === "no-goal" ? "Your weekly award begins with a plan." : "Complete your weekly assignment goal."}</p>
         {weeklyAward.state === "unavailable" ? <p className={styles.weeklyStatus}>Weekly progress unavailable</p> : weeklyAward.state === "no-goal" ? <p className={styles.weeklyStatus}>No assignments planned this week</p> : weeklyEarned ? <p className={styles.weeklyEarned}>Award earned <span>{weeklyAward.target} assignments complete</span></p> : <div className={styles.weeklyProgress}>
           <p><strong>{weeklyProgress}<span> / {weeklyAward.target}</span></strong><span>assignments complete</span></p>

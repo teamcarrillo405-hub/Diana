@@ -360,7 +360,7 @@ describe("delivery actions validation", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "The Diana PDF contains a canonical summary and attached machine-readable artifact, but not the original CAD or media source file. Open Canvas and attach the source file there.",
+      error: "The Tutoring Academy PDF contains a canonical summary and attached machine-readable artifact, but not the original CAD or media source file. Open Canvas and attach the source file there.",
     });
     expect(mocks.claimSubmissionReceipt).not.toHaveBeenCalled();
     expect(mocks.submitCanvasFile).not.toHaveBeenCalled();
@@ -724,7 +724,7 @@ describe("delivery actions validation", () => {
         detail: input.detail,
       };
     });
-    const bindingMessage = "The provider file was created, but Diana could not bind it to this receipt.";
+    const bindingMessage = "The provider file was created, but Tutoring Academy could not bind it to this receipt.";
     const forward = provider === "canvas" ? mocks.submitCanvasFile : mocks.submitGoogleClassroomFile;
     forward.mockImplementation(async (input) => {
       try {

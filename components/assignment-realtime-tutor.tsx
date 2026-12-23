@@ -44,24 +44,24 @@ function realtimeFailureMessage(error: unknown): string {
   }
   const message = error instanceof Error ? error.message : "";
   if (message === "realtime_model_unavailable") {
-    return "Voice Diana is not enabled for this OpenAI project yet. Type your message while this is connected.";
+    return "Voice tutor is not enabled for this OpenAI project yet. Type your message while this is connected.";
   }
   if (message === "realtime_rate_limited") {
-    return "Voice Diana is busy right now. Wait a moment, then retry.";
+    return "Voice tutor is busy right now. Wait a moment, then retry.";
   }
   if (message === "realtime_provider_unavailable") {
-    return "Voice Diana is temporarily unavailable. Your typed chat is still ready.";
+    return "Voice tutor is temporarily unavailable. Your typed chat is still ready.";
   }
   if (message === "realtime_offer_rejected") {
-    return "Voice Diana could not finish the live connection. Retry once, or use dictation instead.";
+    return "Voice tutor could not finish the live connection. Retry once, or use dictation instead.";
   }
   if (message === "microphone_permission_pending") {
     return "Microphone permission is still waiting. Choose Allow in your browser, then retry.";
   }
-  if (message.startsWith("Voice Diana") || message.startsWith("Sign in") || message.startsWith("Assignment not found")) {
+  if (message.startsWith("Voice tutor") || message.startsWith("Sign in") || message.startsWith("Assignment not found")) {
     return message;
   }
-  return "Live voice could not reach Diana right now. Retry once, or keep working in typed chat.";
+  return "Live voice could not reach Tutoring Academy right now. Retry once, or keep working in typed chat.";
 }
 
 function iceGatheringComplete(connection: RTCPeerConnection): Promise<void> {
@@ -100,11 +100,11 @@ function orbPhase(phase: AssignmentRealtimePhase): TodayVoicePhase {
 }
 
 function orbStatusLabel(phase: AssignmentRealtimePhase): string {
-  if (phase === "listening") return "Diana is listening";
-  if (phase === "thinking") return "Diana is thinking";
-  if (phase === "speaking") return "Diana is speaking";
-  if (phase === "reconnecting") return "Diana is reconnecting";
-  return "Diana is connecting";
+  if (phase === "listening") return "Your tutor is listening";
+  if (phase === "thinking") return "Your tutor is thinking";
+  if (phase === "speaking") return "Your tutor is speaking";
+  if (phase === "reconnecting") return "Tutoring Academy is reconnecting";
+  return "Tutoring Academy is connecting";
 }
 
 export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = assignmentId, compact = false }: Props) {
@@ -139,7 +139,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = ass
     if (!callId || event.name !== "answer_complex_homework" || handledToolCallsRef.current.has(callId)) return;
     handledToolCallsRef.current.add(callId);
     setPhase("thinking");
-    setStatus("Diana is working through that question.");
+    setStatus("Your tutor is working through that question.");
 
     let question = "";
     let reason = "";
@@ -153,7 +153,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = ass
 
     let output: string;
     try {
-      if (!question) throw new Error("Diana did not receive the full question.");
+      if (!question) throw new Error("Tutoring Academy did not receive the full question.");
       const response = await fetch("/api/diana/assignment-realtime/reason", {
         method: "POST",
         headers: {
@@ -164,11 +164,11 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = ass
       });
       const payload = await response.json().catch(() => ({} as RealtimeReasonResponse));
       if (!response.ok || !payload.ok || !payload.answer) {
-        throw new Error(payload.error || "Diana could not complete the deeper explanation.");
+        throw new Error(payload.error || "Tutoring Academy could not complete the deeper explanation.");
       }
       output = JSON.stringify({ ok: true, answer: payload.answer });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Diana could not complete the deeper explanation.";
+      const message = error instanceof Error ? error.message : "Tutoring Academy could not complete the deeper explanation.";
       output = JSON.stringify({ ok: false, error: message });
     }
 
@@ -203,12 +203,12 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = ass
     }
     if (event.type === "response.created") {
       setPhase("thinking");
-      setStatus("Diana is thinking.");
+      setStatus("Your tutor is thinking.");
       return;
     }
     if (event.type === "response.output_audio.delta" || event.type === "response.audio.delta") {
       setPhase("speaking");
-      setStatus("Diana is speaking.");
+      setStatus("Your tutor is speaking.");
       return;
     }
     if (event.type === "response.done") {
@@ -238,7 +238,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = ass
     }
     if (!window.isSecureContext) {
       setPhase("retry");
-      setStatus("Live voice needs a secure app connection. Refresh Diana, then try again.");
+      setStatus("Live voice needs a secure app connection. Refresh Tutoring Academy, then try again.");
       return;
     }
 
@@ -350,7 +350,7 @@ export function AssignmentRealtimeTutor({ assignmentId, fields, sessionKey = ass
     <div className="sd-assignment-realtime-tutor" data-phase={phase} data-compact={compact || undefined}>
       <audio ref={audioRef} autoPlay />
       {orbVisible ? (
-        <section className="sd-assignment-live-voice-overlay" data-phase={phase} aria-label={`Diana Live, ${label}`}>
+        <section className="sd-assignment-live-voice-overlay" data-phase={phase} aria-label={`Live tutoring, ${label}`}>
           <div className="sd-assignment-live-voice-overlay-content">
             <div className="sd-assignment-live-voice-orb-stage">
               <TodayDianaOrb

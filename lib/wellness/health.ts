@@ -165,14 +165,14 @@ export function sleepRecoveryAdjustment(
     return {
       energyOverride: "low",
       show: true,
-      message: "Sleep looked light, so Diana will favor smaller tasks unless you choose a different energy.",
+      message: "Sleep looked light, so your tutor will favor smaller tasks unless you choose a different energy.",
     };
   }
   if (latest.sleep_quality === "ok") {
     return {
       energyOverride: null,
       show: true,
-      message: "Sleep was logged. Diana will keep the usual task mix and you can adjust energy anytime.",
+      message: "Sleep was logged. Tutoring Academy will keep the usual task mix and you can adjust energy anytime.",
     };
   }
   return { energyOverride: null, show: false, message: null };

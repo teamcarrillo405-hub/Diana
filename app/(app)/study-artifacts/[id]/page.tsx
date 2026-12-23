@@ -96,6 +96,6 @@ export default async function StudyArtifactDetailPage({
     <header className={styles.heading}><h1>{artifact.title}</h1></header>
     {artifact.type === "study_guide" ? <section className={`${styles.reading} reading-view`} aria-label="Study guide sections">{artifact.guide.map(section=><article key={section.heading}><h2>{section.heading}</h2><ul>{section.bullets.map(bullet=><li key={bullet}>{bullet}</li>)}</ul></article>)}</section> : <ArtifactFlashcards artifactId={row.id} cards={artifact.cards} savedCount={row.cards_saved_count ?? 0} />}
     <div className={styles.actions}><Link href={`/study?source=${row.source_type}:${row.source_id}`}>Create quiz from this source</Link><Link href={row.source_type === "assignment" ? `/assignments/${row.source_id}/workspace` : `/notes/${row.source_id}`}>Open source</Link></div>
-    <details className={styles.muted}><summary>How Diana helped</summary><p>{artifact.authorshipReceipt}</p></details>
+    <details className={styles.muted}><summary>How Tutoring Academy helped</summary><p>{artifact.authorshipReceipt}</p></details>
   </main></StudentShell>;
 }

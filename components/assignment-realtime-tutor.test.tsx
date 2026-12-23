@@ -123,12 +123,12 @@ describe("AssignmentRealtimeTutor", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Live voice" }));
 
-    expect(await screen.findByRole("region", { name: "Diana Live, Listening" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Live tutoring, Listening" })).toBeTruthy();
     expect(screen.getByTestId("live-voice-orb")).toHaveAttribute("data-phase", "listening");
 
     fireEvent.click(screen.getByRole("button", { name: "End live voice" }));
 
-    await waitFor(() => expect(screen.queryByRole("region", { name: /Diana Live/iu })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("region", { name: /Live tutoring/iu })).toBeNull());
   });
 
   it("releases the microphone when the active problem changes", async () => {
@@ -188,7 +188,7 @@ describe("AssignmentRealtimeTutor", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
       ok: false,
       code: "realtime_model_unavailable",
-      error: "Voice Diana is not enabled for this OpenAI project yet.",
+      error: "Voice tutor is not enabled for this OpenAI project yet.",
     }), { status: 503, headers: { "Content-Type": "application/json" } })));
     render(<AssignmentRealtimeTutor assignmentId={assignmentId} fields={[{ label: "Problem", value: "2x = 10" }]} />);
 

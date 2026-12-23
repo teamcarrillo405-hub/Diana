@@ -182,7 +182,7 @@ export function TodayLiveVoice() {
       headers: { "Content-Type": "application/json", "x-idempotency-key": call.callId },
       body: JSON.stringify({ callId: call.callId, name: call.name, arguments: overrideArguments ?? call.arguments }),
     });
-    const result = await response.json().catch(() => ({ ok: false, message: "Diana could not complete that request." })) as TodayVoiceToolResult;
+    const result = await response.json().catch(() => ({ ok: false, message: "Tutoring Academy could not complete that request." })) as TodayVoiceToolResult;
     if (call.name === "get_weather" && !result.ok && (result as TodayVoiceToolResult & { needsLocation?: boolean }).needsLocation) {
       setPendingLocation(call);
       setPhase("confirming");
@@ -296,7 +296,7 @@ export function TodayLiveVoice() {
         body: "{}",
       });
       const session = await sessionResponse.json().catch(() => ({})) as RealtimeStartResponse;
-      if (!sessionResponse.ok || !session.ok || !session.clientSecret || !session.model) throw new Error(session.error || "Diana Live could not start");
+      if (!sessionResponse.ok || !session.ok || !session.clientSecret || !session.model) throw new Error(session.error || "Live tutoring could not start");
 
       const connection = new RTCPeerConnection();
       connectionRef.current = connection;
@@ -312,7 +312,7 @@ export function TodayLiveVoice() {
         audioRef.current.srcObject = remoteStream;
         void audioRef.current.play().catch(() => {
           setPhase("retryable_error");
-          setStatus("Tap Retry to hear Diana");
+          setStatus("Tap Retry to hear your tutor");
         });
         const outputContext = new AudioContext();
         const outputAnalyser = outputContext.createAnalyser();
@@ -352,7 +352,7 @@ export function TodayLiveVoice() {
         headers: { Authorization: `Bearer ${session.clientSecret}`, "Content-Type": "application/sdp" },
         body: connection.localDescription?.sdp || offer.sdp || "",
       });
-      if (!answer.ok) throw new Error("Diana Live could not connect");
+      if (!answer.ok) throw new Error("Live tutoring could not connect");
       await connection.setRemoteDescription({ type: "answer", sdp: await answer.text() });
       setPhase("listening");
       setStatus("Listening");
@@ -361,7 +361,7 @@ export function TodayLiveVoice() {
       release();
       setPhase("retryable_error");
       setStatus(error instanceof DOMException && error.name === "NotAllowedError" ? "Microphone blocked" : "Retry");
-      addCaption("status", error instanceof Error ? error.message : "Diana Live could not start.");
+      addCaption("status", error instanceof Error ? error.message : "Live tutoring could not start.");
     }
   }, [addCaption, handleRealtimeEvent, release, startLevelMeter]);
 
@@ -376,7 +376,7 @@ export function TodayLiveVoice() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ callId: crypto.randomUUID(), name: "confirm_action", arguments: { token } }),
     });
-    const result = await response.json().catch(() => ({ ok: false, message: "Diana could not complete that action." })) as TodayVoiceToolResult;
+    const result = await response.json().catch(() => ({ ok: false, message: "Tutoring Academy could not complete that action." })) as TodayVoiceToolResult;
     showFeedback(result.ok ? "completed" : "error", result.message);
     sendEvent({
       type: "conversation.item.create",
@@ -471,14 +471,14 @@ export function TodayLiveVoice() {
   const label = todayVoicePhaseLabel(phase);
 
   return (
-    <section className="today-diana-live" data-phase={phase} aria-label="Diana Live">
+    <section className="today-diana-live" data-phase={phase} aria-label="Live tutoring">
       <audio ref={audioRef} autoPlay />
       <div className="today-orb-stage">
         <TodayDianaOrb phase={phase} inputLevel={inputLevel} outputLevel={outputLevel} />
         <button
           type="button"
           className="today-orb-control"
-          aria-label={active ? "Stop Diana Live" : phase === "retryable_error" ? "Retry Diana Live" : "Start Diana Live"}
+          aria-label={active ? "Stop Live tutoring" : phase === "retryable_error" ? "Retry Live tutoring" : "Start Live tutoring"}
           aria-pressed={active}
           disabled={busy && phase !== "thinking"}
           onClick={() => active ? stop() : void start(phase === "retryable_error")}
@@ -503,7 +503,7 @@ export function TodayLiveVoice() {
       ) : null}
       {pendingLocation ? (
         <div ref={confirmationRef} className="today-live-confirmation" role="dialog" aria-modal="true" aria-labelledby="today-location-title" onKeyDown={handleConfirmationKeys}>
-          <div><strong id="today-location-title">Use your approximate location?</strong><span>Diana rounds it before checking weather and does not save it.</span></div>
+          <div><strong id="today-location-title">Use your approximate location?</strong><span>Tutoring Academy rounds it before checking weather and does not save it.</span></div>
           <button type="button" onClick={allowLocation}><Check aria-hidden="true" /><span>Allow</span></button>
           <button type="button" aria-label="Use a city instead" onClick={cancelPendingRequest}><X aria-hidden="true" /></button>
         </div>

@@ -58,7 +58,7 @@ describe("LMS OAuth state", () => {
     expect(issued.state).not.toBe(issued.cookieVerifier);
   });
 
-  it("rejects a different authenticated Diana user", () => {
+  it("rejects a different authenticated Tutoring Academy user", () => {
     const issued = issueCanvas();
 
     expect(verifyLmsOAuthState({

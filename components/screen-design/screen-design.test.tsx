@@ -127,7 +127,7 @@ describe("ScreenDesign source primitives", () => {
       "href",
       "/assignments",
     );
-    expect(screen.getByRole("img", { name: "Diana" })).toHaveTextContent("Diana");
+    expect(screen.getByRole("img", { name: "Tutoring Academy" })).toHaveTextContent("Tutoring Academy");
   });
 });
 

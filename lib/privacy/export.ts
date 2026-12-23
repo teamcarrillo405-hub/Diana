@@ -170,7 +170,7 @@ export function buildPrivacyExportPdf({
   inventory: DataInventoryRow[];
 }): Uint8Array {
   const lines = [
-    `Diana data export: ${displayName || "Student"}`,
+    `Tutoring Academy data export: ${displayName || "Student"}`,
     "",
     "Data inventory",
     ...inventory.map((row) => `- ${row.label}: ${row.count}`),

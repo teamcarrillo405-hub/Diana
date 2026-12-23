@@ -5,7 +5,7 @@ import {
   resolveDianaHomeworkTrust,
 } from "./diana-trust-rules";
 
-describe("Diana Trust Rules", () => {
+describe("Tutoring Academy Trust Rules", () => {
   it("reads school tier from environment when no tier is passed", () => {
     const previous = process.env.DIANA_HOMEWORK_PRODUCT_TIER;
     process.env.DIANA_HOMEWORK_PRODUCT_TIER = "school_tier";
@@ -51,7 +51,7 @@ describe("Diana Trust Rules", () => {
 
     expect(assertDianaHomeworkAllowed(decision)).toEqual({
       ok: false,
-      error: "The student has not enabled Diana AI help.",
+      error: "The student has not enabled Tutoring Academy AI help.",
     });
   });
 });

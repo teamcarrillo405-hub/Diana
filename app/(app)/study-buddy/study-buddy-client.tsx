@@ -71,7 +71,7 @@ const BOUNDARY_RESPONSE: DianaResponse = {
   steps: [
     "Name the part you want to create first.",
     "Draft one rough sentence or setup line.",
-    "Ask Diana to check structure, evidence, or reasoning.",
+    "Ask your tutor to check structure, evidence, or reasoning.",
   ],
 };
 
@@ -80,14 +80,14 @@ const AVAILABLE_PROVIDER_STATE = resolveVisibleTutorProviderState({ availability
 const BOUNDARY_EVIDENCE = createTutorResponseEvidence({
   verificationLevel: "ai_guidance",
   confidence: 0.7,
-  limitations: ["This response applies Diana's student-ownership rule rather than checking subject content."],
+  limitations: ["This response applies Tutoring Academy's student-ownership rule rather than checking subject content."],
 });
 
 export function StudyBuddyClient({
   initialSource,
   initialQuestion,
   initialMode = "guide",
-  tutorName = "Coach Diana",
+  tutorName = "Your tutor",
   tutorStyle = "socratic",
   complexity = "balanced",
   classId,
@@ -172,7 +172,7 @@ export function StudyBuddyClient({
       if (!data.ok) {
         const providerState = parseVisibleTutorProviderState(data.providerState);
         setProviderNotice(providerState?.visible ? providerState : null);
-        setError(providerState?.visible ? null : data.error ?? "Diana study help is unavailable right now.");
+        setError(providerState?.visible ? null : data.error ?? "Tutoring Academy study help is unavailable right now.");
       } else {
         const evidence = parseTutorResponseEvidence(data.evidence);
         const providerState = parseVisibleTutorProviderState(data.providerState);

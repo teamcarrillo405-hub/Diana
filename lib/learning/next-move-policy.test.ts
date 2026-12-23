@@ -6,7 +6,7 @@ import {
 } from "./next-move-policy";
 
 describe("next move learning policy", () => {
-  it("turns Diana telemetry into an offline next-move experience", () => {
+  it("turns Tutoring Academy telemetry into an offline next-move experience", () => {
     const experience = buildNextMoveExperience(
       {
         eventName: "first_action",

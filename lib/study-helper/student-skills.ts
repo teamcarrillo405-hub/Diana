@@ -140,7 +140,7 @@ export function selectStudentStudySkill(input: StudentStudySelectionInput): Stud
   if (input.aiMode === "red") {
     return selection(
       STUDENT_STUDY_SKILLS.subject_tools,
-      "Diana opened the assignment's student-controlled tools for this workspace.",
+      "Your tutor opened the assignment's student-controlled tools for this workspace.",
       false,
       Boolean(requestedId),
     );
@@ -149,7 +149,7 @@ export function selectStudentStudySkill(input: StudentStudySelectionInput): Stud
   if (input.aiMode === "green" && (input.supportIntensity === "one_move" || input.supportIntensity === "recovery")) {
     return selection(
       STUDENT_STUDY_SKILLS.guided_help,
-      "Diana is keeping one clear move visible before adding more choices.",
+      "Tutoring Academy is keeping one clear move visible before adding more choices.",
       false,
       Boolean(requestedId),
     );
@@ -159,7 +159,7 @@ export function selectStudentStudySkill(input: StudentStudySelectionInput): Stud
     if (input.profile.subjectDomain === "mathematics") {
       return selection(
         STUDENT_STUDY_SKILLS.subject_tools,
-        "Your math work is already in progress, so Diana opened the problem tools and embedded review.",
+        "Your math work is already in progress, so your tutor opened the problem tools and embedded review.",
         false,
         Boolean(requestedId),
       );
@@ -194,13 +194,13 @@ export function selectStudentStudySkill(input: StudentStudySelectionInput): Stud
   }
 
   if (input.hasSourceMaterial && input.aiMode === "green") {
-    return selection(STUDENT_STUDY_SKILLS.study_guide, "Diana found enough source material to build a grounded study guide.", false, Boolean(requestedId));
+    return selection(STUDENT_STUDY_SKILLS.study_guide, "Your tutor found enough source material to build a grounded study guide.", false, Boolean(requestedId));
   }
 
   if (input.aiMode === "yellow") {
     return selection(
       STUDENT_STUDY_SKILLS.subject_tools,
-      "Diana kept the student-controlled workspace open for structured support.",
+      "Tutoring Academy kept the student-controlled workspace open for structured support.",
       false,
       Boolean(requestedId),
     );

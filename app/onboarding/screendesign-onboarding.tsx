@@ -247,7 +247,7 @@ export function ScreenDesignOnboarding({
           id="public-home-welcome"
           className="sd-source-onboarding sd-public-home-panel"
           data-onboarding-step="welcome"
-          aria-label="Diana welcome"
+          aria-label="Tutoring Academy welcome"
         >
           <WelcomeScreen
             asSection
@@ -260,7 +260,7 @@ export function ScreenDesignOnboarding({
           id="public-home-educational"
           className="sd-source-onboarding sd-public-home-panel"
           data-onboarding-step="educational"
-          aria-label="Diana educational overview"
+          aria-label="Tutoring Academy educational overview"
         >
           <EducationalScreen
             asSection
@@ -274,7 +274,7 @@ export function ScreenDesignOnboarding({
           id="public-home-challenge"
           className="sd-source-onboarding sd-public-home-panel"
           data-onboarding-step="challenge"
-          aria-label="Diana learning challenge"
+          aria-label="Tutoring Academy learning challenge"
         >
           <ChallengeScreen
             asSection
@@ -290,7 +290,7 @@ export function ScreenDesignOnboarding({
           id="public-home-schedule"
           className="sd-source-onboarding sd-public-home-panel"
           data-onboarding-step="schedule"
-          aria-label="Diana study schedule"
+          aria-label="Tutoring Academy study schedule"
         >
           <ScheduleScreen
             asSection
@@ -382,7 +382,7 @@ function DianaLogo({
     >
       <DianaWordmark
         tight
-        alt="DIANA logo"
+        alt="TUTORING ACADEMY logo"
         className={
           size === "hero"
             ? "sd-onboarding-logo sd-onboarding-logo-hero"

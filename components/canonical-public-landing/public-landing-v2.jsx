@@ -26,7 +26,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const navItems = [
   { href: "#how-it-works", label: "How It Works" },
-  { href: "#why-diana", label: "Why Diana" },
+  { href: "#why-diana", label: "Why Tutoring Academy" },
   { href: "#help-modes", label: "Help Modes" },
   { href: "#your-control", label: "Your Control" },
 ]
@@ -104,13 +104,13 @@ const helpModes = [
   },
   {
     id: "student-edition",
-    title: "Diana Student Edition 01",
+    title: "Tutoring Academy Student Edition 01",
     outcome: "Homework that fits your life",
     mediaType: "cover",
     src: "",
     poster: "",
     objectPosition: "center center",
-    alt: "Diana Student Edition 01 magazine cover featuring students and the headline Homework That Fits Your Life",
+    alt: "Tutoring Academy Student Edition 01 magazine cover featuring students and the headline Homework That Fits Your Life",
   },
 ]
 
@@ -135,7 +135,7 @@ const subjectCarousel = [...subjects, ...subjects]
 
 const ownershipScenes = [
   {
-    title: "Diana Guides",
+    title: "Tutoring Academy Guides",
     body: "Get a clear next step, based on the assignment in front of you.",
     image: "/assets/landing-10k/ownership/diana-guides.webp",
     alt: "A tutor points to a student's homework while they study together.",
@@ -795,7 +795,7 @@ function HelpModesPreview() {
                     <span className="dpl-help-magazine" role="img" aria-label={mode.alt}>
                       <span className="dpl-help-magazine-header">
                         <small>Student Edition 01</small>
-                        <strong>Diana</strong>
+                        <strong>Tutoring Academy</strong>
                       </span>
                       <span className="dpl-help-magazine-cast" aria-hidden="true">
                         <img src="/assets/help-fit/decode-the-ask.webp" alt="" />
@@ -867,8 +867,8 @@ export default function PublicLandingV2() {
     <div className="dpl-page">
       <header className={`dpl-header${headerHidden ? " is-hidden" : ""}`} aria-hidden={headerHidden}>
         <div className="dpl-shell dpl-header-inner">
-          <a className="dpl-brand" href="#top" onClick={closeMenu} aria-label="Diana home">
-            <img src="/screendesign/brand/diana-logo-tight-dark-wordmark.png" alt="Diana" />
+          <a className="dpl-brand" href="#top" onClick={closeMenu} aria-label="Tutoring Academy home">
+            <img src="/screendesign/brand/diana-logo-tight-dark-wordmark.png" alt="Tutoring Academy" />
           </a>
           <nav className="dpl-nav" aria-label="Primary navigation">
             {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
@@ -913,7 +913,7 @@ export default function PublicLandingV2() {
           <figure className="dpl-workspace-screen">
             <img
               src="/assets/homework/diana-workspace-source-analysis-today.png"
-              alt="Diana's source-analysis workspace with assignment steps, a Diana guidance prompt, a work area, and review controls visible together"
+              alt="Tutoring Academy's source-analysis workspace with assignment steps, a Tutoring Academy guidance prompt, a work area, and review controls visible together"
               loading="lazy"
               decoding="async"
             />
@@ -932,11 +932,11 @@ export default function PublicLandingV2() {
         <section id="why-diana" className="dpl-coach" data-landing-section="why_diana">
           <div className="dpl-shell dpl-coach-header">
             <h2>This Isn’t Just a ChatBot</h2>
-            <p>Diana keeps the assignment, your notes, and what is due in view. It guides the next move while your response stays yours.</p>
+            <p>Tutoring Academy keeps the assignment, your notes, and what is due in view. It guides the next move while your response stays yours.</p>
           </div>
           <div className="dpl-shell dpl-coach-stage">
             <div className="dpl-coach-image-wrap">
-              <img src="/assets/dashboard/diana-today-home-screen.png" alt="Diana Today dashboard with a next assignment, daily check-in, and assignment queue" />
+              <img src="/assets/dashboard/diana-today-home-screen.png" alt="Tutoring Academy Today dashboard with a next assignment, daily check-in, and assignment queue" />
               {coachHotspots.map((hotspot, index) => {
                 const active = activeHotspot === hotspot.id
 
@@ -963,7 +963,7 @@ export default function PublicLandingV2() {
             <div id="coach-mobile-hotspot-detail" className={`dpl-mobile-hotspot-detail ${activeCoachHotspot ? "is-visible" : ""}`} aria-live="polite">
               {activeCoachHotspot && <><span aria-hidden="true" /><div><strong>{activeCoachHotspot.label}</strong><p>{activeCoachHotspot.body}</p></div></>}
             </div>
-            <p className="dpl-coach-instruction">Select a point to see what Diana keeps in view.</p>
+            <p className="dpl-coach-instruction">Select a point to see what your tutor keeps in view.</p>
           </div>
         </section>
 
@@ -983,9 +983,9 @@ export default function PublicLandingV2() {
       <footer className="dpl-footer">
         <div className="dpl-shell dpl-footer-inner">
           <div className="dpl-footer-brand">
-            <img src="/screendesign/brand/diana-logo-tight.png" alt="Diana" />
+            <img src="/screendesign/brand/diana-logo-tight.png" alt="Tutoring Academy" />
             <p>Homework help that keeps the work yours.</p>
-            <p className="dpl-footer-copyright">&copy; 2026 Diana. All rights reserved.</p>
+            <p className="dpl-footer-copyright">&copy; 2026 Tutoring Academy. All rights reserved.</p>
           </div>
           <nav className="dpl-footer-links" aria-label="Legal and support">
             <a href={siteConfig.privacyUrl}>Privacy</a>

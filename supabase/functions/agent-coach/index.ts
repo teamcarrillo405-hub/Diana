@@ -20,7 +20,7 @@ import {
 import { composeSystemPrompt } from "../_shared/system-prompts.ts";
 import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 
-const COACH_PROMPT = `You are Diana, a calm study coach embedded in a
+const COACH_PROMPT = `You are Tutoring Academy’s AI tutor, a calm study coach embedded in a
 homework app for a high-school student. You are NOT a subject tutor here —
 you help the student navigate the app and think clearly, the same way a good
 in-person aide would.
@@ -102,7 +102,7 @@ Deno.serve(withStudentSecurity("agent-coach", async (req: Request) => {
       .slice(-6) as Array<{ role: "student" | "coach"; content: string }>;
 
     const transcript = recentHistory
-      .map((h) => `${h.role === "student" ? "Student" : "Diana"}: ${h.content}`)
+      .map((h) => `${h.role === "student" ? "Student" : "Tutor"}: ${h.content}`)
       .join("\n");
     const pageContext = typeof pageLabel === "string" && pageLabel
       ? `The student is currently on the "${pageLabel}" page.\n`

@@ -1,4 +1,35 @@
-.link { display:inline-flex; text-decoration:none; color:inherit; }
-.wordmark { display:inline-block; color:#17251e; font:800 italic clamp(38px,4vw,58px)/.95 var(--font-saira-condensed),Impact,sans-serif; text-transform:uppercase; letter-spacing:.025em; transform:skew(-6deg); }
-.wordmark[data-light] { color:#fff8e8; }
-.wordmark[data-compact] { font-size:38px; }
+.link { display: inline-flex; text-decoration: none; color: inherit; }
+
+.wordmark {
+  display: inline-grid;
+  grid-template-columns: max-content;
+  place-items: center;
+  align-content: center;
+  gap: .12em;
+  color: #17251e;
+  font: 800 var(--academy-size, clamp(28px, 3.2vw, 40px))/.86 var(--font-saira-condensed), Impact, sans-serif;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: skewX(-10deg);
+  text-align: center;
+}
+.wordmark[data-light] { color: #fff8e8; }
+.wordmark[data-compact] { font-size: var(--academy-size, 28px); }
+.academy {
+  width: 100%;
+  display: flex;
+  gap: .36em;
+  align-items: center;
+  font: 800 .49em/1 var(--font-barlow), var(--font-saira-condensed), sans-serif;
+  letter-spacing: .19em;
+}
+.academy::before, .academy::after {
+  content: "";
+  flex: 1;
+  height: .14em;
+  background: currentColor;
+  opacity: .85;
+}
+.academy::after { margin-left: -.19em; }
+:global(.dyslexia-font) .wordmark { transform: none; font-size: calc(var(--academy-size, 30px) * .62); }

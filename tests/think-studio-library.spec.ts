@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { openQaSession } from "./helpers/qa";
 
-test("Think Studio prioritizes the library before Diana's note help", async ({ page }) => {
+test("Think Studio prioritizes the library before Tutoring Academy's note help", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openQaSession(page, { variant: "grayson" });
   await page.goto("/notes", { waitUntil: "networkidle" });

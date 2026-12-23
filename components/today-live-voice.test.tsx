@@ -28,9 +28,9 @@ describe("TodayLiveVoice", () => {
     });
 
     render(<TodayLiveVoice />);
-    fireEvent.click(screen.getByRole("button", { name: "Start Diana Live" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start Live tutoring" }));
 
-    expect(await screen.findByRole("button", { name: "Retry Diana Live" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Retry Live tutoring" })).toBeTruthy();
     expect(fetch).not.toHaveBeenCalled();
     expect(screen.getByTestId("today-orb").getAttribute("data-phase")).toBe("retryable_error");
   });
@@ -38,7 +38,7 @@ describe("TodayLiveVoice", () => {
   it("keeps the idle status visually minimal", () => {
     const { container } = render(<TodayLiveVoice />);
 
-    expect(screen.getByRole("region", { name: "Diana Live" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Live tutoring" })).toBeTruthy();
     expect(container.querySelector(".today-live-status")).toBeNull();
     expect(screen.queryByText("Ready")).toBeNull();
     expect(screen.queryByText("Captions will appear when the conversation begins.")).toBeNull();

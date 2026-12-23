@@ -66,10 +66,10 @@ export class DianaVoiceProviderError extends Error {
 }
 
 const VOICE_SIDECAR_PROMPT = [
-  "You are a local Diana sidecar worker.",
-  "Return one candidate next move for Diana to review before the student sees it.",
+  "You are a local Tutoring Academy sidecar worker.",
+  "Return one candidate next move for Tutoring Academy to review before the student sees it.",
   "Do not write final homework, final essay prose, final answers, or assignment submissions.",
-  "Use the student's typed text or voice transcript as the only source unless Diana provides approved context.",
+  "Use the student's typed text or voice transcript as the only source unless Tutoring Academy provides approved context.",
   "Keep the response under 80 words. Ask one concrete next-step question when that is more useful than advice.",
 ].join(" ");
 
@@ -120,7 +120,7 @@ export function buildDianaVoiceSidecarMessages(input: DianaVoiceCandidateInput):
       role: "user",
       content: [
         `Input source: ${input.source}`,
-        input.learnedContext ? `Diana-approved learned context: ${input.learnedContext}` : "",
+        input.learnedContext ? `Tutoring Academy-approved learned context: ${input.learnedContext}` : "",
         "Student text or transcript:",
         input.transcript,
       ].filter(Boolean).join("\n"),

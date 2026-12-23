@@ -1,3 +1,4 @@
+import { CampusWordmark } from "@/components/student-shell/campus-wordmark";
 import styles from "./preview-navigation.module.css";
 
 export const PREVIEW_NAVIGATION = [
@@ -13,8 +14,8 @@ export type PreviewDestination = typeof PREVIEW_NAVIGATION[number]["label"];
 /** One navigation contract across the connected, local student previews. */
 export function PreviewNavigation({ active, onLobby }: { active: PreviewDestination; onLobby?: () => void }) {
   return <header className={styles.navigation} data-preview-navigation>
-    <a className={styles.brand} href={PREVIEW_NAVIGATION[0].href} aria-label="Diana Lobby" onClick={onLobby ? event => { event.preventDefault(); onLobby(); } : undefined}>
-      <img src="/screendesign/brand/diana-logo-tight-no-shadow.png" alt="Diana" width="140" height="46" />
+    <a className={styles.brand} href={PREVIEW_NAVIGATION[0].href} aria-label="Tutoring Academy Lobby" onClick={onLobby ? event => { event.preventDefault(); onLobby(); } : undefined}>
+      <CampusWordmark compact />
     </a>
     <nav aria-label="Primary">
       {PREVIEW_NAVIGATION.map(item => <a key={item.label} href={item.href} aria-current={active === item.label ? "page" : undefined} onClick={item.label === "Lobby" && onLobby ? event => { event.preventDefault(); onLobby(); } : undefined}>{item.label}</a>)}

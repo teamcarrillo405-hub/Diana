@@ -78,7 +78,7 @@ function mockSignedInSupabase({
   return { from, insert: serviceInsert, service, serviceFrom };
 }
 
-describe("Diana voice candidate route", () => {
+describe("Tutoring Academy voice candidate route", () => {
   beforeEach(() => {
     safetyMocks.eligibility.mockResolvedValue({ ok: true, classId: null });
     safetyMocks.assistance.mockResolvedValue(null);
@@ -221,7 +221,7 @@ describe("Diana voice candidate route", () => {
     expect(response.status).toBe(503);
     expect(json).toEqual({
       ok: false,
-      error: "Diana candidate help is unavailable right now.",
+      error: "Tutoring Academy candidate help is unavailable right now.",
     });
     expect(markWorkerJobError).toHaveBeenCalledWith(expect.objectContaining({
       tenantId: "personal:student-1",
@@ -247,7 +247,7 @@ describe("Diana voice candidate route", () => {
     expect(response.status).toBe(429);
     expect(json).toMatchObject({
       ok: false,
-      error: "Diana candidate help is taking a short pause for this account.",
+      error: "Tutoring Academy candidate help is taking a short pause for this account.",
       retryAt: expect.any(String),
     });
     expect(enqueueWorkerJob).toHaveBeenCalledWith(

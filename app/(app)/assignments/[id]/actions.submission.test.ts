@@ -162,7 +162,7 @@ describe("assignment provider submission actions", () => {
     }));
   });
 
-  it("hard-stops Google turn-in when no Diana file is supplied", async () => {
+  it("hard-stops Google turn-in when no Tutoring Academy file is supplied", async () => {
     const query = assignmentQuery({
       id: "11111111-1111-4111-8111-111111111111",
       class_id: "22222222-2222-4222-8222-222222222222",
@@ -184,7 +184,7 @@ describe("assignment provider submission actions", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Attach a finished Diana file before submitting to Google Classroom.",
+      error: "Attach a finished Tutoring Academy file before submitting to Google Classroom.",
     });
     expect(mocks.getValidGoogleToken).not.toHaveBeenCalled();
     expect(mocks.claimSubmissionReceipt).not.toHaveBeenCalled();
@@ -382,7 +382,7 @@ describe("assignment provider submission actions", () => {
     mocks.inspectGoogleClassroomSubmission.mockResolvedValue(inspection);
     mocks.resolveProviderSubmissionStatus.mockReturnValue({
       status: "not_accepted",
-      detail: "Google Classroom does not show a submission Diana can confirm.",
+      detail: "Google Classroom does not show a submission Tutoring Academy can confirm.",
       providerReceiptId: null,
       providerResponse: {
         provider_state: null,
@@ -393,7 +393,7 @@ describe("assignment provider submission actions", () => {
       receiptId: "receipt-1",
       status: "not_accepted",
       transitioned: true,
-      detail: "Google Classroom does not show a submission Diana can confirm.",
+      detail: "Google Classroom does not show a submission Tutoring Academy can confirm.",
     });
 
     const result = await checkConnectedProviderSubmissionStatus({

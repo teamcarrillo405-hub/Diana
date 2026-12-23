@@ -57,9 +57,9 @@ export function ConfirmForm(props: Props) {
       try {
         const result = await work();
         if (result.ok) router.refresh();
-        else setError(result.error ?? "Diana couldn’t save this change. Try again.");
+        else setError(result.error ?? "Tutoring Academy couldn’t save this change. Try again.");
       } catch {
-        setError("Diana couldn’t confirm this change. Try again.");
+        setError("Tutoring Academy couldn’t confirm this change. Try again.");
       } finally {
         action.current = null;
       }

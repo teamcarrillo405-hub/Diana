@@ -137,7 +137,7 @@ async function performProviderSideEffect(
       });
     }
     throw new ProviderSubmissionError(
-      `${failureMessage}. Diana could not confirm whether the provider received it.`,
+      `${failureMessage}. Tutoring Academy could not confirm whether the provider received it.`,
       "ambiguous",
       { cause: error, providerArtifactRisk: risk.onAmbiguous },
     );
@@ -168,7 +168,7 @@ async function parseProviderSideEffectJson<T>(
     return await response.json() as T;
   } catch (error) {
     throw new ProviderSubmissionError(
-      `${failureMessage}. Diana could not confirm the provider response.`,
+      `${failureMessage}. Tutoring Academy could not confirm the provider response.`,
       "ambiguous",
       { cause: error, providerArtifactRisk },
     );
@@ -445,7 +445,7 @@ async function recordPreparedProviderArtifact(
     await recorder(artifact);
   } catch (error) {
     throw new ProviderSubmissionError(
-      "The provider file was created, but Diana could not bind it to this receipt. Confirmation is pending and Diana will not create another file until reconciliation finishes.",
+      "The provider file was created, but Tutoring Academy could not bind it to this receipt. Confirmation is pending and Tutoring Academy will not create another file until reconciliation finishes.",
       "ambiguous",
       {
         cause: error,
@@ -841,7 +841,7 @@ export function resolveProviderSubmissionStatus(
   ) {
     return {
       status: "confirmation_pending",
-      detail: "Google Classroom shows this work as returned, not turned in. Diana will not send the file again.",
+      detail: "Google Classroom shows this work as returned, not turned in. Tutoring Academy will not send the file again.",
       providerReceiptId: inspection.providerSubmissionId,
       providerResponse,
     };
@@ -895,7 +895,7 @@ export async function claimSubmissionReceipt(client: SubmissionRpcClient, input:
   });
   if (error) throw new Error(error.message);
   const claim = parseClaim(data);
-  if (!claim) throw new Error("Diana could not prepare a submission receipt.");
+  if (!claim) throw new Error("Tutoring Academy could not prepare a submission receipt.");
   return claim;
 }
 
@@ -1019,7 +1019,7 @@ export async function reconcileSubmissionReceipt(client: SubmissionRpcClient, in
       ...input,
       status: "confirmation_pending",
       providerReceiptId: null,
-      detail: "The provider may still contain a file from this attempt. Diana will keep confirmation pending until that exact file is proven absent or deleted.",
+      detail: "The provider may still contain a file from this attempt. Tutoring Academy will keep confirmation pending until that exact file is proven absent or deleted.",
       providerResponse: {
         ...(input.providerResponse ?? {}),
         diana_provider_artifact_release_verified: false,
@@ -1036,6 +1036,6 @@ export async function reconcileSubmissionReceipt(client: SubmissionRpcClient, in
   });
   if (error) throw new Error(error.message);
   const reconciliation = parseReconciliation(data);
-  if (!reconciliation) throw new Error("Diana could not confirm the submission receipt.");
+  if (!reconciliation) throw new Error("Tutoring Academy could not confirm the submission receipt.");
   return reconciliation;
 }

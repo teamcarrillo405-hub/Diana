@@ -52,7 +52,7 @@ describe("VoiceCommandSurface", () => {
         raw: "Ask Mr. Chen about the chemistry lab diagram.",
         captureMode: "voice",
       });
-      expect(screen.getByText("Saved as a general note. Diana will suggest a class when the words make it clear.")).toBeInTheDocument();
+      expect(screen.getByText("Saved as a general note. Tutoring Academy will suggest a class when the words make it clear.")).toBeInTheDocument();
     });
   });
 

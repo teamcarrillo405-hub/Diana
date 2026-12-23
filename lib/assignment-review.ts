@@ -62,7 +62,7 @@ function fallbackAssignmentReview(template: AssignmentReviewTemplate): Assignmen
             : "Name the next thing you will hand in or complete.";
 
   return {
-    title: "Diana review",
+    title: "Tutor review",
     strength: "You have started with your own work.",
     improvement: "The next useful improvement is to make the connection to the assignment clearer.",
     nextMove,

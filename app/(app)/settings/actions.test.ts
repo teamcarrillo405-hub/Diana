@@ -93,7 +93,7 @@ describe("saveProfileCenter", () => {
       consent_ai: true,
     })).resolves.toEqual({
       ok: false,
-      message: "Diana accounts are not available for students under 13.",
+      message: "Tutoring Academy accounts are not available for students under 13.",
     });
     expect(mocks.update).not.toHaveBeenCalled();
   });

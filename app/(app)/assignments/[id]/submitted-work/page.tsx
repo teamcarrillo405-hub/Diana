@@ -30,7 +30,7 @@ export default async function SubmittedWorkPage({ params, searchParams }: { para
   if (!work) notFound();
 
   const { assignment, provider, copy } = work;
-  const title = copy?.source === "school" ? "Copy sent to school" : copy ? "Diana’s saved copy" : "Saved copy";
+  const title = copy?.source === "school" ? "Copy sent to school" : copy ? "Tutoring Academy’s saved copy" : "Saved copy";
   const schoolUrl = submissionWebLink(assignment.externalUrl) ?? submissionWebLink(assignment.submissionUrl);
   const submittedTime = formatHandInTime(assignment.submittedAt, profile?.timezone);
   const file = copy?.kind === "file" ? copy : null;
@@ -52,7 +52,7 @@ export default async function SubmittedWorkPage({ params, searchParams }: { para
         <header className={styles.title}>
           <p className={styles.eyebrow}>Submitted work</p>
           <h1>{assignment.title}</h1>
-          <p className={styles.submittedMeta}>{assignment.className} · {provider ? `Confirmed by ${provider}` : "Recorded in Diana"}
+          <p className={styles.submittedMeta}>{assignment.className} · {provider ? `Confirmed by ${provider}` : "Recorded in Tutoring Academy"}
             {assignment.submittedAt && submittedTime ? <> · <time dateTime={assignment.submittedAt}>{submittedTime}</time></> : null}
           </p>
         </header>
@@ -72,10 +72,10 @@ export default async function SubmittedWorkPage({ params, searchParams }: { para
               </div>
             ) : null}
           </header>
-          {copy?.source === "diana" ? <p className={styles.savedCopyNote}>Diana saved this copy before you recorded the hand-in.</p> : null}
+          {copy?.source === "diana" ? <p className={styles.savedCopyNote}>Tutoring Academy saved this copy before you recorded the hand-in.</p> : null}
           {pdf && fileUrl ? <SubmittedPdfPreview key={fileUrl} url={fileUrl} /> : null}
           {copy?.kind === "text" ? <pre className={styles.submittedText}>{copy.text}</pre> : null}
-          {!copy ? <p className={styles.savedCopyNote}>{work.copyUnavailable ? "Diana couldn’t open the saved copy for this hand-in." : "Diana has no saved copy for this hand-in."}</p> : null}
+          {!copy ? <p className={styles.savedCopyNote}>{work.copyUnavailable ? "Tutoring Academy couldn’t open the saved copy for this hand-in." : "Tutoring Academy has no saved copy for this hand-in."}</p> : null}
         </section>
       </main>
     </StudentShell>

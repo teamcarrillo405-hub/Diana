@@ -177,7 +177,7 @@ describe("submitted work archive", () => {
     expect(await loadSubmittedWork({ supabase, ownerId, assignmentId })).toMatchObject({ provider: "Canvas", copy: null });
   });
 
-  it("labels only the matching PDF already prepared at manual hand-in as Diana's copy", async () => {
+  it("labels only the matching PDF already prepared at manual hand-in as Tutoring Academy's copy", async () => {
     const { supabase } = setup({
       files: [
         { ...artifact, id: otherFileId, created_at: "2026-11-16T04:00:00.000Z" },

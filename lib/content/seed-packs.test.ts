@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DIANA_SEED_CONTENT_PACKS, seedContentReadiness } from "./seed-packs";
 
-describe("Diana seed content packs", () => {
+describe("Tutoring Academy seed content packs", () => {
   it("covers the core high school and AP launch subjects", () => {
     const readiness = seedContentReadiness();
     expect(readiness.ready).toBe(true);

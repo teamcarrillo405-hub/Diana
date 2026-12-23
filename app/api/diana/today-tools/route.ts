@@ -189,10 +189,10 @@ async function issueConfirmation(ownerId: string, action: ConfirmationPayload["a
   const expiresAt = Date.now() + 5 * 60_000;
   const token = signPayload({ ownerId, action, args, nonce: crypto.randomUUID(), exp: expiresAt });
   if (action === "open_destination") {
-    return { token, action, title: "Open this page?", detail: `Diana will open ${clippedString(args.destination, 40).replaceAll("_", " ")}.`, expiresAt };
+    return { token, action, title: "Open this page?", detail: `Tutoring Academy will open ${clippedString(args.destination, 40).replaceAll("_", " ")}.`, expiresAt };
   }
   if (action === "start_focus_session") {
-    return { token, action, title: "Start focus?", detail: "Diana will start a 30 minute focus session for your Next Move.", expiresAt };
+    return { token, action, title: "Start focus?", detail: "Tutoring Academy will start a 30 minute focus session for your Next Move.", expiresAt };
   }
   return { token, action, title: "Save this capture?", detail: clippedString(args.text, 160), expiresAt };
 }
@@ -251,7 +251,7 @@ async function executeConfirmedAction(ownerId: string, payload: ConfirmationPayl
 export async function POST(request: Request) {
   const parsed = RequestInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !isTodayVoiceToolName(parsed.data.name)) {
-    return NextResponse.json({ ok: false, message: "Diana could not understand that request." }, { status: 400 });
+    return NextResponse.json({ ok: false, message: "Tutoring Academy could not understand that request." }, { status: 400 });
   }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -262,7 +262,7 @@ export async function POST(request: Request) {
     if (name === "confirm_action") {
       const token = clippedString(args.token, 5000);
       const payload = readPayload(token, user.id);
-      if (!payload) return NextResponse.json({ ok: false, message: "That confirmation expired. Ask Diana to prepare it again." }, { status: 409 });
+      if (!payload) return NextResponse.json({ ok: false, message: "That confirmation expired. Ask your tutor to prepare it again." }, { status: 409 });
       return NextResponse.json(await executeConfirmedAction(user.id, payload));
     }
     if (ACTIONS.has(name)) {
@@ -294,7 +294,7 @@ export async function POST(request: Request) {
       const assignmentId = await authorizeTodayAcademicScope(supabase, user.id, args);
       const question = clippedString(args.question, 1200);
       const accounting = createAiServiceClient();
-      if (!accounting) return NextResponse.json({ ok: false, message: "Diana's reasoning service is unavailable right now." }, { status: 503 });
+      if (!accounting) return NextResponse.json({ ok: false, message: "Tutoring Academy's reasoning service is unavailable right now." }, { status: 503 });
       const messages = [
         { role: 'system' as const, content: "Answer clearly for a high-school student. Use short sections, explain assumptions, and do not pretend uncertain facts are current." },
         { role: 'user' as const, content: question },
@@ -315,10 +315,10 @@ export async function POST(request: Request) {
       return NextResponse.json(result.ok ? { ok: true, message: result.value } : { ok: false, message: result.error },
         { headers: { 'Cache-Control': 'no-store' } });
     }
-    return NextResponse.json({ ok: false, message: "That Diana tool is not available." }, { status: 400 });
+    return NextResponse.json({ ok: false, message: "That Tutoring Academy tool is not available." }, { status: 400 });
   } catch (error) {
     if (error instanceof TodayAssistanceError) return NextResponse.json({ ok: false, message: error.message }, { status: error.status });
-    return NextResponse.json({ ok: false, message: "Diana could not complete that request. Try again." }, { status: 503 });
+    return NextResponse.json({ ok: false, message: "Tutoring Academy could not complete that request. Try again." }, { status: 503 });
   }
 }
 

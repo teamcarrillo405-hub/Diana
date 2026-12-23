@@ -21,12 +21,12 @@ describe("SmartLoading", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Getting your notes ready");
     expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
     expect(screen.getByRole("status")).toHaveAttribute("aria-atomic", "true");
-    expect(screen.getByRole("img", { name: "Diana" })).toHaveTextContent("Diana");
+    expect(screen.getByRole("img", { name: "Tutoring Academy" })).toHaveTextContent("Tutoring Academy");
   });
 
   it("uses one wordmark and one route-safe message", () => {
     render(<SmartLoading label="Getting your next view ready" />);
-    expect(screen.getAllByRole("img", { name: "Diana" })).toHaveLength(1);
+    expect(screen.getAllByRole("img", { name: "Tutoring Academy" })).toHaveLength(1);
     expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Getting your next view ready");
   });

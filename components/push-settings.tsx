@@ -78,7 +78,7 @@ export function PushSettings() {
       </h2>
       <p className="text-sm text-muted">
         At most one notification a day, and only when a test is coming or something is due. Works
-        even when Diana is closed. No streaks, no nagging.
+        even when your tutor is closed. No streaks, no nagging.
       </p>
       {state === "blocked" ? (
         <p className="text-xs text-muted">

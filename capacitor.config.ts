@@ -16,7 +16,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "com.teamcarrillo.diana",
-  appName: "Diana",
+  appName: "Tutoring Academy",
   webDir: "native-shell",
   server: {
     url: "https://diana-teamcarrillo405-hubs-projects.vercel.app",

@@ -119,7 +119,7 @@ export function learningPolicyDecision({
     return {
       allowedMode: "observe_only",
       canChangeStudentUi: false,
-      reason: "Protected Diana surfaces can collect evidence but cannot be optimized by learning plugins.",
+      reason: "Protected Tutoring Academy surfaces can collect evidence but cannot be optimized by learning plugins.",
     };
   }
 

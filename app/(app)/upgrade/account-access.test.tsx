@@ -6,7 +6,7 @@ vi.mock("@/components/screen-design/student-desktop-nav", () => ({ StudentDeskto
 import { AccountAccess } from "./account-access";
 afterEach(cleanup);
 
-describe("authenticated Diana access", () => {
+describe("authenticated Tutoring Academy access", () => {
   it("only offers checkout when a configured billing destination exists", () => {
     render(<AccountAccess billingEnabled />);
     expect(screen.getByRole("link",{name:"Continue to secure checkout"})).toHaveAttribute("href","/api/billing/checkout");

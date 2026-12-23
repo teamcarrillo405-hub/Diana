@@ -52,7 +52,7 @@ vi.mock("@/components/assignment-plan-panel", () => ({ AssignmentPlanPanel: () =
 vi.mock("@/components/assignment-review-panel", () => ({
   AssignmentReviewPanel: (props: Record<string, unknown>) => {
     mocks.reviewPanelProps(props);
-    return <aside aria-label="Ask Diana" id="ask-diana" tabIndex={-1} />;
+    return <aside aria-label="Ask your tutor" id="ask-diana" tabIndex={-1} />;
   },
 }));
 vi.mock("@/components/screen-design/student-bottom-nav", () => ({ StudentBottomNav: () => null }));
@@ -120,7 +120,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.getByRole("link", { name: "Class materials" })).toHaveAttribute("href", `/classes/${classId}?materials=1&work=${assignmentId}`);
     const paper = screen.getByRole("textbox", { name: "Your draft" });
     expect(paper).toHaveValue("Existing draft");
-    expect(paper.compareDocumentPosition(screen.getByRole("complementary", { name: "Ask Diana" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(paper.compareDocumentPosition(screen.getByRole("complementary", { name: "Ask your tutor" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.change(paper, { target: { value: "Updated draft" } });
     fireEvent.click(screen.getByRole("button", { name: "Review submission" }));
@@ -176,7 +176,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(mocks.prepareAssignmentReview).not.toHaveBeenCalled();
   });
 
-  it("uses the Algebra shell and the persistent Diana thread for a writing unit", () => {
+  it("uses the Algebra shell and the persistent Tutoring Academy thread for a writing unit", () => {
     render(<AssignmentWorkspace {...baseProps} initialProblems={[{
       id: "99999999-9999-4999-8999-999999999999",
       problemNumber: 1,
@@ -211,7 +211,7 @@ describe("AssignmentWorkspace reliability", () => {
   it("keeps method, optional plan, and study controls out from below work", () => {
     render(<AssignmentWorkspace {...baseProps} />);
 
-    expect(screen.queryByText("Diana picked this format")).toBeNull();
+    expect(screen.queryByText("Tutoring Academy picked this format")).toBeNull();
     expect(screen.queryByText("Optional plan")).toBeNull();
     expect(screen.queryByText("Study this assignment")).toBeNull();
     expect(screen.queryByText("Change work format")).toBeNull();
@@ -280,7 +280,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(details?.hasAttribute("open")).toBe(false);
     details?.setAttribute("open", "");
     expect(screen.getByRole("link", { name: "Open source: Algebra worksheet" })).toHaveAttribute("href", `/api/materials/source?assignmentId=${assignmentId}&sourceId=66666666-6666-4666-8666-666666666666`);
-    expect(screen.queryByText("Diana picked this format")).toBeNull();
+    expect(screen.queryByText("Tutoring Academy picked this format")).toBeNull();
     expect(screen.queryByText("Study this assignment")).toBeNull();
   });
 
@@ -658,7 +658,7 @@ describe("AssignmentWorkspace reliability", () => {
     expect(screen.getByLabelText("Assignment problems").textContent).toContain("Done");
     fireEvent.change(screen.getByLabelText("Show your work"), { target: { value: "x = 5, checked" } });
     expect(screen.getByLabelText("Assignment problems").textContent).toContain("Current");
-    expect(screen.getByRole("button", { name: "Review with Diana" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Review with your tutor" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Mark done" })).toBeNull();
   });
 

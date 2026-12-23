@@ -16,7 +16,7 @@ describe("landing page configuration", () => {
 
     const copy = cloneLandingPageConfig();
     copy.onboarding.hero.title = "Changed";
-    expect(DEFAULT_LANDING_PAGE_CONFIG.onboarding.hero.title).toBe("DIANA");
+    expect(DEFAULT_LANDING_PAGE_CONFIG.onboarding.hero.title).toBe("TUTORING ACADEMY");
   });
 
   it("falls back to the default for untrusted or incomplete publication data", () => {

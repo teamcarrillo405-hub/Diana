@@ -24,7 +24,7 @@ describe("Game lobby review boundaries", () => {
     expect(container.querySelector("[data-now-composition]")).toBeTruthy();
     expect(container.querySelector("[data-now-action]")).toBeTruthy();
     expect(container.querySelectorAll("[data-today-stage-deck] > section")).toHaveLength(6);
-    expect(screen.getByRole("button", { name: "Diana motion off" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Tutoring Academy motion off" }).hasAttribute("disabled")).toBe(true);
     rerender(<TodayDesignPreview motionReview />);
     expect(container.querySelector("[data-now-composition]")).toBeNull();
     expect(container.querySelector("[data-now-launch]")).toBeTruthy();
@@ -62,7 +62,7 @@ describe("Game lobby review boundaries", () => {
     badge.focus();
     fireEvent.click(badge);
     expect(screen.getByRole("dialog", { name: "Five Submitted" }).textContent).toContain("Confirm 5 assignment submissions.");
-    expect(screen.getByRole("region", { name: "This week's award" }).textContent).toContain("The Diana Award");
+    expect(screen.getByRole("region", { name: "This week's award" }).textContent).toContain("The Tutoring Academy Award");
     fireEvent.click(screen.getByRole("button", { name: "Close details" }));
     act(() => vi.advanceTimersByTime(20));
     expect(document.activeElement).toBe(badge);
@@ -86,12 +86,12 @@ describe("Game lobby review boundaries", () => {
     expect(screen.getByRole("progressbar", { name: "Weekly award progress" }).getAttribute("value")).toBe("5");
   });
 
-  it("uses the existing light wordmark only with the review header", () => {
+  it("uses the same accessible academy wordmark in both headers", () => {
     const { rerender } = render(<TodayDesignPreview motionReview />);
-    const wordmark = () => screen.getByRole("link", { name: "Diana Lobby" }).querySelector("img")!;
-    expect(wordmark().getAttribute("src")).toContain("diana-logo-tight-no-shadow.png");
+    const wordmark = () => screen.getByRole("link", { name: "Tutoring Academy Lobby" }).querySelector('[role="img"]')!;
+    expect(wordmark()).toHaveAttribute("aria-label", "Tutoring Academy");
     rerender(<TodayDesignPreview />);
-    expect(wordmark().getAttribute("src")).toContain("diana-logo-tight-no-shadow.png");
+    expect(wordmark()).toHaveAttribute("aria-label", "Tutoring Academy");
   });
 
   it("keeps the default preview on its original details flow", () => {
@@ -105,7 +105,7 @@ describe("Game lobby review boundaries", () => {
   it("hides review tools initially and closes their tray with Escape", () => {
     render(<TodayDesignPreview motionReview />);
     expect(screen.queryByRole("combobox", { name: "Preview scenario" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Loading Diana motion" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Loading Tutoring Academy motion" }).hasAttribute("disabled")).toBe(true);
     const toggle = screen.getByRole("button", { name: "Review controls" });
     fireEvent.click(toggle);
     expect(screen.getByRole("combobox", { name: "Preview scenario" })).toBeTruthy();

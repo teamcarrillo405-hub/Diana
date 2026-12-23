@@ -27,7 +27,7 @@ export function SourceDisconnectButton({ connectionId, calendarOnly = false }: {
         if (result.ok) {
           setRemoved(true);
           setConfirming(false);
-          setMessage("Connection removed. Imported data is still in Diana.");
+          setMessage("Connection removed. Imported data is still in Tutoring Academy.");
           router.refresh();
         } else {
           setMessage(result.message);
@@ -46,7 +46,7 @@ export function SourceDisconnectButton({ connectionId, calendarOnly = false }: {
       setMessage("");
     }}>Remove connection</button> : null}
     {confirming ? <span className={styles.confirmation} role="group" aria-label="Confirm Google connection removal">
-      <span>{calendarOnly ? "Google Calendar syncing will stop." : "Google Calendar and Google Classroom syncing will stop."} Imported events, classes, and assignments will stay in Diana. Google Account permissions stay unchanged.</span>
+      <span>{calendarOnly ? "Google Calendar syncing will stop." : "Google Calendar and Google Classroom syncing will stop."} Imported events, classes, and assignments will stay in Tutoring Academy. Google Account permissions stay unchanged.</span>
       <span className={styles.actions}>
         <button type="button" disabled={pending} onClick={() => { setConfirming(false); setMessage(""); trigger.current?.focus(); }}>Cancel</button>
         <button type="button" disabled={pending} onClick={remove}>{pending ? "Removing" : "Confirm removal"}</button>

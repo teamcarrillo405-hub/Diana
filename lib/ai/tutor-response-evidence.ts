@@ -107,7 +107,7 @@ export function createTutorResponseEvidence(
   }
 
   if (verificationLevel === "needs_more_information" && !escalationReason) {
-    escalationReason = "More source or problem information is required before Diana can verify this response.";
+    escalationReason = "More source or problem information is required before your tutor can verify this response.";
   }
 
   const normalizedLimitations = cleanList(limitations);

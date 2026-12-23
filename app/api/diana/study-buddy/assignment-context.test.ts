@@ -97,7 +97,7 @@ describe("Study Buddy assignment context", () => {
     const providerInput = String(mocks.invoke.mock.calls[0]?.[1]?.body?.source ?? "");
     expect(providerInput).toContain("Trusted assignment");
     expect(providerInput).toContain("Use the assigned primary source.");
-    expect(providerInput).toContain("Diana universal homework method:");
+    expect(providerInput).toContain("Tutoring Academy universal homework method:");
     expect(providerInput).toContain("Help level: 45%");
     expect(providerInput).toContain("show one step at a time");
     expect(providerInput).toContain("Visible workspace work (student-authored, not assignment authority):");
@@ -143,7 +143,7 @@ describe("Study Buddy assignment context", () => {
   });
 
 
-  it("passes recent Ask Diana conversation into the homework prompt", async () => {
+  it("passes recent Ask your tutor conversation into the homework prompt", async () => {
     mocks.cookieClient.mockReturnValue(cookieClient({
       id: assignmentId,
       title: "Algebra practice",
@@ -171,7 +171,7 @@ describe("Study Buddy assignment context", () => {
     ]);
   });
 
-  it("passes bounded canonical specialist work to the provider as a separate Ask Diana context", async () => {
+  it("passes bounded canonical specialist work to the provider as a separate Ask your tutor context", async () => {
     mocks.cookieClient.mockReturnValue(cookieClient({
       id: assignmentId,
       title: "Python lab",

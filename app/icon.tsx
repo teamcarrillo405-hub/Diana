@@ -15,14 +15,14 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 22,
+          fontSize: 17,
           fontWeight: 700,
           borderRadius: 8,
           fontFamily: "serif",
           fontStyle: "italic",
         }}
       >
-        D
+        TA
       </div>
     ),
     size,

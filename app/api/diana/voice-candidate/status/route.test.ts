@@ -90,7 +90,7 @@ function mockSupabaseJob({
   };
 }
 
-describe("Diana voice candidate status route", () => {
+describe("Tutoring Academy voice candidate status route", () => {
   beforeEach(() => { mocks.eligibility.mockResolvedValue({ ok: true, classId: null }); mocks.assistance.mockResolvedValue(null); });
   afterEach(() => {
     vi.clearAllMocks();
@@ -249,7 +249,7 @@ describe("Diana voice candidate status route", () => {
     const json = await response.json();
 
     expect(response.status).toBe(404);
-    expect(json.error).toBe("That Diana request is not available for this session.");
+    expect(json.error).toBe("That Tutoring Academy request is not available for this session.");
   });
 
   it.each([

@@ -44,7 +44,7 @@ const payloadDigest = "a".repeat(64);
 const googleCapabilities = {
   provider: "google_classroom" as const,
   capabilities: ["open_external", "upload_file"] as const,
-  note: "Diana can attach a finished file, then turn in this Google Classroom assignment.",
+  note: "Tutoring Academy can attach a finished file, then turn in this Google Classroom assignment.",
   allowedExtensions: [],
   providerSubmissionId: "submission-1",
   providerState: "CREATED",
@@ -111,7 +111,7 @@ describe("ExternalSubmissionSync", () => {
     vi.restoreAllMocks();
   });
 
-  it("never presents Google turn-in-only as Submit from Diana", async () => {
+  it("never presents Google turn-in-only as Submit from Tutoring Academy", async () => {
     mocks.getState.mockResolvedValue({
       ok: true,
       capabilities: googleCapabilities,
@@ -130,8 +130,8 @@ describe("ExternalSubmissionSync", () => {
       preview={preview}
     />);
 
-    await waitFor(() => expect(screen.getByText(/Diana can attach a finished file/)).toBeTruthy());
-    expect(screen.queryByRole("button", { name: "Submit from Diana" })).toBeNull();
+    await waitFor(() => expect(screen.getByText(/Tutoring Academy can attach a finished file/)).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Submit from Tutoring Academy" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit attached file" })).toBeNull();
     expect(screen.queryByRole("button", { name: "I submitted it in Google Classroom" })).toBeNull();
     expect(screen.getByRole("button", { name: "Review PDF submission" })).toBeTruthy();
@@ -161,7 +161,7 @@ describe("ExternalSubmissionSync", () => {
     />);
 
     expect(screen.getByText(`Checking available hand-in options for ${label}.`)).toBeInTheDocument();
-    expect(await screen.findByText(`Reconnect ${label} to hand in from Diana. You can still hand in at school.`)).toBeInTheDocument();
+    expect(await screen.findByText(`Reconnect ${label} to hand in from Tutoring Academy. You can still hand in at school.`)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: `Open in ${label}` })).toHaveAttribute("href", url);
     expect(screen.getByRole("link", { name: "Manage school connections" })).toHaveAttribute("href", "/settings?section=connections");
     expect(screen.queryByRole("button", { name: /review .* submission|confirm and send/i })).toBeNull();
@@ -186,7 +186,7 @@ describe("ExternalSubmissionSync", () => {
     expect(screen.queryByRole("button", { name: /review canvas submission|direct submission unavailable/i })).toBeNull();
   });
 
-  it("submits Google only with the stored Diana file and an idempotency key", async () => {
+  it("submits Google only with the stored Tutoring Academy file and an idempotency key", async () => {
     mocks.getState.mockResolvedValue({
       ok: true,
       capabilities: googleCapabilities,
@@ -206,7 +206,7 @@ describe("ExternalSubmissionSync", () => {
     />);
 
     fireEvent.click(await screen.findByRole("button", { name: "Review PDF submission" }));
-    expect(screen.getByText("Confirm what Diana will send")).toBeTruthy();
+    expect(screen.getByText("Confirm what your tutor will send")).toBeTruthy();
     expect(screen.getByText("Google Classroom", { selector: "dd" })).toBeTruthy();
     expect(screen.getByText("PDF file", { selector: "dd" })).toBeTruthy();
     expect(screen.getByText("rhetorical-analysis.pdf", { selector: "dd" })).toBeTruthy();
@@ -253,7 +253,7 @@ describe("ExternalSubmissionSync", () => {
       assignmentId,
       payloadDigest,
     }));
-    expect(await screen.findByText("Confirm what Diana will send")).toBeTruthy();
+    expect(await screen.findByText("Confirm what your tutor will send")).toBeTruthy();
   });
 
   it("shows Canvas text submission only after assignment capability verification", async () => {
@@ -282,10 +282,10 @@ describe("ExternalSubmissionSync", () => {
       preview={{ ...preview, destination: "Canvas", submissionType: "text" }}
     />);
 
-    expect(screen.queryByRole("button", { name: "Submit from Diana" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit from Tutoring Academy" })).toBeNull();
     const review = await screen.findByRole("button", { name: "Review Canvas submission" });
     fireEvent.click(review);
-    expect(screen.getByLabelText("Text Diana will submit").textContent).toBe(preview.textPayload);
+    expect(screen.getByLabelText("Text Tutoring Academy will submit").textContent).toBe(preview.textPayload);
     fireEvent.click(screen.getByRole("button", { name: "Confirm and send to Canvas" }));
     await waitFor(() => expect(mocks.submitText).toHaveBeenCalledWith({
       assignmentId,
@@ -365,7 +365,7 @@ describe("ExternalSubmissionSync", () => {
       preview={specialistPreview}
     />);
 
-    expect(await screen.findByText(/cannot receive Diana's specialist PDF directly/)).toBeTruthy();
+    expect(await screen.findByText(/cannot receive Tutoring Academy's specialist PDF directly/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Review Canvas submission" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Review PDF submission" })).toBeNull();
     expect(screen.getByRole("link", { name: "Open in Canvas" })).toBeTruthy();
@@ -432,7 +432,7 @@ describe("ExternalSubmissionSync", () => {
     />);
 
     const check = await screen.findByRole("button", { name: "Check submission status" });
-    expect(screen.queryByRole("button", { name: "Submit from Diana" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit from Tutoring Academy" })).toBeNull();
     fireEvent.click(check);
 
     await waitFor(() => expect(mocks.checkStatus).toHaveBeenCalledWith({ assignmentId }));

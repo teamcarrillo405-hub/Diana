@@ -17,7 +17,7 @@ import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 
 const MODES = new Set(["vocabulary", "conjugation", "reading", "speaking", "writing", "culture"]);
 
-const LANGUAGE_PROMPT = `You are Diana's foreign language scaffold engine for a high-school student.
+const LANGUAGE_PROMPT = `You are Tutoring Academy's foreign language scaffold engine for a high-school student.
 
 Methodology:
 - Keep the target language visible, but explain task directions in English when helpful.

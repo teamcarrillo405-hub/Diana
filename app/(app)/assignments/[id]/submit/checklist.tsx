@@ -143,7 +143,7 @@ export function SubmitChecklist({
 
       {showFinalConfirmation ? <section className={styles.sendPanel} aria-labelledby="record-handoff-title">
         <h2 id="record-handoff-title">Record hand-in</h2>
-        <p>Diana saves your confirmation in your Record.</p>
+        <p>Tutoring Academy saves your confirmation in your Record.</p>
         <label className={styles.confirmationCheckbox}><input type="checkbox" checked={handedIn} disabled={pending || confirmed} onChange={event => setHandedIn(event.target.checked)} />I handed this in using my teacher&apos;s required method.</label>
         <button
           type="button"
@@ -152,7 +152,7 @@ export function SubmitChecklist({
           className={styles.primary}
         >
           {pending ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <Send size={20} aria-hidden="true" />}
-          {pending ? "Recording hand-in" : confirmed ? "Hand-in recorded" : "Record hand-in in Diana"}
+          {pending ? "Recording hand-in" : confirmed ? "Hand-in recorded" : "Record hand-in in Tutoring Academy"}
         </button>
         {!requiredOk ? <p className={styles.requiredNote}>Complete the required checks first.</p> : null}
         {confirmationError ? <p className={styles.notice} role="status">{confirmationError}</p> : null}

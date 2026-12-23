@@ -1,7 +1,7 @@
 import { BookOpenCheck, Clock3, ShieldCheck, Sparkles } from "lucide-react";
 
 export function StudentSignalPoster({
-  name = "Diana QA Student",
+  name = "Student",
   title = "Today, I start with one move.",
   className = "",
 }: {
@@ -13,7 +13,7 @@ export function StudentSignalPoster({
     <aside className={`student-signal-poster ${className}`} data-screenshot-moment="student-signal-poster">
       <div className="poster-ring" aria-hidden="true" />
       <div className="poster-header">
-        <span><Sparkles size={15} /> Diana Signal</span>
+        <span><Sparkles size={15} /> Tutoring Academy Signal</span>
         <span>private</span>
       </div>
       <p className="poster-owner">{name}</p>
@@ -24,7 +24,7 @@ export function StudentSignalPoster({
         <PosterMetric icon={ShieldCheck} label="Control" value="yours" />
       </div>
       <p className="poster-footer">
-        Diana shows the step, the source, and the boundary. The work stays yours.
+        Tutoring Academy shows the step, the source, and the boundary. The work stays yours.
       </p>
     </aside>
   );

@@ -72,7 +72,7 @@ export function formatHomeworkMasteryReadiness(readiness: HomeworkMasteryReadine
       ? `Verified bridge candidates: ${readiness.bridgeConcepts.map((concept) => concept.name).join(", ")}. Teach the smallest useful bridge, check it, then return to the assigned work.`
       : "No verified low-mastery concept is blocking this assignment. Preserve the assignment's rigor and watch the student's current work for a specific gap.",
     readiness.steadyConcepts.length > 0
-      ? `Steady concepts Diana may connect to: ${readiness.steadyConcepts.map((concept) => concept.name).join(", ")}.`
+      ? `Steady concepts Tutoring Academy may connect to: ${readiness.steadyConcepts.map((concept) => concept.name).join(", ")}.`
       : "",
   ].filter(Boolean).join("\n");
 }

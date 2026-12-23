@@ -171,7 +171,7 @@ function planDays(daysUntil: number, shaky: TestPrepConcept[]): PrepDay[] {
       entries.push(entry("practice_test", "First practice test: early enough that the results can change the plan."));
     } else {
       entries.push(entry("concept_review", conceptLabel));
-      entries.push(entry("make_cards", "Turn anything fuzzy into cards: Diana schedules the reviews."));
+      entries.push(entry("make_cards", "Turn anything fuzzy into cards: Tutoring Academy schedules the reviews."));
     }
 
     days.push(day(offset, heading, entries));
@@ -182,12 +182,12 @@ function planDays(daysUntil: number, shaky: TestPrepConcept[]): PrepDay[] {
 
 function readinessLine(triage: TestPrepConcept[], shaky: TestPrepConcept[]): string {
   if (triage.length === 0) {
-    return "No concept map for this class yet: generate a practice test and Diana starts mapping what's on it.";
+    return "No concept map for this class yet: generate a practice test and Tutoring Academy starts mapping what's on it.";
   }
   if (shaky.length === 0) {
-    return `All ${triage.length} concepts Diana is tracking feel solid: keep them warm with light recall.`;
+    return `All ${triage.length} concepts your tutor is tracking feel solid: keep them warm with light recall.`;
   }
-  return `Diana is tracking ${triage.length} concept${triage.length === 1 ? "" : "s"} for this class: ${shaky.length} still feel${shaky.length === 1 ? "s" : ""} shaky. That's where prep time pays off.`;
+  return `Your tutor is tracking ${triage.length} concept${triage.length === 1 ? "" : "s"} for this class: ${shaky.length} still feel${shaky.length === 1 ? "s" : ""} shaky. That's where prep time pays off.`;
 }
 
 function day(offset: number, heading: string, entries: Array<{ kind: PrepEntryKind; label: string }>): PrepDay {

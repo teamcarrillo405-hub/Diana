@@ -78,7 +78,7 @@ describe("OpenAI homework adapter", () => {
       kind: "budget",
       status: 429,
       code: "daily_token_budget_reached",
-      message: "Diana homework is paused for today.",
+      message: "Tutoring Academy homework is paused for today.",
     });
 
     const result = await runOpenAIHomeworkJson({
@@ -93,7 +93,7 @@ describe("OpenAI homework adapter", () => {
       idempotencyKey: "key-1",
     });
 
-    expect(result).toEqual(expect.objectContaining({ ok: false, error: "Diana homework is paused for today." }));
+    expect(result).toEqual(expect.objectContaining({ ok: false, error: "Tutoring Academy homework is paused for today." }));
     expect(mocks.logInteraction).not.toHaveBeenCalled();
   });
 
@@ -118,7 +118,7 @@ describe("OpenAI homework adapter", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Diana could not verify the AI response. Try again.",
+      error: "Tutoring Academy could not verify the AI response. Try again.",
     });
     expect(mocks.logInteraction).toHaveBeenCalledTimes(1);
   });
@@ -140,7 +140,7 @@ describe("OpenAI homework adapter", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "Diana could not verify the AI response. Try again.",
+      error: "Tutoring Academy could not verify the AI response. Try again.",
     });
     expect(mocks.logInteraction).toHaveBeenCalledTimes(1);
   });

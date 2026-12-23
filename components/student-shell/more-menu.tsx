@@ -72,12 +72,12 @@ export function MoreMenu({ profile, schoolName, initialMode = "study" }: { profi
         {MORE_SECTIONS.map(section => <section className={styles.panel} key={section.id} role="tabpanel" id={`more-panel-${section.id}`}
           aria-labelledby={`more-tab-${section.id}`} hidden={mode !== section.id} inert={mode !== section.id}>
           <header className={styles.panelHeading}><h2>{section.title}</h2></header>
-          {section.id === "study" && <form className={styles.searchForm} role="search" aria-label="Search Diana" action="/search" method="get">
+          {section.id === "study" && <form className={styles.searchForm} role="search" aria-label="Search Tutoring Academy" action="/search" method="get">
             <label htmlFor="more-search">Search</label>
             <div className={styles.searchField}>
               <input ref={search} id="more-search" name="q" type="search" placeholder="Class, work, or note" value={query} onChange={event => setQuery(event.target.value)} />
               {query && <button type="button" className={styles.clear} title="Clear search" aria-label="Clear search" onClick={() => { setQuery(""); search.current?.focus(); }}><X aria-hidden="true" /></button>}
-              <button type="submit" className={styles.searchAction} title="Search Diana" aria-label="Search Diana"><Search aria-hidden="true" /></button>
+              <button type="submit" className={styles.searchAction} title="Search Tutoring Academy" aria-label="Search Tutoring Academy"><Search aria-hidden="true" /></button>
             </div>
           </form>}
           <ul className={styles.destinations} aria-label={`${section.title} destinations`}>

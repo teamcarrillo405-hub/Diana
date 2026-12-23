@@ -58,7 +58,7 @@ describe("buildPersonalizationPrompt", () => {
     expect(prompt).toContain("Rubric line 1");
   });
 
-  it("injects Diana's competitive learning loop into every composed prompt", () => {
+  it("injects Tutoring Academy's competitive learning loop into every composed prompt", () => {
     const prompt = composeSystemPrompt("Feature prompt");
 
     expect(prompt).toContain("ask one targeted question");

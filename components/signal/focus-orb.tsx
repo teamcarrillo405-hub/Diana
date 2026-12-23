@@ -101,7 +101,7 @@ export function FocusOrb({
               visualScale={0.5}
               state={brainState}
               className="clarity-orb-canvas"
-              label={`Diana focus orb for ${stateLabels[brainState]} and the next ${minutes} minutes`}
+              label={`Tutoring Academy focus orb for ${stateLabels[brainState]} and the next ${minutes} minutes`}
             />
             <div className="clarity-orb-core" aria-hidden="true">
               <span className="clarity-orb-state">{stateLabels[brainState]}</span>

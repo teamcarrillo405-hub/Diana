@@ -74,7 +74,7 @@ function compare(left: Rational, right: Rational): number {
 function unavailable(message: string): GraphCalculationCheck { return { status: "unsupported", message }; }
 
 function missingAttempt(): GraphCalculationCheck {
-  return { status: "needs_attempt", message: "Enter your result before Diana checks it." };
+  return { status: "needs_attempt", message: "Enter your result before your tutor checks it." };
 }
 
 function checkExact(expected: Rational, attempt: GraphCalculationAttempt, guidance: string, unit?: string): GraphCalculationCheck {

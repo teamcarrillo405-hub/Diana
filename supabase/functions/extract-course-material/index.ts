@@ -83,8 +83,8 @@ Deno.serve(withStudentSecurity("extract-course-material", async (request) => {
     if (blob.size === 0 || blob.size > maximumBytes) {
       return json({
         error: extension === "pdf"
-          ? "Use a PDF smaller than 8 MB so Diana can read it."
-          : "Use an image smaller than 10 MB so Diana can read it.",
+          ? "Use a PDF smaller than 8 MB so your tutor can read it."
+          : "Use an image smaller than 10 MB so your tutor can read it.",
       }, 400);
     }
 
@@ -118,6 +118,6 @@ Deno.serve(withStudentSecurity("extract-course-material", async (request) => {
       name: error instanceof Error ? error.name : "unknown",
       messageBytes: new TextEncoder().encode(error instanceof Error ? error.message : String(error)).byteLength,
     });
-    return json({ error: "Diana could not read that file yet. Try a clearer image or smaller PDF." }, 422);
+    return json({ error: "Tutoring Academy could not read that file yet. Try a clearer image or smaller PDF." }, 422);
   }
 }));

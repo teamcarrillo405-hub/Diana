@@ -272,7 +272,7 @@ export function createLinearEquationReview(fields: AssignmentReviewField[], ques
 
   if (asksAboutSubtractingFromX(question, equation)) {
     return {
-      title: "Diana review",
+      title: "Tutor review",
       strength: "You found the number that needs to be undone first.",
       improvement: `Keep ${coefficient}x together. ${inverseVerb(equation) === "add" ? "Add" : "Subtract"} ${constant} on both whole sides, not on ${coefficient}x.`,
       nextMove: `Write ${equationWithInverseLine(equation)}.`,
@@ -285,7 +285,7 @@ export function createLinearEquationReview(fields: AssignmentReviewField[], ques
   if (hasIsolatedEquation(work, equation)) {
     const answerMismatch = studentAnswer !== null && !nearlyEqual(studentAnswer, equation.solution);
     return {
-      title: "Diana review",
+      title: "Tutor review",
       strength: `You correctly simplified it to ${coefficient}x = ${isolatedRhs}.`,
       improvement: answerMismatch ? answerMismatchMessage(studentAnswer, equation) : `The next operation should undo multiplying by ${coefficient}.`,
       nextMove: `Write ${coefficient}x / ${coefficient} = ${isolatedRhs} / ${coefficient}.`,
@@ -297,7 +297,7 @@ export function createLinearEquationReview(fields: AssignmentReviewField[], ques
 
   if (mentionsSolution(work, equation)) {
     return {
-      title: "Diana review",
+      title: "Tutor review",
       strength: `You reached x = ${solution}.`,
       improvement: "Now check it in the original equation before moving on.",
       nextMove: `Substitute ${solution} for x in ${equation.original} and simplify the left side.`,
@@ -308,7 +308,7 @@ export function createLinearEquationReview(fields: AssignmentReviewField[], ques
   }
 
   return {
-    title: "Diana review",
+    title: "Tutor review",
     strength: "You have the equation in front of you.",
     improvement: `Start by undoing the ${equation.constant >= 0 ? "+" : "-"}${constant} on both sides.`,
     nextMove: `${inverseVerb(equation) === "add" ? "Add" : "Subtract"} ${constant} on both sides so the ${coefficient}x term is by itself.`,

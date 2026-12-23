@@ -16,7 +16,7 @@ export function normalizeSchoolName(value: unknown): string | null | undefined {
 /** Derive a readable campus label while retaining the student's chosen name. */
 export function formatCampusName(schoolName: unknown): string {
   const name = normalizeSchoolName(schoolName);
-  if (!name) return "Diana Campus";
+  if (!name) return "Academy Campus";
   if (/\bcampus$/iu.test(name)) return name;
   const shortName = name.replace(/\s+(?:senior\s+high\s+school|high\s+school|middle\s+school|elementary\s+school|secondary\s+school|school|university|college)$/iu, "").trim();
   if (/\bcampus$/iu.test(shortName)) return shortName;

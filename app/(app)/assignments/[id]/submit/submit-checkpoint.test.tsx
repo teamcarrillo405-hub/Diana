@@ -50,11 +50,11 @@ describe("SubmitChecklist checkpoint", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Record hand-in in Diana" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Record hand-in in Diana" }));
+    expect(screen.getByRole("button", { name: "Record hand-in in Tutoring Academy" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Record hand-in in Tutoring Academy" }));
     expect(mocks.transitionAssignment).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("checkbox", { name: /I handed this in/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Record hand-in in Diana" }));
+    fireEvent.click(screen.getByRole("button", { name: "Record hand-in in Tutoring Academy" }));
     await waitFor(() => {
       expect(mocks.transitionAssignment).toHaveBeenCalledWith({
         id: assignmentId,
@@ -87,6 +87,6 @@ describe("SubmitChecklist checkpoint", () => {
     rerender(<SubmitChecklist assignmentId={assignmentId} items={[{ ...item }]} />);
 
     expect(screen.getByRole("checkbox", { name: /Check citations/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("button", { name: "Record hand-in in Diana" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Record hand-in in Tutoring Academy" })).toBeEnabled();
   });
 });

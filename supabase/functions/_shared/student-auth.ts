@@ -202,10 +202,10 @@ export async function requireStudentContext(
   const eligibility = evaluateProfileEligibility(profileResult.data);
   if (!eligibility.allowed) {
     const message = eligibility.code === "under_13"
-      ? "Diana AI is not available for under-13 accounts."
+      ? "Tutoring Academy AI is not available for under-13 accounts."
       : eligibility.code === "age_bracket_invalid"
-      ? "Diana AI is unavailable until account age eligibility can be verified."
-      : "AI consent is required before using Diana AI.";
+      ? "Tutoring Academy AI is unavailable until account age eligibility can be verified."
+      : "AI consent is required before using Tutoring Academy AI.";
     return failure(message, 403, eligibility.code);
   }
   if (isDeletionActive(deletionResult.data?.status)) {
@@ -269,7 +269,7 @@ export async function requireStudentContext(
 
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!serviceKey) {
-    return failure("Diana service access is not configured.", 503, "service_unavailable");
+    return failure("Tutoring Academy service access is not configured.", 503, "service_unavailable");
   }
 
   return {

@@ -45,14 +45,14 @@ export function SyllabusForm({
         className="diana-input"
       />
       <textarea
-        placeholder="Paste the syllabus text: Diana pulls out key dates and policies..."
+        placeholder="Paste the syllabus text: Tutoring Academy pulls out key dates and policies..."
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={8}
         className="diana-input font-mono text-sm"
       />
       <p>
-        Diana scans for due dates, grading, late-work, and integrity policies so the important parts stay visible.
+        Tutoring Academy scans for due dates, grading, late-work, and integrity policies so the important parts stay visible.
       </p>
       <CourseMaterialUpload classId={classId} kind="syllabus" document={document} />
       {error && <p className="text-sm text-danger">{error}</p>}

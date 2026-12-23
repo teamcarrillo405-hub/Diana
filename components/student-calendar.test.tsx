@@ -17,7 +17,7 @@ vi.mock("next/link", () => ({ default: ({ href, children, ...props }: AnchorHTML
 const assignment: CalendarItem = {
   id: "assignment-one", assignmentId: "11111111-1111-4111-8111-111111111111", day: "2026-11-17", time: "17:00",
   title: "Biology lab observations", subject: "Biology", kind: "deadline", status: "Not started", minutes: 90,
-  href: "/assignments/11111111-1111-4111-8111-111111111111/workspace", image: "/biology.webp", imageAlt: "", color: "#086224", source: "Diana", brief: "Label the structures.",
+  href: "/assignments/11111111-1111-4111-8111-111111111111/workspace", image: "/biology.webp", imageAlt: "", color: "#086224", source: "Tutoring Academy", brief: "Label the structures.",
 };
 const event = { ...newPersonalEvent("2026-11-17"), id: "22222222-2222-4222-8222-222222222222", title: "Study at the library" };
 function openCalendar(props: Partial<Parameters<typeof StudentCalendar>[0]> = {}) {

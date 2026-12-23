@@ -119,17 +119,17 @@ export function ExternalSubmissionSync({ assignmentId, assignmentTitle, provider
     ? canSubmitFile ? "file" : null
     : canSubmitText ? "text" : canSubmitFile ? "file" : null;
   const providerNote = requiresExternalBinaryHandoff
-    ? `Diana's PDF includes a canonical visible summary and attached bounded machine-readable artifact, but not the original CAD or media source file. Open ${label} and attach the source file there.`
+    ? `Tutoring Academy's PDF includes a canonical visible summary and attached bounded machine-readable artifact, but not the original CAD or media source file. Open ${label} and attach the source file there.`
     : connection === "loading"
     ? `Checking available hand-in options for ${label}.`
     : connection === "reconnect"
-    ? `Reconnect ${label} to hand in from Diana. You can still hand in at school.`
+    ? `Reconnect ${label} to hand in from Tutoring Academy. You can still hand in at school.`
     : connection === "unavailable"
     ? `Direct hand-in to ${label} is unavailable. Hand in using your teacher’s method.`
     : hasSpecialistArtifacts && !directBlocked
     ? canSubmitFile
       ? `${label} will receive a PDF with a canonical visible summary and attached bounded machine-readable artifact.`
-      : `${label} cannot receive Diana's specialist PDF directly. Open the assignment to complete the handoff there.`
+      : `${label} cannot receive Tutoring Academy's specialist PDF directly. Open the assignment to complete the handoff there.`
     : !preferredSubmission && !directBlocked && capabilities.capabilities.includes("upload_file")
     ? `${label} accepts other file types for this assignment. Open the school assignment to hand it in.`
     : capabilities.note;
@@ -260,7 +260,7 @@ export function ExternalSubmissionSync({ assignmentId, assignmentTitle, provider
           {confirmation ? (
             <div className={styles.providerConfirmation}>
               <div className={styles.panelHeading}>
-                <h3 ref={confirmationTitle} tabIndex={-1} id="provider-confirmation-title">Confirm what Diana will send</h3>
+                <h3 ref={confirmationTitle} tabIndex={-1} id="provider-confirmation-title">Confirm what your tutor will send</h3>
                 <button className={styles.iconButton} type="button" aria-label="Close submission confirmation" onClick={closeConfirmation} disabled={pending}><X size={20} aria-hidden="true" /></button>
               </div>
               <dl className={styles.facts}>
@@ -269,7 +269,7 @@ export function ExternalSubmissionSync({ assignmentId, assignmentTitle, provider
                 <div><dt>Submission type</dt><dd>{confirmationType}</dd></div>
                 <div><dt>Output</dt><dd>{confirmationOutput}</dd></div>
               </dl>
-              {confirmation === "text" ? <pre tabIndex={0} aria-label="Text Diana will submit">{lmsPayload.textPayload}</pre> : (
+              {confirmation === "text" ? <pre tabIndex={0} aria-label="Text Tutoring Academy will submit">{lmsPayload.textPayload}</pre> : (
                 <p>{hasSpecialistArtifacts
                   ? "This PDF contains the typed work, handwriting previews, a canonical visible specialist summary, and an attached bounded machine-readable artifact."
                   : "This PDF contains the typed work and handwriting previews from Review."}</p>

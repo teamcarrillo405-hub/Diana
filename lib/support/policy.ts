@@ -226,10 +226,10 @@ function bodyCueFor(readiness?: ReadinessCheckIn | null): string | null {
     return "Focus is available, but energy is low. Keep the academic step small and check food or water if that fits your day.";
   }
   if (readiness.body === "low" && readiness.focus === "scattered") {
-    return "Body and focus both look low. Diana will keep only one school move visible at a time.";
+    return "Body and focus both look low. Tutoring Academy will keep only one school move visible at a time.";
   }
   if (readiness.body === "ready" && readiness.focus === "scattered") {
-    return "Energy is available, so Diana will contain the work instead of adding more choices.";
+    return "Energy is available, so your tutor will contain the work instead of adding more choices.";
   }
   return null;
 }
@@ -237,7 +237,7 @@ function bodyCueFor(readiness?: ReadinessCheckIn | null): string | null {
 function patternNoteFor(kind: AssignmentKind, milestones?: MilestoneMemory): string | null {
   const count = milestones?.sameKindCompletions14d ?? 0;
   if (count < 2) return null;
-  return `You have completed ${count} ${labelForKind(kind)} tasks recently. Diana will offer the next step first, and you can choose a different start.`;
+  return `You have completed ${count} ${labelForKind(kind)} tasks recently. Tutoring Academy will offer the next step first, and you can choose a different start.`;
 }
 
 function headlineFor(intensity: SupportIntensity): string {
@@ -256,7 +256,7 @@ function rationaleFor(
   struggle: StruggleState,
 ): string {
   if (struggle === "overload") return "Today calls for smaller steps and fewer visible choices.";
-  if (struggle === "blocked") return "This task has had a few restarts, so Diana is making the next move more specific.";
+  if (struggle === "blocked") return "This task has had a few restarts, so your tutor is making the next move more specific.";
   if ((input.friction?.recallNeedsReviewLast7d ?? 0) > 0) {
     return "Recent recall says this needs one more anchored practice pass before moving on.";
   }

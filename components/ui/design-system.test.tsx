@@ -27,7 +27,7 @@ const CLASS_CARD: ClassCardModel = {
   href: "/classes/biology",
 };
 
-describe("Diana design-system components", () => {
+describe("Tutoring Academy design-system components", () => {
   it("maps assignment states to calm status variants", () => {
     expect(assignmentStatusTone("in_progress")).toBe("in-progress");
     expect(assignmentStatusTone("submitted")).toBe("submitted");
@@ -56,7 +56,7 @@ describe("Diana design-system components", () => {
         <MetricTile label="Due soon" value={2} detail="3-day window" tone="gold" />
         <AlertStrip tone="warning">Two items to review</AlertStrip>
         <EmptyState title="Nothing open" description="Add a task when it arrives." />
-        <SlantedActionButton href="/voice">Talk to Diana</SlantedActionButton>
+        <SlantedActionButton href="/voice">Talk to your tutor</SlantedActionButton>
         <ClassCard card={CLASS_CARD} />
       </div>,
     );

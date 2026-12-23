@@ -174,7 +174,7 @@ export async function uploadNoteAudio(
     .eq("owner_id", user.id);
   if (noteError) {
     await supabase.storage.from("note-audio").remove([storageKey]);
-    return { ok: false, error: "Diana could not attach that audio to your note." };
+    return { ok: false, error: "Tutoring Academy could not attach that audio to your note." };
   }
   return { ok: true, storageKey };
 }

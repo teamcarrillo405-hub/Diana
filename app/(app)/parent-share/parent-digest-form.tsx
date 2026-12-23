@@ -34,7 +34,7 @@ export function ParentDigestForm({
     <section className="share-digest" aria-labelledby="weekly-parent-digest-title">
       <h2 id="weekly-parent-digest-title">Weekly parent digest</h2>
       <p>
-        Diana sends a weekly summary only to the email you add.
+        Tutoring Academy sends a weekly summary only to the email you add.
       </p>
       <label className="share-digest-email">
         <span>Parent or guardian email</span>

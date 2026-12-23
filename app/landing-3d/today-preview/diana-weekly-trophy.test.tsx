@@ -12,7 +12,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-describe("Diana weekly trophy", () => {
+describe("Tutoring Academy weekly trophy", () => {
   it("keeps the decorative neon fallback inside the actual logo silhouette", () => {
     const { container } = render(<DianaWeeklyTrophy earned />);
     const trophy = container.querySelector("[data-diana-weekly-trophy]");

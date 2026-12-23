@@ -30,7 +30,7 @@ describe("study artifacts", () => {
         cards: [{ front: "Define chlorophyll", back: "A pigment that absorbs light.", sourceAnchor: "Note line 2" }],
         nextSteps: ["Try one recall question."],
         trustNote: "Built from notes.",
-        authorshipReceipt: "Diana created practice only.",
+        authorshipReceipt: "Tutoring Academy created practice only.",
       }),
       {
         type: "practice_test",

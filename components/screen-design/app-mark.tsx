@@ -4,7 +4,7 @@ import { DianaWordmark } from "./primitives";
 
 export function AppMark({ href = "/dashboard" }: { href?: string }) {
   return (
-    <Link href={href} className="sd-brand" aria-label="Diana home">
+    <Link href={href} className="sd-brand" aria-label="Tutoring Academy home">
       <DianaWordmark tight />
     </Link>
   );

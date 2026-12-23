@@ -24,7 +24,7 @@ const MIME_BY_EXT: Record<string, string> = {
   gif: "image/gif",
 };
 
-const VISUAL_PROMPT = `You are Diana's visual learning tool for a high-school student.
+const VISUAL_PROMPT = `You are Tutoring Academy's visual learning tool for a high-school student.
 
 Return exactly one JSON object. Do not use markdown.
 

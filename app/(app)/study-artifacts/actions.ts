@@ -184,7 +184,7 @@ export async function generateStudyArtifact(
   }
 
   if (!deterministicQa && !isUsableGeneratedArtifact(raw, parsed.data.artifactType, parsed.data.questionCount)) {
-    return { ok: false, error: "Diana could not finish this set. Try again with fewer questions or more source material." };
+    return { ok: false, error: "Tutoring Academy could not finish this set. Try again with fewer questions or more source material." };
   }
 
   const artifact = raw
@@ -939,5 +939,5 @@ function outlineToText(value: Json | null): string {
 
 function calmArtifactError(message: string): string {
   if (message.includes("quota") || message.includes("budget_reached")) return "You've used your AI quota for today. Saved practice is still available.";
-  return "Diana could not create this set right now. Your source is saved.";
+  return "Tutoring Academy could not create this set right now. Your source is saved.";
 }

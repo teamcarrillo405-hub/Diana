@@ -51,7 +51,7 @@ export function LoginForm() {
       {error ? <div className="entry-error" role="alert">{error}</div> : null}
       <button type="submit" disabled={pending} className="entry-submit">{pending ? "Signing in…" : "Sign in"}</button>
     </form>
-    <div className="entry-account"><span>New to Diana?</span><Link href="/signup">Create an account</Link></div>
+    <div className="entry-account"><span>New to Tutoring Academy?</span><Link href="/signup">Create an account</Link></div>
     <p className="entry-assurance">Your work stays private.</p>
   </div>;
 }

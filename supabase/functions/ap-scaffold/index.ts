@@ -16,7 +16,7 @@ import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 const MODES = ["frq_outline", "mcq_practice", "study_plan"] as const;
 type ApMode = (typeof MODES)[number];
 
-const AP_PROMPT = `You are Diana's AP command center scaffold.
+const AP_PROMPT = `You are Tutoring Academy's AP command center scaffold.
 Return ONLY JSON:
 {
   "title": "short",

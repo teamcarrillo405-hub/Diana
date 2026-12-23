@@ -11,7 +11,7 @@ const REALTIME_TTL_SECONDS = 600;
 const MAX_OUTPUT_TOKENS = 500;
 
 const TODAY_PROMPT = [
-  "You are Diana, the student's voice-first guide on the Today dashboard.",
+  "You are Tutoring Academy’s AI tutor, the student's voice-first guide on the Today dashboard.",
   "Speak in short, calm sentences. Ask one question at a time and use plain language that works well for ADHD and dyslexia.",
   "Use the provided Today context before calling a tool. Read-only tools may run immediately.",
   "For current facts, use search_current_information. For weather, use get_weather. Never invent current information.",
@@ -51,7 +51,7 @@ const TODAY_TOOLS = [
   tool("get_today_summary", "Read the student's current Today summary. This does not modify data."),
   tool("list_assignments", "List the signed-in student's active assignments. This does not modify data."),
   tool("list_calendar", "List assignment due dates on the signed-in student's calendar. This does not modify data."),
-  tool("get_weather", "Get current weather. Call without coordinates first so Diana can request browser location only after the student asks about weather.", {
+  tool("get_weather", "Get current weather. Call without coordinates first so your tutor can request browser location only after the student asks about weather.", {
     latitude: { type: "number", minimum: -90, maximum: 90 },
     longitude: { type: "number", minimum: -180, maximum: 180 },
     city: { type: "string", maxLength: 80 },
@@ -60,11 +60,11 @@ const TODAY_TOOLS = [
     query: { type: "string", minLength: 2, maxLength: 300 },
     assignmentId: { type: "string", format: "uuid", description: "Explicit owned assignment being discussed; omit for general questions." },
   }, ["query"]),
-  tool("answer_complex_question", "Use Diana's strongest configured reasoning model for a complex academic or general question.", {
+  tool("answer_complex_question", "Use Tutoring Academy's strongest configured reasoning model for a complex academic or general question.", {
     question: { type: "string", minLength: 2, maxLength: 1200 },
     assignmentId: { type: "string", format: "uuid", description: "Explicit owned assignment being discussed; omit for general questions." },
   }, ["question"]),
-  tool("open_destination", "Prepare to open a safe Diana destination. This requires student confirmation.", {
+  tool("open_destination", "Prepare to open a safe Tutoring Academy destination. This requires student confirmation.", {
     destination: { type: "string", enum: ["next_move", "work", "calendar", "classes", "wellness", "search", "settings"] },
   }, ["destination"]),
   tool("start_focus_session", "Prepare to start a 30 minute focus session for the student's Next Move. This requires confirmation."),
@@ -164,14 +164,14 @@ async function createRealtimeClientSecret(args: { apiKey: string; model: string;
 
 export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return NextResponse.json({ ok: false, error: "Diana Live is not connected yet." }, { status: 503 });
+  if (!apiKey) return NextResponse.json({ ok: false, error: "Live tutoring is not connected yet." }, { status: 503 });
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ ok: false, error: "Sign in to use Diana Live." }, { status: 401 });
+  if (!user) return NextResponse.json({ ok: false, error: "Sign in to use Live tutoring." }, { status: 401 });
 
   const accounting = createAiServiceClient();
-  if (!accounting) return NextResponse.json({ ok: false, error: "Diana Live is unavailable right now." }, { status: 503 });
+  if (!accounting) return NextResponse.json({ ok: false, error: "Live tutoring is unavailable right now." }, { status: 503 });
 
   try {
     const rawBody = await request.text();
@@ -232,8 +232,8 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof TodayAssistanceError) return NextResponse.json({ ok: false, error: error.message }, { status: error.status, headers: { "Cache-Control": "no-store" } });
     const message = error instanceof Error && error.message === "realtime_rate_limited"
-      ? "Diana Live is busy. Try again in a moment."
-      : "Diana Live could not start. Try again.";
+      ? "Live tutoring is busy. Try again in a moment."
+      : "Live tutoring could not start. Try again.";
     return NextResponse.json({ ok: false, error: message }, { status: 503 });
   }
 }

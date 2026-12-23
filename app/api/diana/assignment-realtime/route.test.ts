@@ -136,8 +136,8 @@ describe("assignment realtime route", () => {
 
   it("keeps a protected edge failure readable to the student", async () => {
     mocks.invoke.mockResolvedValue({
-      data: { ok: false, code: "realtime_rate_limited", error: "Voice Diana is busy right now. Try again in a moment." },
-      error: { context: new Response(JSON.stringify({ ok: false, code: "realtime_rate_limited", error: "Voice Diana is busy right now. Try again in a moment." }), { status: 503 }) },
+      data: { ok: false, code: "realtime_rate_limited", error: "Voice tutor is busy right now. Try again in a moment." },
+      error: { context: new Response(JSON.stringify({ ok: false, code: "realtime_rate_limited", error: "Voice tutor is busy right now. Try again in a moment." }), { status: 503 }) },
     });
 
     const response = await POST(request());

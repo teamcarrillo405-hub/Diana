@@ -11,7 +11,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-const REVIEW_PROMPT = `You are Diana's assignment review coach for a high-school student.
+const REVIEW_PROMPT = `You are Tutoring Academy's assignment review coach for a high-school student.
 
 You receive the actual assignment directions and the student's current work from the active workspace.
 Never write a finished answer, solve a problem outright, fabricate evidence, or replace the student's voice.
@@ -102,13 +102,13 @@ function buildServerReviewMethodologyContext(args: {
     : "student has enough visible work to review one specific improvement";
 
   return [
-    "Diana universal homework method:",
+    "Tutoring Academy universal homework method:",
     `Subject: ${subject}`,
     `Work format: ${workProfile}`,
     taskIntents.length > 0 ? `Likely work units: ${taskIntents.join("; ")}` : "Likely work units: one focused assignment unit at a time",
     `Review methodology: ${baseMethod}`,
     "Help level: 30% baseline. Escalate to 45%, 60%, then 75% only when attempts, stuck signals, or confusion require more structure.",
-    "Student-owned boundary: Diana can show setup, visuals, checks, and next moves, but the final answer, final wording, final code, or final submission choice stays with the student.",
+    "Student-owned boundary: Tutoring Academy can show setup, visuals, checks, and next moves, but the final answer, final wording, final code, or final submission choice stays with the student.",
     "Presentation supports: short sentences, one visible next move, dyslexia-friendly wording, and visual setup when it reduces working-memory load.",
     visualSupports.length > 0 || nativeTools.length > 0 ? `Useful visuals/tools: ${[...visualSupports, ...nativeTools].slice(0, 8).join("; ")}` : "Useful visuals/tools: choose a visual only when it directly fits the current work.",
     `Source state: ${args.sourceState}`,
@@ -218,7 +218,7 @@ Deno.serve(withStudentSecurity("assignment-review", async (req) => {
 
     const user = [
       `Template: ${template}`,
-      `Shared Diana homework method:\n${methodologyContext}`,
+      `Shared Tutoring Academy homework method:\n${methodologyContext}`,
       `Assignment: ${assignment.title}`,
       assignmentClass?.name ? `Class: ${assignmentClass.name}` : "",
       assignment.description ? `Assignment directions:\n${assignment.description.slice(0, 5000)}` : "",
@@ -229,7 +229,7 @@ Deno.serve(withStudentSecurity("assignment-review", async (req) => {
       `Current student work:\n${fields.map((field) => `${field.label}:\n${field.value}`).join("\n\n")}`,
     ].filter(Boolean).join("\n\n");
     const fallbackContent = JSON.stringify({
-      title: "Diana review",
+      title: "Tutor review",
       strength: "You have started with your own work.",
       improvement: "Make one connection to the assignment directions clearer.",
       nextMove: "Add one specific detail that supports your main idea.",

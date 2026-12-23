@@ -131,7 +131,7 @@ function Header({ tone = 'light' }) {
   const close = () => setOpen(false)
   return (
     <header className={`bb-header ${tone === 'dark' ? 'is-on-dark' : ''} ${open ? 'is-menu-open' : ''}`}>
-      <a href={`#${hero.id}`} aria-label="Diana home" onClick={close}><Brand /></a>
+      <a href={`#${hero.id}`} aria-label="Tutoring Academy home" onClick={close}><Brand /></a>
 
       {open && (
         <button
@@ -538,7 +538,7 @@ function ScenarioSummary({ reducedMotion }) {
         <div className="bb-day-reveal__floor" aria-hidden="true" />
         <div className="bb-day-reveal__video-card">
           <video
-            aria-label="Diana homework workspace playing inside a mobile preview."
+            aria-label="Tutoring Academy homework workspace playing inside a mobile preview."
             autoPlay
             loop
             muted
@@ -557,7 +557,7 @@ function ScenarioSummary({ reducedMotion }) {
 
 function HomeworkExtension() {
   return (
-    <div className="bb-homework-extension" aria-label="Ways to bring homework into Diana">
+    <div className="bb-homework-extension" aria-label="Ways to bring homework into Tutoring Academy">
       <article className="bb-homework-extension__item">
         <div className="bb-homework-extension__copy">
           <h3>Bring Homework In</h3>
@@ -590,7 +590,7 @@ function HomeworkExtension() {
             focused workspace.
           </p>
         </div>
-        <div className="bb-homework-extension__panel bb-homework-extension__panel--subjects" aria-label="Subject cover library showing Diana supports every class." role="img">
+        <div className="bb-homework-extension__panel bb-homework-extension__panel--subjects" aria-label="Subject cover library showing Tutoring Academy supports every class." role="img">
           <div className="bb-subject-carousel" aria-hidden="true">
             <SubjectCoverRow />
           </div>
@@ -613,10 +613,10 @@ function CoachStory() {
 
       <figure className="bb-coach-today-shot">
         <div className="bb-coach-today-shot__bar" aria-hidden="true">
-          <span>Diana Today</span>
+          <span>Tutoring Academy Today</span>
           <i />
         </div>
-        <figcaption>Hover or tap the glowing points to see what makes Diana different.</figcaption>
+        <figcaption>Hover or tap the glowing points to see what makes Tutoring Academy different.</figcaption>
         <div className="bb-coach-today-shot__frame">
           <img
             alt={todayDashboard.alt}
@@ -625,7 +625,7 @@ function CoachStory() {
             src={todayDashboard.src}
             width={todayDashboard.width}
           />
-          <div className="bb-coach-hotspots" aria-label="Why Diana is different">
+          <div className="bb-coach-hotspots" aria-label="Why your tutor is different">
             {coachStory.hotspots.map((hotspot) => (
               <button
                 aria-label={`${hotspot.label}: ${hotspot.body}`}
@@ -697,7 +697,7 @@ function HelpThatFits({ story }) {
       </div>
 
       <div
-        aria-label="Diana help modes"
+        aria-label="Tutor help modes"
         className="bb-value-grid bb-help-fit__gallery"
         role="group"
       >
@@ -1188,14 +1188,14 @@ function App() {
           <footer className="bb-footer">
             <div className="bb-footer__bar">
               <div className="bb-footer__brand">
-                <a href={`#${hero.id}`} aria-label="Diana home"><Brand footer /></a>
-                <p>Diana © {new Date().getFullYear()}</p>
+                <a href={`#${hero.id}`} aria-label="Tutoring Academy home"><Brand footer /></a>
+                <p>Tutoring Academy © {new Date().getFullYear()}</p>
               </div>
               <div className="bb-footer__right">
                 <div className="bb-footer__links">
                   <div>
                     <strong>Account</strong>
-                    <a href={siteConfig.signupUrl} onClick={() => trackSignupClick('footer')}>Create your Diana</a>
+                    <a href={siteConfig.signupUrl} onClick={() => trackSignupClick('footer')}>Create your Tutoring Academy</a>
                     <a href={siteConfig.loginUrl} onClick={() => trackLoginClick('footer')}>Sign In</a>
                   </div>
                   <div>

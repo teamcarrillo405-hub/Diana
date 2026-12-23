@@ -282,7 +282,7 @@ async function expectAuthenticatedForQa(page: import("@playwright/test").Page, s
   const url = page.url();
   if (url.includes("/login") || isLoginRedirect(text)) {
     throw new Error(
-      `${source} did not create an authenticated Diana session. ` +
+      `${source} did not create an authenticated Tutoring Academy session. ` +
         "Set QA_USER_EMAIL and QA_USER_PASSWORD for an already-onboarded test student, " +
         "or run the dev server with QA_CREATE_USER=true and a Supabase service-role key.",
     );

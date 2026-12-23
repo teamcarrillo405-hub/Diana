@@ -12,7 +12,7 @@ function Example() {
   const draft = work.units[work.selected];
   return <PreviewConversation draft={draft} cue="Which operation would you try?" rubric={["Show your reasoning."]} reviewed={draft.reviewedText === workSnapshot(draft)} reviewOpen={false} onCloseReview={() => {}} onKeepWorking={() => {}} dispatch={dispatch} />;
 }
-const composer = () => screen.getByRole("textbox", { name: "Message Diana" });
+const composer = () => screen.getByRole("textbox", { name: "Message your tutor" });
 describe("center conversation preview", () => {
   it("shows the original composer controls without hiding them in a tab", () => {
     render(<Example />);

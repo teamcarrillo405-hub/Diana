@@ -137,7 +137,7 @@ export async function POST(request: Request) {
   let input = normalizeInput(await request.json().catch(() => null));
   if (!input) {
     return NextResponse.json(
-      { ok: false, error: "Add a question to get Diana's help." },
+      { ok: false, error: "Add a question to get Tutoring Academy's help." },
       { status: 400 },
     );
   }
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({
       ok: false,
-      error: "Sign in to get Diana's help.",
+      error: "Sign in to get Tutoring Academy's help.",
     }, { status: 401 });
   }
   const eligibility = await studyBuddyEligibility(supabase, {
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
         && !Array.isArray(saved.student_work) && Object.values(saved.student_work).every(value => typeof value === "string" && value.trim() === ""));
       const sourceState = assignmentProblemSourceState(saved.source,saved.unit_type);
       if (saved.unit_type === "problem" && sourceState.interpretation === "model_extraction") {
-        return NextResponse.json({ok:false,error:"Check the imported problem wording against the source before asking Diana about it."},{status:409});
+        return NextResponse.json({ok:false,error:"Check the imported problem wording against the source before asking your tutor about it."},{status:409});
       }
       if (saved.unit_type === "problem" && sourceState.interpretation !== "model_extraction") {
         selectedProblemText = saved.problem_text;
@@ -237,7 +237,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: providerState.message ?? "Diana study help is unavailable right now.",
+        error: providerState.message ?? "Tutoring Academy study help is unavailable right now.",
         evidence: unavailableTutorEvidence(providerState),
         providerState,
       },
@@ -257,7 +257,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: "Diana study help is paused for today. Try again tomorrow.",
+        error: "Tutoring Academy study help is paused for today. Try again tomorrow.",
       },
       { status: 429 },
     );
@@ -457,7 +457,7 @@ export async function POST(request: Request) {
           tokens: 0,
           malformed: false,
           evidence: linearEquationTutorEvidence(sourceEvidenceContext, [
-            "The provider is limited, so Diana is showing a local algebra scaffold.",
+            "The provider is limited, so your tutor is showing a local algebra scaffold.",
           ]),
           providerState: degradedState,
           origin: "local",
@@ -543,7 +543,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: providerState.message ?? "Diana study help is unavailable right now.",
+        error: providerState.message ?? "Tutoring Academy study help is unavailable right now.",
         providerState,
         evidence: unavailableTutorEvidence(providerState),
       },
@@ -653,7 +653,7 @@ async function studyBuddyEdgeFailure(
     });
     return {
       status: 503,
-      message: providerState.message ?? "Diana study help is unavailable right now.",
+      message: providerState.message ?? "Tutoring Academy study help is unavailable right now.",
       evidence: limitedProviderState && parsedEvidence
         ? parsedEvidence
         : unavailableTutorEvidence(providerState),
@@ -665,7 +665,7 @@ async function studyBuddyEdgeFailure(
     ? candidate.message.trim()
     : typeof candidate.error === "string" && candidate.error.trim()
     ? candidate.error.trim()
-    : "Diana study help is unavailable right now.";
+    : "Tutoring Academy study help is unavailable right now.";
   return {
     status,
     message,

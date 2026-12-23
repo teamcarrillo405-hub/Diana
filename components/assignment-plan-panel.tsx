@@ -94,7 +94,7 @@ export function AssignmentPlanPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="m-0 font-display text-sm font-extrabold uppercase">Optional plan</p>
-          <p className="mb-0 mt-1 text-sm">Diana already picked a first move. Open this only if you want to adjust the plan.</p>
+          <p className="mb-0 mt-1 text-sm">Tutoring Academy already picked a first move. Open this only if you want to adjust the plan.</p>
         </div>
         <button type="button" onClick={() => setOpen((value) => !value)} className="min-h-10 border border-slate-950 bg-slate-950 px-4 font-display text-sm font-extrabold uppercase text-white">
           {open ? "Hide plan" : steps.length ? "View plan" : "Adjust plan"}
@@ -109,7 +109,7 @@ export function AssignmentPlanPanel({
             <span className={step.done ? "line-through opacity-60" : ""}>{step.action}</span>
             <span className="ml-auto text-xs font-bold uppercase text-slate-600">{step.minutes} min</span>
           </li>)}
-        </ol> : <p className="m-0 text-sm">Add your own first move, or ask Diana for a suggested plan.</p>}
+        </ol> : <p className="m-0 text-sm">Add your own first move, or ask your tutor for a suggested plan.</p>}
         {!accepted ? <div className="mt-4 flex flex-wrap gap-2">
           <input value={draftStep} onChange={(event) => setDraftStep(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addStep(); } }} placeholder="Add a first move" className="min-h-10 flex-1 border border-slate-400 px-3 text-sm" />
           <button type="button" onClick={addStep} disabled={!draftStep.trim()} className="inline-flex min-h-10 items-center gap-2 border border-slate-950 bg-white px-3 font-display text-sm font-extrabold uppercase disabled:opacity-40"><Plus size={16} /> Add</button>

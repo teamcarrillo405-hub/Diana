@@ -118,7 +118,7 @@ export function ClarityOrb({
   visualScale = 1,
   state = "okay",
   className,
-  label = "Interactive Diana clarity orb",
+  label = "Interactive Tutoring Academy clarity orb",
 }: ClarityOrbProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

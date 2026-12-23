@@ -65,7 +65,7 @@ describe("ProfileCenterForm AI consent controls", () => {
 
   it("leaves adult AI consent independent from age", () => {
     render(<ProfileCenterForm profile={profile({ age_bracket: "adult" })} />);
-    expect(screen.queryByText(/13\+ Diana AI beta/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/13\+ Tutoring Academy AI beta/i)).not.toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Allow age-appropriate AI coaching" }))
       .toBeEnabled();
   });

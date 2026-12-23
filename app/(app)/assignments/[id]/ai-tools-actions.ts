@@ -275,7 +275,7 @@ function calmError(rawMessage: string | undefined): string {
     return "You've used your AI quota for today: resets at midnight.";
   }
   if (m.includes("AI not available")) {
-    return "Diana help is unavailable right now. Try again in a moment.";
+    return "Tutor help is unavailable right now. Try again in a moment.";
   }
   return "AI is unavailable right now. Try again in a moment.";
 }
@@ -409,9 +409,9 @@ export async function requestWritingCoauthor(
   };
 }
 
-const LOCAL_ASSIGNMENT_REVIEW_PROMPT = `You are Diana's assignment review coach for a high-school student.
+const LOCAL_ASSIGNMENT_REVIEW_PROMPT = `You are Tutoring Academy's assignment review coach for a high-school student.
 
-You receive the assignment directions, source packet, and the student's current visible work from Diana's workspace.
+You receive the assignment directions, source packet, and the student's current visible work from Tutoring Academy's workspace.
 Never write a finished answer, solve a problem outright, fabricate evidence, or replace the student's voice.
 Do not tell the student to paste work into another chat because you already have the relevant fields.
 
@@ -521,7 +521,7 @@ async function runLocalAssignmentReview({
         `Review focus: ${focus}`,
         question ? `Student question: ${question}` : "",
         sourceAnchors.length > 0 ? `Known source anchors: ${sourceAnchors.join("; ")}` : "Known source anchors: Student work only",
-        `Diana assignment understanding:\n${homeworkContext}`,
+        `Tutoring Academy assignment understanding:\n${homeworkContext}`,
         `Canonical specialist artifact contexts:\n${specialistContext}`,
         `Current student work:\n${fields.map((field) => `${field.label}:\n${field.value}`).join("\n\n")}`,
       ].filter(Boolean).join("\n\n"),
@@ -561,14 +561,14 @@ async function runLocalAssignmentReview({
     if (!result.ok) return { ok: false, error: result.error };
     return { ok: true, result: result.value, sourceAnchors };
   } catch {
-    return { ok: false, error: "Diana help is unavailable right now. Try again in a moment.", assistanceBlocked: !assistanceReady };
+    return { ok: false, error: "Tutor help is unavailable right now. Try again in a moment.", assistanceBlocked: !assistanceReady };
   }
 }
 export async function requestAssignmentReview(
   input: z.infer<typeof AssignmentReviewInput>,
 ): Promise<{ ok: true; result: ReturnType<typeof parseAssignmentReviewResponse>; sourceAnchors: string[] } | { ok: false; error: string }> {
   const parsed = AssignmentReviewInput.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Add a little of your work before asking Diana." };
+  if (!parsed.success) return { ok: false, error: "Add a little of your work before asking your tutor." };
   const ownerId = await getOwnerId();
   if (!ownerId) return { ok: false, error: "Not signed in." };
 
@@ -599,7 +599,7 @@ export async function requestAssignmentReview(
       }, recipe);
       return { ok: true, result: deterministicReview, sourceAnchors: [] };
     } catch {
-      return { ok: false, error: "Diana help is unavailable right now. Try again in a moment." };
+      return { ok: false, error: "Tutor help is unavailable right now. Try again in a moment." };
     }
   }
 
@@ -648,19 +648,19 @@ export async function requestAssignmentReview(
           && typeof refusal.message === "string" ? refusal.message : null;
         if (guardedMessage) return { ok: false, error: guardedMessage };
         if (response?.status === 429 && typeof refusal?.error === "string" && refusal.error.includes("quota")) {
-          return { ok: false, error: "Diana study help is paused for today. Try again tomorrow." };
+          return { ok: false, error: "Tutoring Academy study help is paused for today. Try again tomorrow." };
         }
-        return { ok: false, error: "Diana review is unavailable right now. Try again in a moment." };
+        return { ok: false, error: "Tutor review is unavailable right now. Try again in a moment." };
       }
       if (typeof data?.content !== "string") {
-        return { ok: false, error: "Diana could not verify the review response. Try again." };
+        return { ok: false, error: "Tutoring Academy could not verify the review response. Try again." };
       }
       const result: unknown = JSON.parse(data.content);
       if (!isAssignmentReviewResult(result)) {
-        return { ok: false, error: "Diana could not verify the review response. Try again." };
+        return { ok: false, error: "Tutoring Academy could not verify the review response. Try again." };
       }
       if (isLegacyUnavailableReview(result)) {
-        return { ok: false, error: "Diana review is unavailable right now. Try again in a moment." };
+        return { ok: false, error: "Tutor review is unavailable right now. Try again in a moment." };
       }
       const edgeAnchors = Array.isArray(data.sourceAnchors)
         ? data.sourceAnchors.filter((anchor: unknown): anchor is string => typeof anchor === "string").slice(0, 12)
@@ -671,7 +671,7 @@ export async function requestAssignmentReview(
         sourceAnchors: [...new Set([...edgeAnchors, ...sourceAnchors])].slice(0, 12),
       };
     } catch {
-      return { ok: false, error: "Diana could not verify the review response. Try again." };
+      return { ok: false, error: "Tutoring Academy could not verify the review response. Try again." };
     }
   }
 

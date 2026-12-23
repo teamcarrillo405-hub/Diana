@@ -42,9 +42,9 @@ export function lobbyRecommendationReason(
   if (saved.energy === "low") {
     const shorter = task.minutes > 0 && previousTask.minutes > task.minutes;
     return shorter
-      ? "Diana moved this shorter assignment up because you reported low energy."
-      : "Diana moved this assignment up because you reported low energy.";
+      ? "Tutoring Academy moved this shorter assignment up because you reported low energy."
+      : "Tutoring Academy moved this assignment up because you reported low energy.";
   }
   const energy = saved.energy === "good" ? "good" : "okay";
-  return `Diana moved this assignment up because you reported your energy was ${energy}.`;
+  return `Tutoring Academy moved this assignment up because you reported your energy was ${energy}.`;
 }

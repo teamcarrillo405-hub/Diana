@@ -42,7 +42,7 @@ export function PublicHomeFunnel({
     <main
       id="main-content"
       className="sd-public-home-scroll"
-      aria-label="Diana student introduction"
+      aria-label="Tutoring Academy student introduction"
     >
       <LandingPageStyles config={config} />
       <ScreenDesignOnboarding

@@ -50,9 +50,9 @@ export function ReferenceTextbook({chapters,classId,initialChapter=1,initialPage
       </div>
     </div>
     <ChapterPractice classId={classId} chapter={chapter}/>
-    <Link className={styles.button+" "+styles.secondary} href={`/classes/${encodeURIComponent(classId)}/reference/${book.id}/ask?chapter=${chapter}`}>Ask Diana about this chapter</Link>
+    <Link className={styles.button+" "+styles.secondary} href={`/classes/${encodeURIComponent(classId)}/reference/${book.id}/ask?chapter=${chapter}`}>Ask your tutor about this chapter</Link>
     <p className={styles.label}>Search text may simplify equations. Use the original page below.</p>
     <PdfSourcePage url={textbookAssetPath(chapter)} pageNumber={page} onReady={ready}/>
-    <p className={styles.label}>{book.authors} · Edition {book.edition} · <a href={book.licenseUrl} target="_blank" rel="noreferrer">{book.license}</a>. Original chapters unchanged; search text extracted by Diana. <a href={book.publisherUrl} target="_blank" rel="noreferrer">Publisher</a></p>
+    <p className={styles.label}>{book.authors} · Edition {book.edition} · <a href={book.licenseUrl} target="_blank" rel="noreferrer">{book.license}</a>. Original chapters unchanged; search text extracted by Tutoring Academy. <a href={book.publisherUrl} target="_blank" rel="noreferrer">Publisher</a></p>
   </section>;
 }

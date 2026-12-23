@@ -102,27 +102,27 @@ export function quizSupportCopy(stage: QuizSupportStage): {
   if (stage === "independent") {
     return {
       label: "Independent pass",
-      description: "Diana is staying quiet while you try. You can turn support on at any time.",
+      description: "Tutoring Academy is staying quiet while you try. You can turn support on at any time.",
       startsQuiet: true,
     };
   }
   if (stage === "light") {
     return {
       label: "Light support",
-      description: "Try your own reasoning first. A hint and Diana are still available.",
+      description: "Try your own reasoning first. A hint and Tutoring Academy are still available.",
       startsQuiet: true,
     };
   }
   if (stage === "guided") {
     return {
       label: "Guided practice",
-      description: "Hints and Diana are ready when one step needs another look.",
+      description: "Hints and Tutoring Academy are ready when one step needs another look.",
       startsQuiet: false,
     };
   }
   return {
     label: "Supported practice",
-    description: "Use a hint or ask Diana after you make your first attempt.",
+    description: "Use a hint or ask Tutoring Academy after you make your first attempt.",
     startsQuiet: false,
   };
 }

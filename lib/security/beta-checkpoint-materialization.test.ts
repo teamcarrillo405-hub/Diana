@@ -105,7 +105,7 @@ function createFixture(options: {
 } = {}): Fixture {
   const parent = mkdtempSync(path.join(tmpdir(), "diana-beta-materialize-test-"));
   cleanupRoots.add(parent);
-  const source = path.join(parent, "Diana-fixture");
+  const source = path.join(parent, "Tutoring Academy-fixture");
   mkdirSync(source);
   git(source, ["init", "--quiet"]);
   git(source, ["config", "user.email", "checkpoint-test@example.invalid"]);

@@ -55,9 +55,9 @@ async function sendConfirmationEmail(email: string, token: string): Promise<bool
     body: JSON.stringify({
       from,
       to: [email],
-      subject: "Confirm your Diana early access",
-      text: `Confirm your Diana early access: ${confirmationUrl}\n\nUnsubscribe: ${unsubscribeUrl}`,
-      html: `<p>Confirm your <strong>Diana</strong> early access.</p><p><a href="${confirmationUrl}">Confirm early access</a></p><p><a href="${unsubscribeUrl}">Unsubscribe</a></p>`,
+      subject: "Confirm your Tutoring Academy early access",
+      text: `Confirm your Tutoring Academy early access: ${confirmationUrl}\n\nUnsubscribe: ${unsubscribeUrl}`,
+      html: `<p>Confirm your <strong>Tutoring Academy</strong> early access.</p><p><a href="${confirmationUrl}">Confirm early access</a></p><p><a href="${unsubscribeUrl}">Unsubscribe</a></p>`,
     }),
   });
   return response.ok;

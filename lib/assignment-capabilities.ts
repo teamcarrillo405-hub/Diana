@@ -78,7 +78,7 @@ export const ASSIGNMENT_CAPABILITY_REGISTRY = {
     description: "Write, organize, and revise student-owned text.",
     readiness: "beta",
     implementation: "ready",
-    limitations: ["Original teacher documents remain references; Diana does not edit them in place."],
+    limitations: ["Original teacher documents remain references; Tutoring Academy does not edit them in place."],
     artifactBlockType: "rich_text",
     universalFallback: UNIVERSAL_TYPED_INK_FALLBACK,
     aiPolicy: standardPolicy,
@@ -198,7 +198,7 @@ export const ASSIGNMENT_CAPABILITY_REGISTRY = {
     description: "Record or upload audio with student-controlled annotations.",
     readiness: "beta",
     implementation: "ready",
-    limitations: ["Automated performance grading is not implied; Diana reviews only the evidence the student explicitly shares."],
+    limitations: ["Automated performance grading is not implied; Tutoring Academy reviews only the evidence the student explicitly shares."],
     artifactBlockType: "audio",
     universalFallback: UNIVERSAL_TYPED_INK_FALLBACK,
     aiPolicy: { red: "read_only", yellow: "available", green: "available" },
@@ -258,7 +258,7 @@ export const ASSIGNMENT_CAPABILITY_REGISTRY = {
     description: "Follow a teacher-approved procedure without rewriting hazardous steps.",
     readiness: "beta",
     implementation: "ready",
-    limitations: ["Diana does not invent, alter, or authorize hazardous procedures."],
+    limitations: ["Tutoring Academy does not invent, alter, or authorize hazardous procedures."],
     artifactBlockType: "procedure_checklist",
     universalFallback: UNIVERSAL_TYPED_INK_FALLBACK,
     aiPolicy: { red: "read_only", yellow: "read_only", green: "read_only" },
@@ -314,7 +314,7 @@ export function capabilityUniversalFallback(
 export const ASSIGNMENT_INPUT_CHANNELS = {
   typing: {
     availability: "ready",
-    description: "Type in the shared student work surface and Diana chat.",
+    description: "Type in the shared student work surface and tutor chat.",
   },
   handwriting: {
     availability: "ready",
@@ -322,7 +322,7 @@ export const ASSIGNMENT_INPUT_CHANNELS = {
   },
   image_or_pdf: {
     availability: "ready",
-    description: "Upload assignment sources or attach images and PDFs to the active Diana conversation.",
+    description: "Upload assignment sources or attach images and PDFs to the active tutor conversation.",
   },
   dictation: {
     availability: "conditional",

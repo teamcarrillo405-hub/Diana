@@ -1402,7 +1402,7 @@ export async function syncConfirmedAssessmentGrade(formData: FormData) {
         p_final_status: "confirmation_pending",
         p_provider_receipt_id: nullableRpcArg<string>(null),
         p_provider_response: result,
-        p_error_detail: "The provider accepted the grade request, but Diana could not verify the grade read-back.",
+        p_error_detail: "The provider accepted the grade request, but Tutoring Academy could not verify the grade read-back.",
       },
     );
     const completion = Array.isArray(completionData) ? completionData[0] : completionData;

@@ -422,7 +422,7 @@ describe("study buddy AI guard", () => {
           availability: "degraded",
           visible: true,
           title: "Verification is limited right now",
-          message: "Diana can still use exact source passages or offer clearly labeled guidance, but tool checking is temporarily unavailable.",
+          message: "Tutoring Academy can still use exact source passages or offer clearly labeled guidance, but tool checking is temporarily unavailable.",
           reasonCode: "timeout",
           retryable: true,
           verificationLevelCap: "source_checked",

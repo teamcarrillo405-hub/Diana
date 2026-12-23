@@ -34,7 +34,7 @@ export default async function NotesPage({searchParams}:{searchParams:Promise<{q?
     {notes.error || classes.error ? <p className={styles.notice} role="status">Some notes could not load. <Link href="/notes">Try again</Link></p> : null}
     <SectionTabs id="notes" label="Notes sections" sections={[
       {id:"library",label:"Library",content:<SelectionCollection searchable={false} label="Notes" items={rows.map(note=>{const course=note.classes?.name ?? "General"; return {id:note.id,title:note.title || "Untitled note",meta:course,image:subjectArtwork(course),content:<><p className={`${noteStyles.excerpt} reading-view`}>{queryText ? snippetForQuery(note.transcript_text || note.body_text || "",queryText) : (note.transcript_text || note.body_text || "No text yet").slice(0,420)}</p><div className={styles.actions}><Link className={styles.primary} href={`/notes/${note.id}`}>Open note</Link><Link href={`/study?source=note:${note.id}`}>Create quiz</Link></div></>};})} empty={<><h2>{queryText || tag ? "No matching notes" : "No notes yet"}</h2><Link className={styles.primary} href={createHref}>Add note</Link></>} />},
-      {id:"diana",label:"Ask Diana",content:<div className={noteStyles.chat}><NoteSynthesisPanel classId={classId} generalOnly={general} scopeLabel={subject ? `${subject} notes` : general ? "general notes" : "all notes"} /></div>},
+      {id:"diana",label:"Ask your tutor",content:<div className={noteStyles.chat}><NoteSynthesisPanel classId={classId} generalOnly={general} scopeLabel={subject ? `${subject} notes` : general ? "general notes" : "all notes"} /></div>},
     ]} />
   </main></StudentShell>;
 }

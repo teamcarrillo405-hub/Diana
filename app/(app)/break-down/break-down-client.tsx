@@ -112,7 +112,7 @@ export function BreakDownClient({
             <DianaMascotMark decorative />
           </span>
           <div className="sd-breakdown-bubble">
-            <strong>COACH DIANA</strong>
+            <strong>AI TUTOR</strong>
             <p>
               {steps.length > 0
                 ? `Here are ${steps.length} manageable moves for ${title}. Take one at a time.`
@@ -151,7 +151,7 @@ export function BreakDownClient({
             <h2>Ready when you are.</h2>
             <p>
               {aiMode === "green"
-                ? "Diana will use the assignment prompt to make the first moves visible."
+                ? "Tutoring Academy will use the assignment prompt to make the first moves visible."
                 : "AI steps are not available for this assignment. Your assignment is still ready to work on."}
             </p>
           </section>

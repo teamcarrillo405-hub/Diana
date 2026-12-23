@@ -52,7 +52,7 @@ export function RubricForm({
         className="diana-input font-mono text-sm"
       />
       <p>
-        Save teacher expectations here so Diana can turn them into checkable moves at submission time.
+        Save teacher expectations here so your tutor can turn them into checkable moves at submission time.
       </p>
       <CourseMaterialUpload classId={classId} kind="rubric" document={document} />
       {error && <p className="text-sm text-danger">{error}</p>}

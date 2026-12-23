@@ -20,7 +20,7 @@ describe("owner-facing saved Google connection removal", () => {
     fireEvent.click(trigger);
     const confirmation = screen.getByRole("group", { name: "Confirm Google connection removal" });
     expect(confirmation.textContent).toContain("Google Calendar and Google Classroom syncing will stop.");
-    expect(confirmation.textContent).toContain("Imported events, classes, and assignments will stay in Diana.");
+    expect(confirmation.textContent).toContain("Imported events, classes, and assignments will stay in Tutoring Academy.");
     expect(confirmation.textContent).toContain("Google Account permissions stay unchanged.");
     expect(mocks.disconnect).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -36,7 +36,7 @@ describe("owner-facing saved Google connection removal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
     await waitFor(() => expect(mocks.disconnect).toHaveBeenCalledWith("owner-connection"));
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalledOnce());
-    expect(screen.getByRole("status").textContent).toBe("Connection removed. Imported data is still in Diana.");
+    expect(screen.getByRole("status").textContent).toBe("Connection removed. Imported data is still in Tutoring Academy.");
     expect(screen.queryByRole("button")).toBeNull();
   });
 

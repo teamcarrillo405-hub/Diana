@@ -53,7 +53,7 @@ export function OfflineLearningReader(){
           .then(()=>setNotice("Draft saved. It will appear in Notes when connected.")).catch(error=>setNotice(error instanceof Error?error.message:"Your draft could not be saved."))}>Save draft</button>
         <div role="status">{feedback.map((text,index)=><p key={index}>{text}</p>)}</div>
       </>}
-      <p className={styles.label}>Saved material and practice work offline. Reconnect to chat with Diana.</p>
+      <p className={styles.label}>Saved material and practice work offline. Reconnect to chat with your tutor.</p>
     </>}
     {notice&&<p role="status">{notice}</p>}
   </section>;

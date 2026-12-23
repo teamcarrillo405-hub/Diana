@@ -54,7 +54,7 @@ async function invokeVoiceTranscription(
     console.error("Voice transcription function unavailable:", error);
     return {
       ok: false,
-      error: "Diana recorded the audio, but transcription is not connected right now. Check the transcribe-voice Edge Function deployment and secrets.",
+      error: "Tutoring Academy recorded the audio, but transcription is not connected right now. Check the transcribe-voice Edge Function deployment and secrets.",
     };
   }
 
@@ -74,7 +74,7 @@ async function invokeVoiceTranscription(
   if (!data?.ok || typeof data.text !== "string" || !data.text.trim()) {
     return {
       ok: false,
-      error: "Diana recorded the audio, but no transcript came back. Try again or use the typed fallback.",
+      error: "Tutoring Academy recorded the audio, but no transcript came back. Try again or use the typed fallback.",
     };
   }
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { EntryFrame } from "@/app/(auth)/entry-frame";
 export const metadata: Metadata = {
-  title: "Account link | Diana",
+  title: "Account link | Tutoring Academy",
   robots: {
     index: false,
     follow: false

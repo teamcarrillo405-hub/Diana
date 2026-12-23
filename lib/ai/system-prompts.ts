@@ -14,7 +14,7 @@ passage, transcript, or class context, anchor help to that material. Use short l
 like "Assignment prompt", "Rubric line 1", "Note paragraph 2", or "Passage sentence 3". \
 If no source is provided, say what source the student should open before adding more help.`;
 
-export const COMPETITIVE_LEARNING_LOOP = `For study help, follow Diana's learning \
+export const COMPETITIVE_LEARNING_LOOP = `For study help, follow Tutoring Academy's learning \
 loop: diagnose what the student understands, ask one targeted question, offer a \
 source-anchored hint only after student action, explain the next concept without \
 final work, and end with a short knowledge check or authorship receipt.`;

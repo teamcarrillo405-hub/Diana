@@ -11,7 +11,7 @@ function context() {
   };
 }
 
-describe("Diana scene floor", () => {
+describe("Tutoring Academy scene floor", () => {
   it.each(["original", "motion", "relit"] as const)("reduces satin reflections while retaining %s shoe contact and cast-shadow geometry", pose => {
     const source = {} as CanvasImageSource;
     const atrium = context(), atriumReflection = context();

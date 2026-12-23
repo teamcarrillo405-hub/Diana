@@ -3,10 +3,10 @@ export const SECTIONS = [
   { id: "appearance", label: "Appearance", group: "Personal", subtitle: "Your space" },
   { id: "notifications", label: "Notifications", group: "Personal", subtitle: "Your attention" },
   { id: "accessibility", label: "Accessibility", group: "Personal", subtitle: "Your reading experience" },
-  { id: "goals", label: "Goals", group: "Diana", subtitle: "Your next step" },
-  { id: "learning", label: "Do the work", group: "Diana", subtitle: "Personalization" },
-  { id: "study", label: "Study", group: "Diana", subtitle: "Assignment-based practice" },
-  { id: "ai", label: "AI & integrity", group: "Diana", subtitle: "Your activity record" },
+  { id: "goals", label: "Goals", group: "Tutoring Academy", subtitle: "Your next step" },
+  { id: "learning", label: "Do the work", group: "Tutoring Academy", subtitle: "Personalization" },
+  { id: "study", label: "Study", group: "Tutoring Academy", subtitle: "Assignment-based practice" },
+  { id: "ai", label: "AI & integrity", group: "Tutoring Academy", subtitle: "Your activity record" },
   { id: "connections", label: "Connections & IEP", group: "School", subtitle: "School and learning supports" },
   { id: "sign-out", label: "Sign out", group: "Account", subtitle: "Your session" },
 ] as const;
@@ -56,11 +56,11 @@ export type Field = {
 const options = (values: string[]): Option[] => values.map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 
 export const ACCENTS = [
-  { value: "sky", label: "Diana cyan", color: "#35ddf2" },
-  { value: "rose", label: "Diana pink", color: "#f45ba8" },
-  { value: "amber", label: "Diana gold", color: "#e8b85d" },
-  { value: "indigo", label: "Diana blue", color: "#5e8cff" },
-  { value: "violet", label: "Diana purple", color: "#a477ff" },
+  { value: "sky", label: "Tutoring Academy cyan", color: "#35ddf2" },
+  { value: "rose", label: "Tutoring Academy pink", color: "#f45ba8" },
+  { value: "amber", label: "Tutoring Academy gold", color: "#e8b85d" },
+  { value: "indigo", label: "Tutoring Academy blue", color: "#5e8cff" },
+  { value: "violet", label: "Tutoring Academy purple", color: "#a477ff" },
 ] as const;
 
 export const PROFILE_FIELDS: Field[] = [
@@ -103,7 +103,7 @@ export const NOTIFICATION_FIELDS: Field[] = [
 ];
 
 export const CONNECTIONS = [
-  { id: "canvas", name: "Canvas LMS", status: "Connected and synced", scopes: ["Classes", "Assignments", "Due dates"], detail: "Sample school connection. School content is read into Diana; no school account is connected here." },
+  { id: "canvas", name: "Canvas LMS", status: "Connected and synced", scopes: ["Classes", "Assignments", "Due dates"], detail: "Sample school connection. School content is read into Tutoring Academy; no school account is connected here." },
   { id: "google", name: "Google Classroom", status: "Needs attention", scopes: ["Classes", "Coursework", "Optional Calendar access"], detail: "Sample attention state. Calendar is a separate optional permission; reviewing it does not start OAuth or sync." },
   { id: "clever", name: "Clever", status: "Managed by school", scopes: ["School-managed class context"], detail: "Sample school-managed connection. There is no student reconnect action in this preview." },
   { id: "canva", name: "Canva design workspace", status: "Not connected", scopes: ["Design workspace"], detail: "Canva is the design workspace, not Canvas LMS. No design is created and no authorization is requested." },

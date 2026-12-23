@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { subjectArtwork } from "./assignment-navigation";
 
 describe("subjectArtwork", () => {
-  it("uses a neutral classroom for an unrecognized subject instead of a Diana portrait", () => {
+  it("uses a neutral classroom for an unrecognized subject instead of a Tutoring Academy portrait", () => {
     expect(subjectArtwork("Legal research")).toBe("/assets/work/college-classroom-1920.webp");
     expect(subjectArtwork("")).toBe("/assets/work/college-classroom-1920.webp");
   });

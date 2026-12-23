@@ -24,8 +24,8 @@ vi.mock("@/lib/assignment-submission-server", () => ({
 }));
 
 vi.mock("@/components/screen-design/primitives", () => ({
-  DianaMascotMark: () => <span>Diana</span>,
-  DianaWordmark: () => <span>Diana</span>,
+  DianaMascotMark: () => <span>Tutoring Academy</span>,
+  DianaWordmark: () => <span>Tutoring Academy</span>,
 }));
 
 vi.mock("@/components/screen-design/screen-design-viewport", () => ({
@@ -37,7 +37,7 @@ vi.mock("../external-submission-sync", () => ({
 }));
 
 vi.mock("./checklist", () => ({
-  SubmitChecklist: () => <section><h2>Final checks</h2><button type="button">Record hand-in in Diana</button></section>,
+  SubmitChecklist: () => <section><h2>Final checks</h2><button type="button">Record hand-in in Tutoring Academy</button></section>,
 }));
 
 vi.mock("../actions", () => ({ setSubmissionUrl: vi.fn() }));
@@ -176,7 +176,7 @@ describe("assignment submission destination", () => {
     render(await SubmitPage({ params: Promise.resolve({ id: assignmentId }) }));
 
     expect(screen.getByRole("heading", { name: "Submission recorded" })).toBeTruthy();
-    expect(screen.getByText("This hand-in is recorded in Diana.")).toBeTruthy();
+    expect(screen.getByText("This hand-in is recorded in Tutoring Academy.")).toBeTruthy();
     expect(screen.queryByText("Receipt details")).toBeNull();
     expect(screen.queryByText(assignmentId)).toBeNull();
   });
@@ -194,7 +194,7 @@ describe("assignment submission destination", () => {
     const download = screen.getByRole("button", { name: "Download PDF" });
     const destination = screen.getByRole("link", { name: "Open saved submission link" });
     const checks = screen.getByRole("heading", { name: "Final checks" });
-    const record = screen.getByRole("button", { name: "Record hand-in in Diana" });
+    const record = screen.getByRole("button", { name: "Record hand-in in Tutoring Academy" });
     expect(destination).toHaveAttribute("href", "https://school.example/hand-in");
     expect(download.compareDocumentPosition(destination)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(destination.compareDocumentPosition(checks)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

@@ -170,9 +170,9 @@ export function LobbyCheckIn({ initialValue, sleepDate, primary = false, appeara
         {need === null && savedNeed === null && <button className={styles.secondaryAction} type="button" disabled={!ready || busy || clearSavedSupport} onClick={() => updateNeed(null, true)}>Clear saved support choice</button>}
         <label>
           <input type="checkbox" checked={enabled} disabled={!ready || busy} onChange={event => { setEnabled(event.target.checked); setSharingMessage(""); }} />
-          <span>Allow general guidance based on my learning accommodations, recent mood and support choice to be shared with Diana&apos;s AI provider to personalize help.</span>
+          <span>Allow general guidance based on my learning accommodations, recent mood and support choice to be shared with Tutoring Academy&apos;s AI provider to personalize help.</span>
         </label>
-        <p>This is optional and off by default. Diana does not automatically include diagnosis labels or your specific support choice in this guidance. Information you choose to write or upload may be sent when you request AI help. Sharing changes apply to future requests. They cannot recall a request already sent.</p>
+        <p>This is optional and off by default. Tutoring Academy does not automatically include diagnosis labels or your specific support choice in this guidance. Information you choose to write or upload may be sent when you request AI help. Sharing changes apply to future requests. They cannot recall a request already sent.</p>
         <button className={styles.secondaryAction} type="button" disabled={!ready || busy || enabled === savedEnabled} onClick={() => void saveSharingPreference()}>Save sharing preference</button>
         <p role="status" className={styles.status}>{sharingMessage || (ready && enabled !== savedEnabled ? "Sharing preference changed. Save to apply it." : "")}</p>
       </details>

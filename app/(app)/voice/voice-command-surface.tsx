@@ -52,7 +52,7 @@ export function VoiceCommandSurface({ classes }: { classes: ClassOption[] }) {
     const className = classes.find((classOption) => classOption.id === classId)?.name;
     setMessage(className
       ? `Saved to ${className} notes.`
-      : "Saved as a general note. Diana will suggest a class when the words make it clear.");
+      : "Saved as a general note. Tutoring Academy will suggest a class when the words make it clear.");
   }
 
   return (

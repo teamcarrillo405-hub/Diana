@@ -17,7 +17,7 @@ export async function studyBuddyEligibility(client: Client, input: {
     ]);
     if (profile.error || deletion.error) return { ok: false, status: 503, error: "Account eligibility could not be verified." };
     if (!profile.data || !evaluateProfileEligibility(profile.data).allowed) {
-      return { ok: false, status: 403, error: "Account age eligibility and AI consent are required for Diana study help." };
+      return { ok: false, status: 403, error: "Account age eligibility and AI consent are required for Tutoring Academy study help." };
     }
     if (isDeletionActive(deletion.data?.status)) return { ok: false, status: 403, error: "Study help is unavailable while account deletion is active." };
 

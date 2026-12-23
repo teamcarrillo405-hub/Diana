@@ -16,7 +16,7 @@ import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 const MODES = ["health_question", "movement_goal", "cpr_first_aid", "sleep_recovery"] as const;
 type HealthMode = (typeof MODES)[number];
 
-const HEALTH_PROMPT = `You are Diana's PE, health, and wellness scaffold.
+const HEALTH_PROMPT = `You are Tutoring Academy's PE, health, and wellness scaffold.
 Return ONLY JSON:
 {
   "prompts": ["student-facing question first"],

@@ -63,7 +63,7 @@ describe("StudyBuddyClient", () => {
       <StudyBuddyClient
         initialSource="Quadratic formula"
         initialQuestion="How do I begin?"
-        tutorName="Coach Diana"
+        tutorName="Your tutor"
         assignmentId="11111111-1111-4111-8111-111111111111"
       />,
     );
@@ -101,7 +101,7 @@ describe("StudyBuddyClient", () => {
           availability: "unavailable",
           visible: true,
           title: "Verification needs another try",
-          message: "Diana needs the source or a working verification service before checking this response. Your work is still here.",
+          message: "Tutoring Academy needs the source or a working verification service before checking this response. Your work is still here.",
           reasonCode: "network",
           retryable: true,
           verificationLevelCap: "needs_more_information",

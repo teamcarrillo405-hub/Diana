@@ -110,7 +110,7 @@ describe("assignment problem progress actions", () => {
     expect(queries[0].update).toHaveBeenCalledTimes(1);
   });
 
-  it("records a Diana review without completing the problem", async () => {
+  it("records a tutor review without completing the problem", async () => {
     const reviewedAt = "2026-08-11T12:00:00.000Z";
     const reviewedSnapshot = { work: "x = 5" };
     const updatedAt = "2026-08-11T11:59:00.000Z";
@@ -147,7 +147,7 @@ describe("assignment problem progress actions", () => {
 
     await expect(markProblemReviewed({ problemId, reviewedSnapshot })).resolves.toEqual({
       ok: false,
-      error: "Your work changed while Diana was reviewing. Review the latest version when you're ready.",
+      error: "Your work changed while your tutor was reviewing. Review the latest version when you're ready.",
     });
     expect(client.from).toHaveBeenCalledTimes(1);
     expect(authorshipInsert).not.toHaveBeenCalled();
@@ -163,13 +163,13 @@ describe("assignment problem progress actions", () => {
 
     await expect(markProblemReviewed({ problemId, reviewedSnapshot })).resolves.toEqual({
       ok: false,
-      error: "Your work changed while Diana was reviewing. Review the latest version when you're ready.",
+      error: "Your work changed while your tutor was reviewing. Review the latest version when you're ready.",
     });
     expect(queries[1].eq).toHaveBeenCalledWith("updated_at", updatedAt);
     expect(authorshipInsert).not.toHaveBeenCalled();
   });
 
-  it("requires student work and a Diana review before completion", async () => {
+  it("requires student work and a tutor review before completion", async () => {
     clientForRows([{
       assignment_id: assignmentId,
       student_work: { work: "x = 5" },

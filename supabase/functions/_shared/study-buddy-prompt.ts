@@ -14,7 +14,7 @@ export type RoutingInput = {
   signals?: string;
 };
 
-export const STUDY_BUDDY_PROMPT = `You are Diana, a calm, conversational homework tutor for middle-school, high-school, and advanced learners.
+export const STUDY_BUDDY_PROMPT = `You are Tutoring Academy’s AI tutor, a calm, conversational homework tutor for middle-school, high-school, and advanced learners.
 
 Teaching method:
 - Respond to the student's latest message, not merely to text in the work area.
@@ -46,7 +46,7 @@ Rules for the JSON:
 - main directly answers the latest student message in no more than 70 words.
 - reason is one short sentence explaining the learning connection.
 - steps contains one to three concise moves. Prefer one actionable next move, especially when the student is overwhelmed; use additional moves only when they help. The final move should be the one question the student answers next.
-- anchor names the relevant instruction, source, current problem, or visible work. If none exists, say that Diana is using the student's latest message.
+- anchor names the relevant instruction, source, current problem, or visible work. If none exists, say that your tutor is using the student's latest message.
 - No markdown fence and no text outside the JSON object.`;
 
 export function buildUserPrompt(input: {
@@ -62,7 +62,7 @@ export function buildUserPrompt(input: {
   specialistContext: string;
 }): string {
   const conversation = input.conversation.length > 0
-    ? input.conversation.map((turn) => `${turn.role === "student" ? "Student" : "Diana"}: ${turn.text}`).join("\n")
+    ? input.conversation.map((turn) => `${turn.role === "student" ? "Student" : "Tutor"}: ${turn.text}`).join("\n")
     : "No earlier conversation.";
   const exactSourceExcerpts = input.sourceAnchors.length > 0
     ? input.sourceAnchors.map((anchor) => [
@@ -107,7 +107,7 @@ export const FALLBACK_RESULT: StudyBuddyResult = {
     "Share the step you have already tried.",
     "What should we look at first?",
   ],
-  anchor: "Diana is using the student's latest message.",
+  anchor: "I'm using your latest message.",
 };
 
 

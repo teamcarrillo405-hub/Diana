@@ -3,11 +3,11 @@
 import { useState, useEffect } from "react";
 
 const ACCENTS = [
-  { key: "sky",     label: "Diana cyan",   hex: "#35DDF2" },
-  { key: "rose",    label: "Diana pink",   hex: "#F45BA8" },
-  { key: "amber",   label: "Diana gold",   hex: "#E8B85D" },
-  { key: "indigo",  label: "Diana blue",   hex: "#5E8CFF" },
-  { key: "violet",  label: "Diana purple", hex: "#A477FF" },
+  { key: "sky",     label: "Tutoring Academy cyan",   hex: "#35DDF2" },
+  { key: "rose",    label: "Tutoring Academy pink",   hex: "#F45BA8" },
+  { key: "amber",   label: "Tutoring Academy gold",   hex: "#E8B85D" },
+  { key: "indigo",  label: "Tutoring Academy blue",   hex: "#5E8CFF" },
+  { key: "violet",  label: "Tutoring Academy purple", hex: "#A477FF" },
 ] as const;
 
 type AccentKey = typeof ACCENTS[number]["key"];

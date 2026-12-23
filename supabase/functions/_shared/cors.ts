@@ -86,7 +86,7 @@ export function withStudentCors(
     const allowedOrigins = configuredDianaOrigins(env);
     const previewHostSuffix = configuredDianaPreviewHostSuffix(env);
     if (allowedOrigins.size === 0 && !previewHostSuffix) {
-      const response = jsonError("Allowed Diana origins are not configured.", 503);
+      const response = jsonError("Allowed Tutoring Academy origins are not configured.", 503);
       appendVaryOrigin(response.headers);
       return response;
     }

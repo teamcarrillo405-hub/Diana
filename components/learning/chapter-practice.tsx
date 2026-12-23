@@ -78,7 +78,7 @@ function PracticePanel({classId,chapter}:{classId:string;chapter:number}){
         {feedback&&<div className={styles.feedback} role="status"><h3>{feedback.title}</h3><p>{feedback.guidance}</p>{feedback.steps.length>0&&<ol>{feedback.steps.map((step,index)=><li key={index}>{step}</li>)}</ol>}<p>{feedback.nextQuestion}</p><details><summary>About this check</summary>{feedback.limitations.map((item,index)=><p key={index}>{item}</p>)}</details></div>}
       </>}
       <details><summary>Chapter skills</summary><ul className={styles.skillList}>{data.skills.map(skill=><li key={skill.id}><strong>{skill.title}</strong><p>{skill.objective}</p>{skill.prerequisites.length>0&&<p className={styles.label}>Builds on {skill.prerequisites.map(item=>item.title).join(", ")}</p>}</li>)}</ul></details>
-      <p className={styles.label}>Diana practice · Educator review pending. Checks cover the stated calculation, not a mastery score.</p>
+      <p className={styles.label}>Tutor practice · Educator review pending. Checks cover the stated calculation, not a mastery score.</p>
     </>}
     {busy&&<p role="status">Saving your work…</p>}
     {notice&&<p className={styles.notice} role="status">{notice}</p>}

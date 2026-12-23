@@ -109,7 +109,7 @@ export function buildLearningTurn(input: {
       directAnswer,
     }),
     evidenceAnchors,
-    authorshipBoundary: "Diana may ask, hint, organize, and quiz. The final answer and final wording stay student-made.",
+    authorshipBoundary: "Tutoring Academy may ask, hint, organize, and quiz. The final answer and final wording stay student-made.",
   };
 }
 
@@ -150,18 +150,18 @@ function moveFor(
 function diagnosticQuestionFor(kind: AssignmentKind, quality: StudentResponseQuality): string {
   if (quality === "not_started") return "What part of the prompt can you point to first?";
   if (quality === "needs_hint") return "Which part felt unclear: the source, the method, or the first step?";
-  if (quality === "ready_for_check") return "What do you want Diana to check before you continue?";
+  if (quality === "ready_for_check") return "What do you want Tutoring Academy to check before you continue?";
   if (kind === "essay") return "Which sentence is yours, and which source detail supports it?";
   if (kind === "problem_set" || kind === "test_prep") return "What did you identify as known, needed, and the first rule?";
   return "What have you already tried from the source?";
 }
 
 function diagnosticReasonFor(quality: StudentResponseQuality, intensity: SupportIntensity): string {
-  if (intensity === "one_move" || intensity === "recovery") return "Diana is reducing choices before adding explanation.";
-  if (quality === "not_started") return "Diana checks the starting point before giving a hint.";
-  if (quality === "needs_hint") return "Diana needs the stuck point before choosing the next hint.";
-  if (quality === "ready_for_check") return "Diana checks understanding before opening a new explanation.";
-  return "Diana uses the student's attempt to keep help targeted.";
+  if (intensity === "one_move" || intensity === "recovery") return "Tutoring Academy is reducing choices before adding explanation.";
+  if (quality === "not_started") return "Tutoring Academy checks the starting point before giving a hint.";
+  if (quality === "needs_hint") return "Tutoring Academy needs the stuck point before choosing the next hint.";
+  if (quality === "ready_for_check") return "Tutoring Academy checks understanding before opening a new explanation.";
+  return "Tutoring Academy uses the student's attempt to keep help targeted.";
 }
 
 function teachingSequenceFor(input: {

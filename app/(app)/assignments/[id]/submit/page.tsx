@@ -66,13 +66,13 @@ function SubmittedAssignmentReceipt({ assignmentId, title, className, status, su
           <div className={styles.receiptHeading}>
             <CheckCircle2 size={34} aria-hidden="true" />
             <div>
-              <p className={styles.eyebrow}>{provider ? "School confirmation" : "Diana Record"}</p>
+              <p className={styles.eyebrow}>{provider ? "School confirmation" : "Tutoring Academy Record"}</p>
               <h1 id="submission-receipt-title">{graded ? "Grade recorded" : provider ? "Submission confirmed" : "Submission recorded"}</h1>
             </div>
           </div>
           <div className={`${styles.paper} ${styles.receiptDetails}`}>
             <h2 className={styles.receiptAssignment}>{title} <span>{className}</span></h2>
-            <p>{provider ? `${provider} confirmed this hand-in.` : externalSource === "canvas" || externalSource === "google_classroom" ? "This hand-in is recorded in Diana. Check your school assignment for its confirmation." : "This hand-in is recorded in Diana."}</p>
+            <p>{provider ? `${provider} confirmed this hand-in.` : externalSource === "canvas" || externalSource === "google_classroom" ? "This hand-in is recorded in Tutoring Academy. Check your school assignment for its confirmation." : "This hand-in is recorded in Tutoring Academy."}</p>
             <dl className={styles.facts}>
               <div><dt>Destination</dt><dd>{provider ?? "School hand-in"}</dd></div>
               {submittedAt && submittedDate ? <div><dt>Hand-in recorded</dt><dd><time dateTime={submittedAt}>{submittedDate}</time></dd></div> : null}
@@ -85,7 +85,7 @@ function SubmittedAssignmentReceipt({ assignmentId, title, className, status, su
             {receipt ? <details className={styles.options}>
               <summary>Receipt details</summary>
               <dl className={styles.facts}>
-                <div><dt>Diana receipt ID</dt><dd>{receipt.id}</dd></div>
+                <div><dt>Tutoring Academy receipt ID</dt><dd>{receipt.id}</dd></div>
                 {provider ? <div><dt>{provider} receipt ID</dt><dd>{receipt.providerReceiptId}</dd></div> : null}
                 {receipt.payloadDigest ? <div><dt>File fingerprint</dt><dd>{receipt.payloadDigest.slice(0, 12).toUpperCase()}</dd></div> : null}
               </dl>

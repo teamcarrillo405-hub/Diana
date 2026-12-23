@@ -203,30 +203,30 @@ export function explainLearnerProfileChoice(
   },
 ): string {
   if (context.recommendedMode && context.recommendedMode === profile.preferences.preferredStudyMode) {
-    return `${studyModeLabel(context.recommendedMode)} has worked for you before, so Diana is starting there.`;
+    return `${studyModeLabel(context.recommendedMode)} has worked for you before, so your tutor is starting there.`;
   }
   if (context.supportIntensity === "one_move" || context.supportIntensity === "recovery") {
-    return "Diana is keeping one move visible because recent signals call for fewer choices.";
+    return "Tutoring Academy is keeping one move visible because recent signals call for fewer choices.";
   }
   if (profile.friction.stuckPattern === "direct_answer") {
-    return "Diana is steering toward questions and examples because direct-answer moments have shown up recently.";
+    return "Tutoring Academy is steering toward questions and examples because direct-answer moments have shown up recently.";
   }
   if (profile.friction.stuckPattern === "still_stuck") {
-    return "Diana is using a more structured path because this kind of work has been sticky recently.";
+    return "Tutoring Academy is using a more structured path because this kind of work has been sticky recently.";
   }
   if (profile.friction.readingHeavyNeedsSmallerSteps) {
-    return "Diana is making reading-heavy work smaller because that pattern has needed extra structure.";
+    return "Tutoring Academy is making reading-heavy work smaller because that pattern has needed extra structure.";
   }
   if (profile.friction.writingHeavyNeedsScaffold) {
-    return "Diana is adding writing structure before asking for more output.";
+    return "Tutoring Academy is adding writing structure before asking for more output.";
   }
   if (profile.mastery.weakestConcepts[0]) {
-    return `Diana is watching ${profile.mastery.weakestConcepts[0]} because it is one of your current review spots.`;
+    return `Your tutor is watching ${profile.mastery.weakestConcepts[0]} because it is one of your current review spots.`;
   }
   if (context.surface === "voice") {
-    return "Diana uses the same private learning profile for voice and text commands.";
+    return "Tutoring Academy uses the same private learning profile for voice and text commands.";
   }
-  return "Diana is using defaults until it has enough private learning signals.";
+  return "Tutoring Academy is using defaults until it has enough private learning signals.";
 }
 
 export function learnerPromptLine(profile: LearnerProfile): string | null {
@@ -250,10 +250,10 @@ export function learnerPromptLine(profile: LearnerProfile): string | null {
 export function studentLearnerSummary(profile: LearnerProfile): string[] {
   const lines: string[] = [];
   if (profile.preferences.preferredStudyMode) {
-    lines.push(`${studyModeLabel(profile.preferences.preferredStudyMode)} has been working for you, so Diana reaches for it sooner.`);
+    lines.push(`${studyModeLabel(profile.preferences.preferredStudyMode)} has been working for you, so Tutoring Academy reaches for it sooner.`);
   }
   for (const feature of profile.preferences.easeOffFeatures.slice(0, 2)) {
-    lines.push(`${humanFeature(feature)} has not been clicking, so Diana tries other shapes first.`);
+    lines.push(`${humanFeature(feature)} has not been clicking, so Tutoring Academy tries other shapes first.`);
   }
   if (profile.friction.readingHeavyNeedsSmallerSteps) lines.push("Reading-heavy work gets smaller first moves.");
   if (profile.friction.writingHeavyNeedsScaffold) lines.push("Writing-heavy work gets more structure before output.");

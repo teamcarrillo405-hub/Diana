@@ -17,7 +17,7 @@ import { adaptationLineForOwner } from "../_shared/adaptation.ts";
 
 const MODES = new Set(["error_hint", "pseudocode_bridge", "code_review", "debug_log", "project_scaffold"]);
 
-const CS_PROMPT = `You are Diana's computer science scaffold engine for a high-school student.
+const CS_PROMPT = `You are Tutoring Academy's computer science scaffold engine for a high-school student.
 
 Methodology:
 - Ask the student to predict, trace, and test before changing code.

@@ -37,7 +37,7 @@ export default function SignupPage() {
       return;
     }
     if (learnerAccessForAgeBracket(validatedDob.bracket).accountAccess !== "allowed") {
-      setError("Diana is available to students age 13 and older.");
+      setError("Tutoring Academy is available to students age 13 and older.");
       return;
     }
     const validation = passwordValidation(password, password);
@@ -125,7 +125,7 @@ export default function SignupPage() {
     <Field label="Email" htmlFor="email"><input id="email" type="email" autoComplete="email" disabled={pending} required maxLength={320} value={email} onChange={e => setEmail(e.target.value)} /></Field>
     <Field label="Password" htmlFor="password" hint="12+ characters. A phrase works well."><div className="entry-password"><input id="password" type={visible ? "text" : "password"} autoComplete="new-password" disabled={pending} minLength={12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} /><button type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(v => !v)}>{visible ? "Hide" : "Show"}</button></div></Field>
     <Field label="Name" htmlFor="display_name" hint="Optional"><input id="display_name" type="text" autoComplete="given-name" disabled={pending} maxLength={80} value={displayName} onChange={e => setDisplayName(e.target.value)} /></Field>
-    <Field label="Date of birth" htmlFor="dob" hint="Diana is for students age 13 and older."><input id="dob" type="date" autoComplete="bday" disabled={pending} required value={dob} onChange={e => setDob(e.target.value)} /></Field>
+    <Field label="Date of birth" htmlFor="dob" hint="Tutoring Academy is for students age 13 and older."><input id="dob" type="date" autoComplete="bday" disabled={pending} required value={dob} onChange={e => setDob(e.target.value)} /></Field>
     {error ? <div className="entry-error" role="status">{error}</div> : null}<button type="submit" disabled={pending} className="entry-submit">{pending ? "Creating account…" : "Create account"}</button></form>
     <p className="entry-link-row">Already have an account? <Link href="/login">Log in</Link></p><p className="entry-assurance">Your information stays private by default.</p></div>;
 }

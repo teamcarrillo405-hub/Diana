@@ -15,7 +15,7 @@ import { resolveAssignmentProfile } from "@/lib/assignment-profile";
 const DAILY_LIMIT = 35;
 
 const BREAK_DOWN_SYSTEM_PROMPT = [
-  "You are Diana, a student-owned homework planning helper for high-school students.",
+  "You are Tutoring Academy’s AI tutor, a student-owned homework planning helper for high-school students.",
   "Return strict JSON only: { \"steps\": [{ \"step\": number, \"action\": string, \"minutes\": number, \"done\": false }] }.",
   "Create 5 to 8 short actions. Each action must be one concrete student task, not an explanation.",
   "Use ADHD and dyslexia-friendly wording: plain words, one action at a time, no shame, no final homework answers.",
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json(
-      { ok: false, error: "Sign in to get Diana's help." },
+      { ok: false, error: "Sign in to get Tutoring Academy's help." },
       { status: 401 },
     );
   }
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
   const accounting = createAiServiceClient();
   if (!accounting) {
     return NextResponse.json(
-      { ok: false, error: "Diana break-down help is unavailable right now." },
+      { ok: false, error: "Tutoring Academy break-down help is unavailable right now." },
       { status: 503 },
     );
   }
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: "Diana break-down help is paused for today. Try again tomorrow.",
+        error: "Tutoring Academy break-down help is paused for today. Try again tomorrow.",
       },
       { status: 429 },
     );
@@ -162,8 +162,8 @@ export async function POST(request: Request) {
   if (!result.ok) {
     const status = result.guard?.status ?? 503;
     const message = result.guard?.kind === "budget"
-      ? "Diana break-down help is paused for today. Try again tomorrow."
-      : result.error || "Diana break-down help is unavailable right now.";
+      ? "Tutoring Academy break-down help is paused for today. Try again tomorrow."
+      : result.error || "Tutoring Academy break-down help is unavailable right now.";
     return NextResponse.json({ ok: false, error: message }, { status });
   }
 

@@ -185,7 +185,7 @@ export function UpgradeScreen({
         id={sectionId}
         className={`sd-upgrade-screen sd-upgrade-community${publicScrollSection ? " sd-public-home-panel" : ""}`}
         data-public-scroll-section={publicScrollSection}
-        aria-label="Diana community access"
+        aria-label="Tutoring Academy community access"
       >
         <style>{UPGRADE_STYLES}</style>
         <header className="sd-upgrade-header">
@@ -257,7 +257,7 @@ export function UpgradeScreen({
 
           <section
             className="sd-upgrade-community-plan"
-            aria-label="Diana access status"
+            aria-label="Tutoring Academy access status"
             data-landing-node="community.plan"
             data-landing-movable="true"
           >
@@ -322,7 +322,7 @@ export function UpgradeScreen({
       id={sectionId}
       className={`sd-upgrade-screen sd-upgrade-standard${publicScrollSection ? " sd-public-home-panel" : ""}`}
       data-public-scroll-section={publicScrollSection}
-      aria-label="Diana access options"
+      aria-label="Tutoring Academy access options"
     >
       <style>{UPGRADE_STYLES}</style>
       <header className="sd-upgrade-header">
@@ -350,7 +350,7 @@ export function UpgradeScreen({
           </h1>
         </section>
 
-        <section className="sd-upgrade-benefits" aria-label="Supported Diana capabilities">
+        <section className="sd-upgrade-benefits" aria-label="Supported Tutoring Academy capabilities">
           {standardContent.benefits.map((benefit) => {
             const Icon =
               benefit.id === "guided"
@@ -391,7 +391,7 @@ export function UpgradeScreen({
               onClick={onPrimaryAction}
               className="sd-upgrade-option"
               data-featured="true"
-              aria-label="Choose Diana access"
+              aria-label="Choose Tutoring Academy access"
               data-landing-node="standard.access"
               data-landing-movable="true"
             >
@@ -480,7 +480,7 @@ export function UpgradeScreen({
 function StandardAccessOption({
   billingEnabled,
   publicFlow = false,
-  title = "Diana access",
+  title = "Tutoring Academy access",
   body,
 }: {
   readonly billingEnabled: boolean;

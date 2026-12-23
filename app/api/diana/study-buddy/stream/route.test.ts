@@ -132,7 +132,7 @@ describe("study buddy stream route", () => {
     expect(result.some((event) => event.type === "complete")).toBe(false);
     expect(result.at(-1)).toEqual({
       type: "retryable_error",
-      error: "Diana could not verify the tutor response envelope. Please try again.",
+      error: "Tutoring Academy could not verify the tutor response envelope. Please try again.",
     });
   });
 
@@ -167,7 +167,7 @@ describe("study buddy stream route", () => {
         availability: "unavailable",
         visible: true,
         title: "Verification needs another try",
-        message: "Diana needs the source or a working verification service before checking this response. Your work is still here.",
+        message: "Tutoring Academy needs the source or a working verification service before checking this response. Your work is still here.",
         reasonCode: "network",
         retryable: true,
         verificationLevelCap: "needs_more_information",
@@ -212,7 +212,7 @@ describe("study buddy stream route", () => {
         availability: "degraded",
         visible: true,
         title: "Verification is limited right now",
-        message: "Diana can still use exact source passages or offer clearly labeled guidance, but tool checking is temporarily unavailable.",
+        message: "Tutoring Academy can still use exact source passages or offer clearly labeled guidance, but tool checking is temporarily unavailable.",
         reasonCode: "network",
         retryable: true,
         verificationLevelCap: "source_checked",

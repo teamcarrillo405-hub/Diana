@@ -692,7 +692,7 @@ const DEFAULT_SCENARIOS: readonly ScenarioDefinition[] = [
   },
   {
     screenId: "onboarding-welcome",
-    heading: "DIANA AI TUTOR",
+    heading: "AI TUTOR",
     records: [profile({ onboardedAt: null })],
     guardedStates: ["onboarding-invalid"],
   },
@@ -718,7 +718,7 @@ const DEFAULT_SCENARIOS: readonly ScenarioDefinition[] = [
   },
   {
     screenId: "paywall-social-proof",
-    heading: "Diana access",
+    heading: "Tutoring Academy access",
     records: [profile()],
     guardedStates: ["billing-unavailable", "honest-empty"],
     result: noWrite("Billing is unavailable and no checkout is simulated."),
@@ -871,7 +871,7 @@ const DEFAULT_SCENARIOS: readonly ScenarioDefinition[] = [
   },
   {
     screenId: "smart-search",
-    heading: "Search Diana",
+    heading: "Search Tutoring Academy",
     records: [
       ...academicCore(),
       record(

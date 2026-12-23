@@ -129,7 +129,7 @@ export function HomeworkStory() {
     window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * fraction, behavior: "instant" })
   }
 
-  return <section ref={sectionRef} id="top" className={styles.hero} data-landing-section="hero" aria-label="Homework with Diana">
+  return <section ref={sectionRef} id="top" className={styles.hero} data-landing-section="hero" aria-label="Homework with Tutoring Academy">
     <div ref={stageRef} className={styles.stage} data-story-active={activeBeat} data-story-animated={animated}>
       <article className={`${styles.scene} ${styles.life}`} data-story-scene="life" aria-hidden={animated && activeBeat !== 0}>
         <picture className={styles.openingPoster}>
@@ -143,14 +143,14 @@ export function HomeworkStory() {
         <div className={styles.productCopy} data-story-copy><h2>{chapters[1]}</h2></div>
         <picture className={styles.productScreen} data-story-screen="work">
           <source media="(max-width: 767px)" srcSet={`${assets}/work-mobile.png`} width="362" height="625" />
-          <img src={`${assets}/work-desktop.png`} width="1425" height="800" alt="Diana Work: English 9 first, with algebra, biology quiz practice, and history organized below" />
+          <img src={`${assets}/work-desktop.png`} width="1425" height="800" alt="Tutoring Academy Work: English 9 first, with algebra, biology quiz practice, and history organized below" />
         </picture>
       </article>
       <article className={`${styles.scene} ${styles.practice}`} data-story-scene="practice" aria-hidden={animated && activeBeat !== 2}>
         <div className={styles.productCopy} data-story-copy><h2>{chapters[2]}</h2></div>
         <picture className={styles.productScreen} data-story-screen="practice">
           <source media="(max-width: 767px)" srcSet={`${assets}/practice-mobile.png`} width="338" height="656" />
-          <img src={`${assets}/practice-desktop.png`} width="1425" height="740" alt="Diana practice: a cell biology question, answer choices, and optional hints before test day" />
+          <img src={`${assets}/practice-desktop.png`} width="1425" height="740" alt="Tutor practice: a cell biology question, answer choices, and optional hints before test day" />
         </picture>
       </article>
       <div className={styles.storyFooter}>
@@ -160,7 +160,7 @@ export function HomeworkStory() {
           </button>)}
         </nav>
         <a className={styles.explore} href="#how-it-works">
-          {activeBeat === 2 || !animated ? <>Explore Diana <ArrowUpRight size={19} aria-hidden="true" /></> : <><ArrowDown size={22} aria-hidden="true" /><span className="sr-only">Explore Diana</span></>}
+          {activeBeat === 2 || !animated ? <>Explore Tutoring Academy <ArrowUpRight size={19} aria-hidden="true" /></> : <><ArrowDown size={22} aria-hidden="true" /><span className="sr-only">Explore Tutoring Academy</span></>}
         </a>
       </div>
     </div>

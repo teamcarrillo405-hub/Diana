@@ -50,7 +50,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     ...((assignments ?? []) as CalendarAssignment[]).map(assignment => ({
       id: `assignment-${assignment.id}`, assignmentId: assignment.id, day: calendarDayKey(assignment.due_at!, timeZone), title: assignment.title, subject: assignment.classes?.name ?? "Assignment", kind: "deadline" as const,
       time: calendarLocalTime(assignment.due_at!, timeZone), minutes: adjustForUser(assignment, { diagnoses: profile?.diagnoses ?? [], extra_time_pct: profile?.extra_time_pct ?? 0 }) ?? assignment.estimated_minutes ?? undefined,
-      status: assignmentStatusLabel(assignment.status), image: subjectArtwork(assignment.classes?.name ?? assignment.title), imageAlt: "", color: assignment.classes?.color ?? "#d9c395", source: assignment.external_source || "Diana", brief: assignment.description ?? "", href: assignmentDestination(assignment.id, assignment.status),
+      status: assignmentStatusLabel(assignment.status), image: subjectArtwork(assignment.classes?.name ?? assignment.title), imageAlt: "", color: assignment.classes?.color ?? "#d9c395", source: assignment.external_source || "Tutoring Academy", brief: assignment.description ?? "", href: assignmentDestination(assignment.id, assignment.status),
     })),
     ...(googleEvents ?? []).flatMap(event => {
       let href: string | undefined;
