@@ -75,7 +75,7 @@ export function PrivacyDashboard({
         setMessage(result.error);
         return;
       }
-      downloadText("diana-data-export.json", result.data, "application/json");
+      downloadText("tutoring-academy-data-export.json", result.data, "application/json");
       setMessage("JSON export ready.");
     });
   }
@@ -88,7 +88,7 @@ export function PrivacyDashboard({
         setMessage(result.error);
         return;
       }
-      downloadBytes("diana-data-export.pdf", result.data, "application/pdf");
+      downloadBytes("tutoring-academy-data-export.pdf", result.data, "application/pdf");
       setMessage("PDF export ready.");
     });
   }
@@ -135,7 +135,7 @@ export function PrivacyDashboard({
       }
       const encrypted = await encryptText(backup.data, passphrase);
       downloadText(
-        "diana-profile-backup.json",
+        "tutoring-academy-profile-backup.json",
         JSON.stringify(encrypted, null, 2),
         "application/json",
       );

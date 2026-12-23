@@ -18,7 +18,7 @@ export async function GET() {
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="diana-due-dates-${user.id}.ics"`,
+      "Content-Disposition": `attachment; filename="tutoring-academy-due-dates-${user.id}.ics"`,
       "Cache-Control": "private, no-store",
     },
   });

@@ -190,11 +190,20 @@ function cases() { return [
   ['lobby-now', '/dashboard?view=now'], ['check-in', '/dashboard?view=check-in'], ['this-week', '/dashboard?view=week'], ['work', '/assignments', 'work'], ['workspace', '/assignments/' + fixture.assignmentId + '/workspace'], ['classes', '/classes', 'classes'], ['class-detail', '/classes/' + fixture.classId], ['calendar', '/calendar', 'calendar'], ['more', '/more?section=study', 'commons'], ['settings', '/settings', 'services'], ['security', '/settings?section=security', 'services'], ['notes', '/notes', 'library'], ['note-detail', '/notes/' + fixture.noteId, 'library'], ['quiz', '/study', 'seminar'], ['practice', '/study-artifacts/' + fixture.practiceId, 'seminar'], ['review', '/assignments/' + fixture.readyId + '/submit?step=review'], ['hand-in', '/assignments/' + fixture.readyId + '/submit?step=hand-in'],
 ]; }
 function contrast(a, b) { const lum = value => { const rgb = value.match(/[0-9.]+/g)?.slice(0, 3).map(Number); if (!rgb || rgb.length !== 3) return null; return rgb.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, index) => sum + v * [.2126, .7152, .0722][index], 0); }; const x = lum(a), y = lum(b); return x === null || y === null ? 0 : (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+async function openInteractive(page, path) {
+  await open(page, path);
+  await settled(page);
+  // Wait for client handlers before sending the first key or editing the note.
+  await page.waitForLoadState('networkidle', { timeout: 10000 });
+}
 async function interactions(page, viewport) {
-  await open(page, '/more'); await settled(page); const tab = page.getByRole('tab', { name: 'Study tools', exact: true }); await tab.focus(); await tab.press('ArrowRight');
+  await openInteractive(page, '/more'); const tab = page.getByRole('tab', { name: 'Study tools', exact: true }); await tab.focus(); await tab.press('ArrowRight');
+  await page.getByRole('tab', { name: 'Record', exact: true, selected: true }).waitFor();
   requireThat(await page.getByRole('tab', { name: 'Record', exact: true }).getAttribute('aria-selected') === 'true', 'More keyboard selection did not move.'); await page.reload(); await settled(page); requireThat(await page.getByRole('tab', { name: 'Record', exact: true }).getAttribute('aria-selected') === 'true', 'More selection did not persist.');
-  await open(page, '/classes/' + fixture.classId); await settled(page); await page.getByRole('tab', { name: 'Notes', exact: true }).click(); await page.reload(); await settled(page); requireThat(await page.getByRole('tab', { name: 'Notes', exact: true }).getAttribute('aria-selected') === 'true', 'Class tab did not persist.');
-  await open(page, '/notes/' + fixture.noteId); await settled(page);
+  await openInteractive(page, '/classes/' + fixture.classId); await page.getByRole('tab', { name: 'Notes', exact: true }).click();
+  await page.getByRole('tab', { name: 'Notes', exact: true, selected: true }).waitFor();
+  await page.reload(); await settled(page); requireThat(await page.getByRole('tab', { name: 'Notes', exact: true }).getAttribute('aria-selected') === 'true', 'Class tab did not persist.');
+  await openInteractive(page, '/notes/' + fixture.noteId);
   const note = 'Synthetic ' + viewport.name + ' release note. The solution is x = 5.', noteStatus = page.locator('.sd-note-detail-save-row [role=status]');
   await page.getByRole('textbox', { name: 'Note body', exact: true }).fill(note); await noteStatus.filter({ hasText: /^Unsaved changes$/ }).waitFor();
   const [savedResponse] = await Promise.all([page.waitForResponse(response => new URL(response.url()).pathname === '/notes/' + fixture.noteId && response.request().method() === 'POST' && Boolean(response.request().headers()['next-action'])), page.getByRole('button', { name: 'Save note', exact: true }).click()]);
@@ -204,7 +213,9 @@ async function interactions(page, viewport) {
   await profile({ reading_font: 'atkinson', font_size: 'large', reading_letter_spacing: 'wide', reading_word_spacing: 'wide', high_contrast: true }); await page.reload(); await settled(page);
   const reading = await page.getByRole('textbox', { name: 'Note body', exact: true }).evaluate(element => { const s = getComputedStyle(element); return { font: s.fontFamily, size: parseFloat(s.fontSize), letter: parseFloat(s.letterSpacing), word: parseFloat(s.wordSpacing), paper: s.backgroundColor, ink: s.color }; });
   requireThat(/atkinson/i.test(reading.font) && reading.size >= 18 && reading.letter > 0 && reading.word > 0 && contrast(reading.paper, reading.ink) >= 7, 'Saved reading preferences or contrast did not reach the note editor.'); await profile({ reading_font: 'system', font_size: 'normal', reading_letter_spacing: 'normal', reading_word_spacing: 'normal', high_contrast: false });
-  await open(page, '/assignments/' + fixture.readyId + '/submit?step=review'); await settled(page); await page.getByRole('button', { name: 'Continue to hand in', exact: true }).click(); await page.reload(); await settled(page); requireThat(new URL(page.url()).searchParams.get('step') === 'hand-in' && await page.getByRole('tab', { name: 'Hand in', exact: true }).getAttribute('aria-selected') === 'true', 'Review continuation did not survive reload.');
+  await openInteractive(page, '/assignments/' + fixture.readyId + '/submit?step=review'); await page.getByRole('button', { name: 'Continue to hand in', exact: true }).click();
+  await page.getByRole('tab', { name: 'Hand in', exact: true, selected: true }).waitFor();
+  await page.reload(); await settled(page); requireThat(new URL(page.url()).searchParams.get('step') === 'hand-in' && await page.getByRole('tab', { name: 'Hand in', exact: true }).getAttribute('aria-selected') === 'true', 'Review continuation did not survive reload.');
   return { moreKeyboardAndReload: true, classTabReload: true, noteSaveReload: true, reading, reviewHandInReload: true };
 }
 async function downloadPdf(page, viewport) {
@@ -213,6 +224,7 @@ async function downloadPdf(page, viewport) {
   requireThat(!await download.failure(), 'The actual PDF download did not complete.'); const file = join(output, viewport.name + '-assignment.pdf'); await download.saveAs(file);
   const bytes = await readFile(file), pdf = await PDFDocument.load(bytes); requireThat(bytes.length > 1000 && pdf.getPageCount() > 0, 'The downloaded PDF is empty or invalid.');
   const extracted = await promisify(execFile)('pdftotext', ['-layout', file, '-'], { maxBuffer: 2000000 }); requireThat(['Equation reflection', 'Subtracting five keeps both sides equal', 'x = 5'].every(value => extracted.stdout.includes(value)), 'The downloaded PDF lacks the synthetic assignment or saved work.');
+  requireThat(extracted.stdout.includes('tutoring-academy-canonical-assignment.json'), 'The hand-in PDF does not show the current attachment name.');
   const status = await admin.from('assignments').select('status').eq('owner_id', fixture.userId).eq('id', fixture.readyId).single();
   const files = await admin.from('assignment_submission_files').select('id,owner_id,assignment_id,storage_bucket,storage_key,integrity_status').eq('owner_id', fixture.userId).eq('assignment_id', fixture.readyId);
   requireThat(!status.error && status.data.status === 'exporting' && !files.error && files.data.some(row => row.integrity_status === 'bound' && row.storage_bucket === 'assignment-submissions' && row.storage_key.startsWith(fixture.userId + '/' + fixture.readyId + '/')), 'PDF binding is unavailable or downloading changed the submission state.');

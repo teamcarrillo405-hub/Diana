@@ -476,7 +476,7 @@ describe("canonical assignment submission", () => {
       visibleSummaryIncluded: true,
       externalHandoffRequired: true,
       machineReadableArtifact: {
-        fileName: "diana-canonical-assignment.json",
+        fileName: "tutoring-academy-canonical-assignment.json",
         mediaType: "application/json",
         bounded: true,
       },

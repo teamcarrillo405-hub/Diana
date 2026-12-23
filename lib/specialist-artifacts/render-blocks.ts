@@ -93,7 +93,7 @@ export type CanonicalRenderProjection = {
 };
 
 export const CANONICAL_SPECIALIST_ATTACHMENT_FILENAME =
-  "diana-canonical-assignment.json" as const;
+  "tutoring-academy-canonical-assignment.json" as const;
 
 export type CanonicalSpecialistDeliveryBlock = {
   id: string;

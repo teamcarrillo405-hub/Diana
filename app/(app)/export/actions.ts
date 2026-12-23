@@ -262,7 +262,7 @@ export async function emailAiHistoryExport(): Promise<AiHistoryEmailResult> {
     html: `<p>Your AI activity from the last ${AI_HISTORY_EXPORT_DAYS} days is attached.</p>`,
     text: `Your AI activity from the last ${AI_HISTORY_EXPORT_DAYS} days is attached.`,
     attachments: [{
-      filename: `diana-ai-activity-${endDate}.csv`,
+      filename: `tutoring-academy-ai-activity-${endDate}.csv`,
       content: Buffer.from(csv, "utf8").toString("base64"),
     }],
   });
