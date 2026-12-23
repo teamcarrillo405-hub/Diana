@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 
-const site = "http://127.0.0.1:3291";
+const site = "http://localhost:3291";
 const api = "http://127.0.0.1:54321";
 const inbox = "http://127.0.0.1:54324";
 const out = "test-results/beta-rehearsal";
@@ -93,11 +93,18 @@ async function run() {
   mkdirSync(out, { recursive: true });
   browser = await chromium.launch();
   const seen = new Set();
+  let previousAssignment;
   for (const [device, width, height, slot, age] of [["desktop", 1440, 960, 1, 13], ["phone", 390, 844, 2, 17]]) {
     const email = reserved(slot);
     const context = await browser.newContext({ viewport: { width, height }, isMobile: slot === 2, hasTouch: slot === 2, serviceWorkers: "block" });
     await context.route("**/*", (route) => [site, api].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort());
     const page = await context.newPage();
+    page.on("response", (response) => {
+      if (!response.request().isNavigationRequest()) return;
+      const url = new URL(response.url());
+      const route = ["/dashboard", "/onboarding", "/login", "/auth/callback", "/auth/result", "/reset-password", "/signup", "/forgot-password"].includes(url.pathname) ? url.pathname : "other";
+      console.log("Local navigation", response.status(), url.origin === site ? route : "auth");
+    });
     page.setDefaultTimeout(15_000);
     const open = (path) => page.goto(site + path, { waitUntil: "networkidle" });
     const preview = async (name) => {
@@ -169,10 +176,12 @@ async function run() {
     }
     assert.ok(tall[1][0] > tall[0][0] && Math.abs(tall[1][0] - tall[2][0]) <= 2 && tall[2][1] > tall[2][0]);
     step(device + " check opt-in, withdrawal and stale sessions with no model calls");
-    const check = () => context.request.get(site + "/api/diana/assignment-realtime?assignmentId=" + assignment, { maxRedirects: 0 }).then((res) => res.status());
+    const check = (id = assignment) => context.request.get(site + "/api/diana/assignment-realtime?assignmentId=" + id, { maxRedirects: 0 }).then((res) => res.status());
     assert.equal(await check(), 403);
     sql("update public.profiles set consent_ai=true" + profile + ";");
     assert.equal(await check(), 204);
+    if (previousAssignment) assert.equal(await check(previousAssignment), 404);
+    previousAssignment = assignment;
     sql("update public.profiles set teen_guardian_permission_withdrawn_at=now()" + profile + ";");
     assert.equal(await check(), 403);
     for (const path of ["study-buddy", "assignment-realtime", "assignment-realtime/reason"]) {
@@ -188,6 +197,7 @@ async function run() {
     await page.getByRole("button", { name: "Send reset link" }).click();
     await page.getByRole("heading", { name: "Check your email" }).waitFor();
     const resetLink = await nextLink(email, seen);
+    step(device + " open the recovery callback and set a new password");
     await page.goto(resetLink);
     await page.waitForURL(site + "/reset-password");
     const newPassword = randomUUID() + "aA1!";
@@ -198,6 +208,7 @@ async function run() {
     assert.ok((await auth("token?grant_type=password", { email, password: newPassword })).ok);
     assert.ok(!(await auth("token?grant_type=password", { email, password })).ok);
     await context.clearCookies();
+    step(device + " reject replay of confirmation and reset links");
     for (const link of [firstLink, resetLink]) {
       await page.goto(link);
       await page.waitForURL((url) => url.origin === site && url.pathname === "/auth/result" && url.searchParams.get("status") === "link-unavailable" && !url.hash);

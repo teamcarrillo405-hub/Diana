@@ -2,9 +2,23 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { safeAuthDestination } from "@/lib/auth/entry";
 import { issueRecoveryState, RECOVERY_COOKIE, recoveryCookieOptions, recoveryStateSecret } from "@/lib/auth/recovery-state";
+
+function callbackOrigin(request: Request) {
+  const origin = new URL(request.url);
+  // Next can normalize a loopback IP to localhost. Preserve the browser's
+  // cookie host without allowing a forwarded host to choose a redirect.
+  const port = origin.port ? ":" + origin.port : "";
+  if (origin.hostname === "localhost" && request.headers.get("host") === "127.0.0.1" + port) {
+    origin.hostname = "127.0.0.1";
+  }
+  return origin.origin;
+}
+
 function result(request: Request, status: string) {
-  const url = new URL("/auth/result", request.url);
+  const url = new URL("/auth/result", callbackOrigin(request));
   url.searchParams.set("status", status);
+  // Without an explicit fragment, browsers inherit provider error fragments.
+  url.hash = "#";
   const response = NextResponse.redirect(url);
   response.cookies.set(RECOVERY_COOKIE, "", {
     ...recoveryCookieOptions(),
@@ -56,7 +70,7 @@ export async function GET(request: Request) {
       const secret = recoveryStateSecret();
       if (!secret || !userId || !accessToken || !userRevision) return result(request, "recovery-unavailable");
       const next = safeAuthDestination(url.searchParams.get("return_to"));
-      const destination = new URL("/reset-password", request.url);
+      const destination = new URL("/reset-password", callbackOrigin(request));
       const response = NextResponse.redirect(destination);
       response.cookies.set(RECOVERY_COOKIE, issueRecoveryState({
         userId,
@@ -69,7 +83,7 @@ export async function GET(request: Request) {
       response.headers.set("Referrer-Policy", "no-referrer");
       return response;
     }
-    const response = NextResponse.redirect(new URL(safeAuthDestination(url.searchParams.get("next")), request.url));
+    const response = NextResponse.redirect(new URL(safeAuthDestination(url.searchParams.get("next")), callbackOrigin(request)));
     response.cookies.set(RECOVERY_COOKIE, "", {
       ...recoveryCookieOptions(),
       maxAge: 0

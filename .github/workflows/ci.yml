@@ -196,8 +196,8 @@ jobs:
           port = 54324
 
           [auth]
-          site_url = "http://127.0.0.1:3291"
-          additional_redirect_urls = ["http://127.0.0.1:3291/auth/callback", "http://127.0.0.1:3291/auth/callback?**"]
+          site_url = "http://localhost:3291"
+          additional_redirect_urls = ["http://localhost:3291/auth/callback", "http://localhost:3291/auth/callback?**"]
 
           [auth.email]
           enable_confirmations = true

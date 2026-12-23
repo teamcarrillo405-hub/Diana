@@ -38,6 +38,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 const callback = (query: string) => GET(new Request("https://diana.example.test/auth/callback?" + query));
 describe("account link callback", () => {
+  it("preserves the original loopback cookie host without accepting other hosts", async () => {
+    const link = "http://localhost:3291/auth/callback?code=synthetic";
+    const redirect = async (host: string) => (await GET(new Request(link, { headers: { host } }))).headers.get("location");
+    expect(await redirect("127.0.0.1:3291")).toBe("http://127.0.0.1:3291/dashboard");
+    expect(await redirect("127.0.0.1:3270")).toBe("http://localhost:3291/dashboard");
+    expect(await redirect("other.example")).toBe("http://localhost:3291/dashboard");
+  });
   it("exchanges a normal confirmation and retains a safe destination", async () => {
     const response = await callback("code=synthetic&next=%2Fcalendar");
     expect(response.headers.get("location")).toBe("https://diana.example.test/calendar");
@@ -102,7 +109,7 @@ describe("account link callback", () => {
   });
   it.each(["", "code=x&token_hash=y&type=recovery", "error=private&error_description=private", "token_hash=x&type=invite"])("handles unusable links calmly %s", async query => {
     const response = await callback(query);
-    expect(response.headers.get("location")).toBe("https://diana.example.test/auth/result?status=link-unavailable");
+    expect(response.headers.get("location")).toBe("https://diana.example.test/auth/result?status=link-unavailable#");
   });
   it("fails closed if recovery signing configuration is absent", async () => {
     vi.stubEnv("LMS_OAUTH_STATE_SECRET", "");
